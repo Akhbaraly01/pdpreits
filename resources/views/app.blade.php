@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="h-full">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="csrf-token" content="{{ csrf_token() }}">
+        <meta name="description" content="PRP Independent Election Intelligence System (PRPIEIS) — verified polling-unit reporting, agent networks, and open collation methodology for Nigeria.">
+        <meta name="theme-color" content="#0b7a3b">
+        <link rel="icon" type="image/svg+xml" href="/prp-logo.svg">
+        <link rel="apple-touch-icon" href="/prp-logo.svg">
+        <title inertia>{{ config('app.name', 'PRP Independent Election Intelligence System') }}</title>
+        <script>
+            (function () {
+                try {
+                    var stored = localStorage.getItem('theme');
+                    var dark = stored === 'dark' || (!stored && window.matchMedia('(prefers-color-scheme: dark)').matches);
+                    document.documentElement.classList.toggle('dark', dark);
+                } catch (e) {}
+            })();
+        </script>
+        @vite(['resources/css/app.css', 'resources/js/app.tsx'])
+    </head>
+    <body class="min-h-full bg-background font-sans text-foreground antialiased">
+        @inertia
+    </body>
+</html>

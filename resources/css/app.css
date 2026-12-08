@@ -1,0 +1,160 @@
+@import 'tailwindcss';
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+@source '../**/*.blade.php';
+@source '../**/*.tsx';
+@source '../**/*.ts';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+    --background: #f6f3ea;
+    --foreground: #0d231c;
+    --muted: #5b6f66;
+    --card: #ffffff;
+    --card-foreground: #0d231c;
+    --border: #d8ddd2;
+    --input: #ffffff;
+    --primary: #0b6b53;
+    --primary-foreground: #f7fff9;
+    --accent: #b8e26b;
+    --accent-foreground: #17330d;
+    --danger: #b42318;
+    --warning: #a15c07;
+    --success: #067647;
+    --ring: #0b6b53;
+    --glass: rgb(255 255 255 / 0.62);
+    --glass-strong: rgb(255 255 255 / 0.82);
+    --glass-border: rgb(13 35 28 / 0.08);
+    --shadow-color: 13 35 28;
+}
+
+.dark {
+    --background: #07130f;
+    --foreground: #eef9f1;
+    --muted: #9db3a8;
+    --card: #0c1f18;
+    --card-foreground: #eef9f1;
+    --border: #1e3a2f;
+    --input: #0f2a21;
+    --primary: #57d6ae;
+    --primary-foreground: #04120d;
+    --accent: #c8f169;
+    --accent-foreground: #1a3007;
+    --danger: #f97066;
+    --warning: #fdb022;
+    --success: #47cd89;
+    --ring: #57d6ae;
+    --glass: rgb(9 28 21 / 0.55);
+    --glass-strong: rgb(9 28 21 / 0.78);
+    --glass-border: rgb(238 249 241 / 0.1);
+    --shadow-color: 0 0 0;
+}
+
+@theme inline {
+    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
+        'Segoe UI Symbol', 'Noto Color Emoji';
+    --color-background: var(--background);
+    --color-foreground: var(--foreground);
+    --color-muted: var(--muted);
+    --color-card: var(--card);
+    --color-card-foreground: var(--card-foreground);
+    --color-border: var(--border);
+    --color-input: var(--input);
+    --color-primary: var(--primary);
+    --color-primary-foreground: var(--primary-foreground);
+    --color-accent: var(--accent);
+    --color-accent-foreground: var(--accent-foreground);
+    --color-danger: var(--danger);
+    --color-warning: var(--warning);
+    --color-success: var(--success);
+    --color-ring: var(--ring);
+}
+
+@layer base {
+    * {
+        border-color: var(--border);
+    }
+
+    html {
+        scroll-behavior: smooth;
+    }
+
+    body {
+        min-width: 320px;
+    }
+
+    :focus-visible {
+        outline: 2px solid var(--ring);
+        outline-offset: 2px;
+    }
+
+    ::selection {
+        background: var(--accent);
+        color: var(--accent-foreground);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        html {
+            scroll-behavior: auto;
+        }
+
+        *,
+        *::before,
+        *::after {
+            animation-duration: 0.01ms !important;
+            animation-iteration-count: 1 !important;
+            transition-duration: 0.01ms !important;
+        }
+    }
+}
+
+@layer utilities {
+    .glass {
+        background: var(--glass);
+        border: 1px solid var(--glass-border);
+        backdrop-filter: blur(18px) saturate(140%);
+        -webkit-backdrop-filter: blur(18px) saturate(140%);
+        box-shadow: 0 1px 0 rgb(255 255 255 / 0.12) inset, 0 18px 50px -24px rgb(var(--shadow-color) / 0.45);
+    }
+
+    .glass-strong {
+        background: var(--glass-strong);
+        border: 1px solid var(--glass-border);
+        backdrop-filter: blur(26px) saturate(150%);
+        -webkit-backdrop-filter: blur(26px) saturate(150%);
+        box-shadow: 0 1px 0 rgb(255 255 255 / 0.16) inset, 0 24px 70px -30px rgb(var(--shadow-color) / 0.55);
+    }
+
+    .text-balance {
+        text-wrap: balance;
+    }
+
+    .container-page {
+        width: 100%;
+        max-width: 80rem;
+        margin-inline: auto;
+        padding-inline: 1rem;
+    }
+
+    @media (min-width: 640px) {
+        .container-page {
+            padding-inline: 1.5rem;
+        }
+    }
+
+    @media (min-width: 1024px) {
+        .container-page {
+            padding-inline: 2rem;
+        }
+    }
+
+    .grid-noise {
+        background-image:
+            linear-gradient(to right, var(--glass-border) 1px, transparent 1px),
+            linear-gradient(to bottom, var(--glass-border) 1px, transparent 1px);
+        background-size: 44px 44px;
+        mask-image: radial-gradient(ellipse at top, black 30%, transparent 72%);
+    }
+}
