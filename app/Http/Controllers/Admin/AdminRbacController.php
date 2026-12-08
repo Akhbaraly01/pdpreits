@@ -7,6 +7,7 @@ use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
 use App\Models\AuditLog;
 use App\Models\PermissionScope;
+use App\Models\Role;
 use App\Models\RolePermission;
 use App\Models\User;
 use App\Models\UserPermission;
@@ -43,15 +44,31 @@ class AdminRbacController extends Controller
             'landing' => $role->landingPath(),
         ])->values()->all();
 
-        $customRoles = RolePermission::query()
-            ->whereNotIn('role', array_map(fn (UserRole $r) => $r->value, UserRole::cases()))
-            ->distinct('role')
-            ->pluck('role');
+        $builtinValues = array_map(fn (UserRole $r) => $r->value, UserRole::cases());
 
-        foreach ($customRoles as $customRole) {
+        $registered = Role::query()
+            ->whereNotIn('slug', $builtinValues)
+            ->orderBy('name')
+            ->get(['slug', 'name']);
+
+        $legacySlugs = RolePermission::query()
+            ->whereNotIn('role', $builtinValues)
+            ->distinct('role')
+            ->pluck('role')
+            ->all();
+
+        $custom = [];
+        foreach ($registered as $roleRow) {
+            $custom[$roleRow->slug] = $roleRow->name;
+        }
+        foreach ($legacySlugs as $legacySlug) {
+            $custom[$legacySlug] ??= $this->humanizeRole($legacySlug);
+        }
+
+        foreach ($custom as $customRole => $customLabel) {
             $roles[] = [
                 'role' => $customRole,
-                'label' => $this->humanizeRole($customRole),
+                'label' => $customLabel,
                 'user_count' => User::where('role', $customRole)->count(),
                 'is_core' => false,
                 'is_custom' => true,
@@ -99,13 +116,19 @@ class AdminRbacController extends Controller
     public function matrix(): JsonResponse
     {
         $builtinRoles = collect(UserRole::cases())->map(fn (UserRole $role) => $role->value)->all();
-        $customRoles = RolePermission::query()
+
+        $registeredLabels = Role::query()
+            ->whereNotIn('slug', $builtinRoles)
+            ->pluck('name', 'slug')
+            ->all();
+
+        $legacyRoles = RolePermission::query()
             ->whereNotIn('role', $builtinRoles)
             ->distinct('role')
             ->pluck('role')
             ->all();
 
-        $allRoles = array_values(array_unique(array_merge($builtinRoles, $customRoles)));
+        $allRoles = array_values(array_unique(array_merge($builtinRoles, array_keys($registeredLabels), $legacyRoles)));
 
         $granted = RolePermission::query()
             ->where('granted', true)
@@ -127,13 +150,13 @@ class AdminRbacController extends Controller
             ->pluck('count', 'role')
             ->all();
 
-        $data = collect($allRoles)->map(function (string $role) use ($granted, $denied, $userCounts, $builtinRoles) {
+        $data = collect($allRoles)->map(function (string $role) use ($granted, $denied, $userCounts, $builtinRoles, $registeredLabels) {
             $enum = UserRole::tryFrom($role);
             $defaults = $enum?->defaultPermissions() ?? [];
 
             return [
                 'role' => $role,
-                'label' => $enum?->label() ?? $this->humanizeRole($role),
+                'label' => $enum?->label() ?? $registeredLabels[$role] ?? $this->humanizeRole($role),
                 'permissions' => $granted[$role] ?? [],
                 'denied_permissions' => $denied[$role] ?? [],
                 'default_permissions' => $defaults,
@@ -301,7 +324,7 @@ class AdminRbacController extends Controller
     {
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:100'],
-            'slug' => ['required', 'string', 'max:60', 'regex:/^[a-z][a-z0-9_]{2,39}$/', 'not_in:'.implode(',', array_map(fn (UserRole $r) => $r->value, UserRole::cases()))],
+            'slug' => ['required', 'string', 'max:60', 'regex:/^[a-z][a-z0-9_]{2,39}$/', 'unique:roles,slug', 'not_in:'.implode(',', array_map(fn (UserRole $r) => $r->value, UserRole::cases()))],
             'description' => ['nullable', 'string', 'max:255'],
             'permissions' => ['nullable', 'array'],
             'permissions.*' => ['string', Rule::in(Permission::values())],
@@ -319,6 +342,7 @@ class AdminRbacController extends Controller
             $validated['slug'],
             $validated['name'],
             $validated['permissions'] ?? [],
+            $validated['description'] ?? null,
             $request,
         );
 
@@ -348,7 +372,7 @@ class AdminRbacController extends Controller
         $holders = User::where('role', $role)->count();
 
         $validated = $request->validate([
-            'reassign_to' => ['nullable', 'string'],
+            'reassign_to' => ['nullable', 'string', 'max:60'],
         ]);
 
         $this->roleService->deleteRole($role, $validated['reassign_to'] ?? null, $request);
@@ -546,7 +570,7 @@ class AdminRbacController extends Controller
 
         $validated = $request->validate([
             'user_id' => ['required', 'exists:users,id'],
-            'role' => ['required', 'string', Rule::in(array_map(fn (UserRole $r) => $r->value, UserRole::cases()))],
+            'role' => ['required', 'string', 'max:60', 'regex:/^[a-z][a-z0-9_]{2,39}$/'],
         ]);
 
         $target = User::findOrFail($validated['user_id']);

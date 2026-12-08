@@ -141,7 +141,7 @@ enum UserRole: string
                 'candidates.view',
             ],
             self::StateAdmin => [
-                'submissions.view',
+                'submissions.view', 'submissions.verify',
                 'evidence.view',
                 'results.view',
                 'state_summary.view', 'state_summary.upload_ec8d',

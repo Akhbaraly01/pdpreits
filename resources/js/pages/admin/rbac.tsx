@@ -68,7 +68,6 @@ export default function AdminRbac() {
     const [matrix, setMatrix] = useState<MatrixData | null>(null);
     const [catalog, setCatalog] = useState<PermissionItem[]>([]);
     const [users, setUsers] = useState<UserItem[]>([]);
-    const [roles, setRoles] = useState<{ value: string; label: string }[]>([]);
     const [loading, setLoading] = useState(false);
     const [savingKey, setSavingKey] = useState<string | undefined>(undefined);
     const [message, setMessage] = useState<{ kind: 'success' | 'error'; text: string } | null>(null);
@@ -102,23 +101,25 @@ export default function AdminRbac() {
 
     const refreshUsers = useCallback(async () => {
         try {
-            const json = await api.get<{ data: UserItem[] }>('/api/admin/rbac/users');
+            const json = await api.get<{ data: UserItem[] }>('/api/admin/users');
             setUsers(json.data);
         } catch {
             // silent
         }
     }, []);
 
-    const refreshRoles = useCallback(() => {
-        setRoles(matrix?.data.map((r) => ({ value: r.role, label: r.label })) ?? []);
-    }, [matrix]);
+    const roles = useMemo(
+        () => matrix?.data.map((r) => ({ value: r.role, label: r.label })) ?? [],
+        [matrix],
+    );
 
     useEffect(() => {
         if (!can('roles.permissions.manage')) return;
         refreshMatrix();
         refreshCatalog();
-        refreshRoles();
-    }, [can, refreshMatrix, refreshCatalog, refreshRoles]);
+        // Runs once on mount; refreshMatrix/refreshCatalog are stable.
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [refreshMatrix, refreshCatalog]);
 
     useEffect(() => {
         if (tab === 'users') refreshUsers();
@@ -178,13 +179,12 @@ export default function AdminRbac() {
             setNewRoleSlug('');
             setNewRolePerms([]);
             await refreshMatrix();
-            await refreshRoles();
         } catch (e) {
             setMessage({ kind: 'error', text: errorMessage(e, 'Failed to create role') });
         } finally {
             setSavingKey(undefined);
         }
-    }, [newRoleName, newRoleSlug, newRolePerms, refreshMatrix, refreshRoles]);
+    }, [newRoleName, newRoleSlug, newRolePerms, refreshMatrix]);
 
     const deleteRole = useCallback(async (role: string) => {
         if (!confirm(`Delete custom role "${role}"? Users assigned to it will be reassigned.`)) return;
@@ -194,13 +194,12 @@ export default function AdminRbac() {
             setMessage({ kind: 'success', text: `Deleted role ${role}` });
             setSelectedRole(selectedRole === role ? null : selectedRole);
             await refreshMatrix();
-            await refreshRoles();
         } catch (e) {
             setMessage({ kind: 'error', text: errorMessage(e, 'Failed to delete role') });
         } finally {
             setSavingKey(undefined);
         }
-    }, [selectedRole, refreshMatrix, refreshRoles]);
+    }, [selectedRole, refreshMatrix]);
 
     const resetRole = useCallback(async (role: string) => {
         if (!confirm(`Reset built-in role "${role}" to default permissions?`)) return;
@@ -232,7 +231,7 @@ export default function AdminRbac() {
     const assignRole = useCallback(async (userId: number, role: string) => {
         setSavingKey('user:' + userId);
         try {
-            await api.post('/api/admin/users/assign-role', { user_id: userId, role });
+            await api.post(`/api/admin/users/${userId}/assign-role`, { user_id: userId, role });
             setMessage({ kind: 'success', text: 'Role assigned' });
             await refreshUsers();
         } catch (e) {

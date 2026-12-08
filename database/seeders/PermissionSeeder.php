@@ -14,7 +14,10 @@ class PermissionSeeder extends Seeder
      */
     public function run(): void
     {
-        RolePermission::query()->delete();
+        // Reset only built-in roles; custom-role grants are preserved so a
+        // reseed does not wipe console-created roles or their permissions.
+        $builtinValues = array_map(fn (UserRole $r) => $r->value, UserRole::cases());
+        RolePermission::query()->whereIn('role', $builtinValues)->delete();
 
         foreach (UserRole::cases() as $role) {
             foreach ($role->defaultPermissions() as $permission) {

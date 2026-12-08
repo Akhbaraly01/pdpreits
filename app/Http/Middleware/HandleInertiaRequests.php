@@ -76,7 +76,7 @@ class HandleInertiaRequests extends Middleware
             'demoMode' => (bool) config('transparency.demo_mode', false),
             'supportEmail' => config('transparency.support_email'),
             'auth' => [
-                'user' => $user === null ? null : $this->userPayload($user),
+                'user' => $user === null ? null : $this->userPayload($user, $permissions),
             ],
             'flash' => [
                 'success' => fn () => $request->session()->get('success'),
@@ -88,14 +88,8 @@ class HandleInertiaRequests extends Middleware
     /**
      * @return array<string, mixed>
      */
-    private function userPayload(\App\Models\User $user): array
+    private function userPayload(\App\Models\User $user, array $permissions = []): array
     {
-        $permissions = [];
-        foreach (Permission::values() as $permission) {
-            if ($user->hasPermission($permission)) {
-                $permissions[] = $permission;
-            }
-        }
 
         $hierarchy = $user->hierarchy();
 
@@ -112,7 +106,7 @@ class HandleInertiaRequests extends Middleware
             'enrollment_status' => $user->enrollment_status?->value,
             'is_super_admin' => $user->isSuperAdmin(),
             'can_access_situation_room' => $user->canAccessSituationRoom(),
-            'can_verify' => $user->role?->canVerify() ?? false,
+            'can_verify' => $user->canVerify(),
             'can_manage_users' => $user->canManageUsers(),
             'can_manage_party_results' => $user->canManagePartyResults(),
             'permissions' => $permissions,

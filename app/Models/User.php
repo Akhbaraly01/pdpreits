@@ -2,12 +2,14 @@
 
 namespace App\Models;
 
+use App\Casts\RoleCast;
 use App\Enums\CredentialChannel;
 use App\Enums\EnrollmentStatus;
 use App\Enums\Permission;
 use App\Enums\UserRole;
 use App\Enums\UserStatus;
 use App\Support\HierarchyScope;
+use App\Support\RoleValue;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
@@ -39,7 +41,7 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
-            'role' => UserRole::class,
+            'role' => RoleCast::class,
             'status' => UserStatus::class,
             'enrollment_status' => EnrollmentStatus::class,
             'credential_channel' => CredentialChannel::class,
@@ -130,19 +132,54 @@ class User extends Authenticatable
 
     public function isAdmin(): bool
     {
-        return $this->role === UserRole::Admin || $this->role === UserRole::SuperAdmin;
+        return $this->roleValue()?->isAdmin() ?? false;
     }
 
     public function isSuperAdmin(): bool
     {
-        return $this->role === UserRole::SuperAdmin;
+        return $this->roleValue()?->isSuperAdmin() ?? false;
     }
 
-    public function hasRole(string|UserRole $role): bool
+    public function hasRole(string|UserRole|RoleValue $role): bool
     {
-        $value = $role instanceof UserRole ? $role->value : $role;
+        $value = RoleValue::from($role)?->value;
 
-        return $this->role?->value === $value;
+        return $value !== null && $this->roleValue()?->value === $value;
+    }
+
+    private function roleValue(): ?RoleValue
+    {
+        $role = $this->role;
+
+        return $role instanceof RoleValue ? $role : RoleValue::from($role);
+    }
+
+    /** @var array<string, UserPermission>|null */
+    private ?array $permissionOverrides = null;
+
+    /** @var array<string, RolePermission>|null */
+    private ?array $rolePermissionRows = null;
+
+    public function forgetPermissionCache(): void
+    {
+        $this->permissionOverrides = null;
+        $this->rolePermissionRows = null;
+    }
+
+    public function setAttribute($key, $value)
+    {
+        if ($key === 'role') {
+            $this->rolePermissionRows = null;
+        }
+
+        return parent::setAttribute($key, $value);
+    }
+
+    public function refresh()
+    {
+        $this->forgetPermissionCache();
+
+        return parent::refresh();
     }
 
     /* ------------------------------------------------------------------ */
@@ -163,19 +200,24 @@ class User extends Authenticatable
 
         $value = $permission instanceof Permission ? $permission->value : $permission;
 
-        // Direct permission check (user override + role defaults).
-        if ($this->checkDirectPermission($value)) {
-            return true;
+        $decision = $this->exactPermissionDecision($value);
+        if ($decision !== null) {
+            return $decision;
         }
 
-        // Two-segment alias expansion: `module.action` -> `module.*.action`.
-        $segments = explode('.', $value, 2);
-        if (count($segments) === 2 && ! str_contains($value, '.*.')) {
-            [$module, $action] = $segments;
-            $alias = $module.'.'.$action;
+        $segments = explode('.', $value);
 
-            foreach (Permission::alias($alias) as $candidate) {
-                if ($this->checkDirectPermission($candidate)) {
+        if (count($segments) === 3) {
+            // `module.resource.action` falls back to its two-segment alias
+            // (`module.action`), matching defaults like `users.manage`.
+            [$module, , $action] = $segments;
+
+            return $this->exactPermissionDecision($module.'.'.$action) ?? false;
+        }
+
+        if (count($segments) === 2 && ! str_contains($value, '.*.')) {
+            foreach (Permission::alias($value) as $candidate) {
+                if ($this->exactPermissionDecision($candidate) === true) {
                     return true;
                 }
             }
@@ -185,18 +227,53 @@ class User extends Authenticatable
     }
 
     /**
-     * Check a single permission against user overrides and role defaults.
+     * Decision for one exact permission value: per-user override wins over
+     * the role's DB row, which wins over the built-in default set. Null
+     * means "not decided at this level".
      */
-    private function checkDirectPermission(string $permission): bool
+    private function exactPermissionDecision(string $permission): ?bool
     {
-        $userOverride = $this->permissions()->where('permission', $permission)->first();
-        if ($userOverride !== null) {
-            return $userOverride->granted;
+        $override = $this->userPermissionRows()[$permission] ?? null;
+        if ($override !== null) {
+            return (bool) $override->granted;
         }
 
-        $roleDefaults = $this->role?->defaultPermissions() ?? [];
+        $roleRow = $this->rolePermissionRows()[$permission] ?? null;
+        if ($roleRow !== null) {
+            return (bool) $roleRow->granted;
+        }
 
-        return in_array($permission, $roleDefaults, true) || in_array('*', $roleDefaults, true);
+        $defaults = $this->roleValue()?->defaultPermissions() ?? [];
+
+        if (in_array('*', $defaults, true)) {
+            return true;
+        }
+
+        return in_array($permission, $defaults, true) ? true : null;
+    }
+
+    /** @return array<string, UserPermission> */
+    private function userPermissionRows(): array
+    {
+        if ($this->permissionOverrides === null) {
+            $this->permissionOverrides = $this->permissions()->get()->keyBy('permission')->all();
+        }
+
+        return $this->permissionOverrides;
+    }
+
+    /** @return array<string, RolePermission> */
+    private function rolePermissionRows(): array
+    {
+        if ($this->rolePermissionRows === null) {
+            $this->rolePermissionRows = RolePermission::query()
+                ->where('role', $this->roleValue()?->value)
+                ->get()
+                ->keyBy('permission')
+                ->all();
+        }
+
+        return $this->rolePermissionRows;
     }
 
     public function hasAnyPermission(array $permissions): bool
@@ -212,24 +289,23 @@ class User extends Authenticatable
 
     public function canVerify(): bool
     {
-        return $this->role instanceof UserRole && $this->role->canVerify();
+        return $this->hasPermission(Permission::SubmissionsVerify);
     }
 
     public function canAccessSituationRoom(): bool
     {
-        return $this->isActive()
-            && $this->role instanceof UserRole
-            && $this->role->canAccessSituationRoom();
+        return $this->isActive() && $this->hasPermission(Permission::SituationRoomAccess);
     }
 
     public function canManageUsers(): bool
     {
-        return $this->role instanceof UserRole && $this->role->canManageUsers();
+        return $this->hasPermission(Permission::UsersManage);
     }
 
     public function canManagePartyResults(): bool
     {
-        return $this->role instanceof UserRole && $this->role->canManagePartyResults();
+        return $this->hasRole(UserRole::PartyAdmin)
+            || $this->hasPermission(Permission::PartiesManage);
     }
 
     /* ------------------------------------------------------------------ */

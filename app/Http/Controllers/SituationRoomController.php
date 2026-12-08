@@ -70,9 +70,9 @@ class SituationRoomController extends Controller
             ],
             'recentSubmissions' => $recent,
             'capabilities' => [
-                'verify' => $user->role->canVerify(),
-                'manage_users' => $user->role->canManageUsers(),
-                'manage_party_results' => $user->role->canManagePartyResults(),
+                'verify' => $user->canVerify(),
+                'manage_users' => $user->canManageUsers(),
+                'manage_party_results' => $user->canManagePartyResults(),
             ],
         ]);
     }

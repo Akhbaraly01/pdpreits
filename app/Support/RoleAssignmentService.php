@@ -2,7 +2,9 @@
 
 namespace App\Support;
 
+use App\Enums\Permission;
 use App\Enums\UserRole;
+use App\Models\Role;
 use App\Models\RolePermission;
 use App\Models\User;
 use App\Models\UserPermission;
@@ -25,9 +27,15 @@ class RoleAssignmentService
      */
     public function assign(User $actor, User $target, string $role): void
     {
-        $enum = UserRole::tryFrom($role);
+        $value = RoleValue::from($role);
+        $enum = $value?->enum;
+        $slug = $value?->value;
 
-        if ($enum === null) {
+        if ($slug === null || $slug === '') {
+            abort(422, 'Invalid role.');
+        }
+
+        if ($enum === null && ! $this->roleExists($slug)) {
             abort(422, 'Invalid role.');
         }
 
@@ -45,21 +53,33 @@ class RoleAssignmentService
 
         $oldRole = $target->role?->value;
 
-        DB::transaction(function () use ($target, $enum, $actor, $oldRole) {
-            $target->update(['role' => $enum->value]);
+        DB::transaction(function () use ($target, $slug, $enum, $actor, $oldRole) {
+            $target->update(['role' => $slug]);
+            $target->forgetPermissionCache();
 
-            RolePermission::query()->where('role', $target->role?->value)->delete();
+            // Seed built-in defaults only when the target role carries no
+            // permission rows yet, so matrix customisations survive
+            // subsequent assignments.
+            $hasRows = RolePermission::query()->where('role', $slug)->exists();
 
-            foreach ($enum->defaultPermissions() as $permission) {
-                if ($permission === '*') {
-                    foreach (\App\Enums\Permission::values() as $perm) {
-                        RolePermission::create(['role' => $target->role?->value, 'permission' => $perm, 'granted' => true]);
+            if (! $hasRows && $enum !== null) {
+                foreach ($enum->defaultPermissions() as $permission) {
+                    if ($permission === '*') {
+                        foreach (Permission::values() as $perm) {
+                            RolePermission::firstOrCreate(
+                                ['role' => $slug, 'permission' => $perm],
+                                ['granted' => true],
+                            );
+                        }
+
+                        continue;
                     }
 
-                    continue;
+                    RolePermission::firstOrCreate(
+                        ['role' => $slug, 'permission' => $permission],
+                        ['granted' => true],
+                    );
                 }
-
-                RolePermission::create(['role' => $target->role?->value, 'permission' => $permission, 'granted' => true]);
             }
 
             AuditLogger::record(
@@ -70,6 +90,12 @@ class RoleAssignmentService
                 $actor->id,
             );
         });
+    }
+
+    private function roleExists(string $slug): bool
+    {
+        return Role::query()->where('slug', $slug)->exists()
+            || RolePermission::query()->where('role', $slug)->exists();
     }
 
     /**
@@ -143,11 +169,19 @@ class RoleAssignmentService
     /**
      * Create a custom role with initial permissions.
      */
-    public function createRole(string $slug, string $name, array $permissions, ?Request $request = null): void
+    public function createRole(string $slug, string $name, array $permissions, ?string $description = null, ?Request $request = null): void
     {
-        DB::transaction(function () use ($slug, $permissions) {
+        DB::transaction(function () use ($slug, $name, $description, $permissions) {
+            Role::updateOrCreate(
+                ['slug' => $slug],
+                ['name' => $name, 'description' => $description],
+            );
+
             foreach ($permissions as $permission) {
-                RolePermission::create(['role' => $slug, 'permission' => $permission, 'granted' => true]);
+                RolePermission::firstOrCreate(
+                    ['role' => $slug, 'permission' => $permission],
+                    ['granted' => true],
+                );
             }
         });
 
@@ -155,7 +189,7 @@ class RoleAssignmentService
             'admin.custom_role_created',
             null,
             null,
-            ['role' => $slug, 'name' => $name, 'permissions' => $permissions],
+            ['role' => $slug, 'name' => $name, 'description' => $description, 'permissions' => $permissions],
             $request?->user()?->id,
         );
     }
@@ -175,8 +209,8 @@ class RoleAssignmentService
             abort(422, "Reassign the {$holders} user(s) holding this role before deleting it.");
         }
 
-        if ($reassignTo !== null && UserRole::tryFrom($reassignTo) === null) {
-            abort(422, 'Choose an existing built-in role to reassign the holders to.');
+        if ($reassignTo !== null && ($reassignTo === $role || (UserRole::tryFrom($reassignTo) === null && ! $this->roleExists($reassignTo)))) {
+            abort(422, 'Choose an existing role to reassign the holders to.');
         }
 
         DB::transaction(function () use ($role, $reassignTo) {
@@ -185,6 +219,7 @@ class RoleAssignmentService
             }
 
             RolePermission::query()->where('role', $role)->delete();
+            Role::query()->where('slug', $role)->delete();
         });
 
         \App\Support\AuditLogger::record(
@@ -206,6 +241,8 @@ class RoleAssignmentService
             ['granted' => true, 'granted_by' => $grantedBy, 'note' => $note],
         );
 
+        $user->forgetPermissionCache();
+
         AuditLogger::record(
             'admin.user_permission_granted',
             $user,
@@ -221,6 +258,8 @@ class RoleAssignmentService
     public function revokeUserPermission(User $user, string $permission): void
     {
         UserPermission::where('user_id', $user->id)->where('permission', $permission)->delete();
+
+        $user->forgetPermissionCache();
 
         AuditLogger::record(
             'admin.user_permission_revoked',
@@ -252,6 +291,8 @@ class RoleAssignmentService
                 );
             }
         });
+
+        $user->forgetPermissionCache();
 
         AuditLogger::record(
             'admin.user_permissions_replaced',

@@ -23,11 +23,12 @@ class WorkspaceResolver
     /**
      * The landing path for a user, resolved from their role.
      */
-    public function landingPath(UserRole $role): string
+    public function landingPath(UserRole|RoleValue|string $role): string
     {
-        $value = $role->value;
+        $value = RoleValue::from($role);
+        $slug = $value?->value ?? (is_string($role) ? $role : '');
 
-        return $this->landings[$value] ?? '/admin/dashboard';
+        return $this->landings[$slug] ?? $value?->landingPath() ?? '/admin/dashboard';
     }
 
     /**
@@ -47,7 +48,7 @@ class WorkspaceResolver
             return true;
         }
 
-        return in_array($user->role, [UserRole::Admin, UserRole::SituationRoomAdmin, UserRole::AnalystAdmin], true);
+        return in_array($user->role?->value, [UserRole::Admin->value, UserRole::SituationRoomAdmin->value, UserRole::AnalystAdmin->value], true);
     }
 
     /**
@@ -78,7 +79,7 @@ class WorkspaceResolver
                     $hasRoleGate = true;
                     $roles = array_map('trim', explode(',', substr($m, 5)));
 
-                    if (in_array($user->role->value, $roles, true)) {
+                    if (in_array($user->role?->value, $roles, true)) {
                         $hrefs[] = '/'.$uri;
                     }
                 }

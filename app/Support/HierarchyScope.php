@@ -37,7 +37,7 @@ class HierarchyScope
             return true;
         }
 
-        if (in_array($this->user->role, [UserRole::Admin, UserRole::SituationRoomAdmin, UserRole::AnalystAdmin], true)) {
+        if (in_array($this->user->role?->value, [UserRole::Admin->value, UserRole::SituationRoomAdmin->value, UserRole::AnalystAdmin->value], true)) {
             return true;
         }
 
@@ -444,26 +444,28 @@ class HierarchyScope
     /**
      * Position of a role in the chain of command, lower is more senior.
      */
-    private function rankOf(?UserRole $role): ?int
+    private function rankOf(UserRole|RoleValue|string|null $role): ?int
     {
-        if ($role === null) {
+        $value = RoleValue::from($role)?->value;
+
+        if ($value === null) {
             return null;
         }
 
         $order = [
-            UserRole::SuperAdmin,
-            UserRole::Admin,
-            UserRole::PartyAdmin,
-            UserRole::StateAdmin,
-            UserRole::LgaAdmin,
-            UserRole::SituationRoomAdmin,
-            UserRole::AnalystAdmin,
-            UserRole::SuperAgent,
-            UserRole::Agent,
-            UserRole::Viewer,
+            UserRole::SuperAdmin->value,
+            UserRole::Admin->value,
+            UserRole::PartyAdmin->value,
+            UserRole::StateAdmin->value,
+            UserRole::LgaAdmin->value,
+            UserRole::SituationRoomAdmin->value,
+            UserRole::AnalystAdmin->value,
+            UserRole::SuperAgent->value,
+            UserRole::Agent->value,
+            UserRole::Viewer->value,
         ];
 
-        $index = array_search($role, $order, true);
+        $index = array_search($value, $order, true);
 
         return $index === false ? null : $index;
     }

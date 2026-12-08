@@ -348,18 +348,18 @@ class EnrollmentController extends Controller
      */
     private function resolveSupervisor(User $user): ?User
     {
-        $role = $user->role;
+        $role = $user->role?->value;
 
         return match ($role) {
-            UserRole::Agent => User::query()
+            UserRole::Agent->value => User::query()
                 ->where('role', UserRole::SuperAgent->value)
                 ->where('ward_id', $user->ward_id)
                 ->first(),
-            UserRole::SuperAgent => User::query()
+            UserRole::SuperAgent->value => User::query()
                 ->where('role', UserRole::LgaAdmin->value)
                 ->where('lga_id', $user->lga_id)
                 ->first(),
-            UserRole::LgaAdmin => User::query()
+            UserRole::LgaAdmin->value => User::query()
                 ->where('role', UserRole::StateAdmin->value)
                 ->where('state_id', $user->state_id)
                 ->first(),
