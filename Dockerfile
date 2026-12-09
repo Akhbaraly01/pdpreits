@@ -49,7 +49,6 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
         intl \
         bcmath \
         gd \
-        opcache \
     && a2enmod rewrite headers expires \
     && rm -rf /var/lib/apt/lists/*
 
@@ -65,8 +64,9 @@ RUN composer install --no-dev --no-scripts --no-autoloader --prefer-dist --no-in
 COPY . .
 COPY --from=assets /app/public/build ./public/build
 
-RUN composer dump-autoload --optimize --no-dev --no-scripts \
-    && php artisan package:discover --ansi || true
+RUN rm -f bootstrap/cache/*.php \
+    && composer dump-autoload --optimize --no-dev --no-scripts \
+    && php artisan package:discover --ansi
 
 # Apache: serve from public/, allow the Laravel front controller, keep the
 # security headers in public/.htaccess effective.
