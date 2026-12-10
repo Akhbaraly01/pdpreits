@@ -70,20 +70,50 @@ class BauchiGovernorshipScenarioSeeder extends Seeder
             throw new RuntimeException('The Bauchi governorship election has no PRP candidate.');
         }
 
-        $unitIds = PollingUnit::query()
+        $units = PollingUnit::query()
             ->inState($state->id)
-            ->selectRaw('MIN(id) AS id')
-            ->groupBy('ward_id')
-            ->pluck('id');
+            ->orderBy('id')
+            ->get();
 
-        if ($unitIds->isEmpty()) {
+        if ($units->isEmpty()) {
             throw new RuntimeException('Bauchi has no polling units to seed.');
         }
 
-        $units = PollingUnit::query()
-            ->whereIn('id', $unitIds)
-            ->orderBy('id')
-            ->get();
+        // Polling units that have already sent a real box-01 result keep that
+        // real submission; demo rows must not duplicate or overwrite them.
+        $realSendingUnitIds = PollingUnitResult::query()
+            ->where('election_id', $election->id)
+            ->where('box_number', self::BOX_NUMBER)
+            ->where('is_demo', false)
+            ->pluck('polling_unit_id')
+            ->all();
+
+        if ($realSendingUnitIds !== []) {
+            $units = $units
+                ->reject(fn (PollingUnit $unit): bool => in_array($unit->id, $realSendingUnitIds, true))
+                ->values();
+        }
+
+        if ($units->isEmpty()) {
+            $this->command?->warn('Bauchi scenario not seeded: every polling unit already has a real box-01 result.');
+
+            return;
+        }
+
+        $alreadySeeded = ResultSubmission::query()
+            ->where('election_id', $election->id)
+            ->where('is_demo', true)
+            ->where('reference', 'like', 'DEMO-BAUCHI-'.$election->id.'-%')
+            ->count();
+
+        if ($alreadySeeded === $units->count()) {
+            $this->command?->info(sprintf(
+                'Bauchi scenario already seeded for %d eligible polling units; skipping.',
+                $units->count(),
+            ));
+
+            return;
+        }
 
         DB::transaction(function () use ($election, $units, $candidates, $prpIndex, $sourceId): void {
             $this->clearDemoRows($election->id);

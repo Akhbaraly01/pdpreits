@@ -23,7 +23,7 @@ class BauchiGovernorshipScenarioSeederTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_it_seeds_one_demo_submission_per_ward_and_prp_leads_every_level(): void
+    public function test_it_seeds_one_demo_submission_per_polling_unit_and_prp_leads_every_level(): void
     {
         config(['transparency.demo_mode' => true]);
 
@@ -31,12 +31,12 @@ class BauchiGovernorshipScenarioSeederTest extends TestCase
 
         $this->seed(BauchiGovernorshipScenarioSeeder::class);
 
-        $this->assertSame(20, ResultSubmission::query()->where('is_demo', true)->count());
-        $this->assertSame(60, PollingUnitResult::query()->where('is_demo', true)->count());
+        $this->assertSame(21, ResultSubmission::query()->where('is_demo', true)->count());
+        $this->assertSame(63, PollingUnitResult::query()->where('is_demo', true)->count());
         $this->assertSame(1, ResultSubmission::query()->where('polling_unit_id', $firstUnit->id)->count());
-        $this->assertSame(0, ResultSubmission::query()->where('polling_unit_id', $secondUnit->id)->count());
+        $this->assertSame(1, ResultSubmission::query()->where('polling_unit_id', $secondUnit->id)->count());
         $this->assertSame(3, PollingUnitResult::query()->where('polling_unit_id', $firstUnit->id)->count());
-        $this->assertSame(0, PollingUnitResult::query()->where('polling_unit_id', $secondUnit->id)->count());
+        $this->assertSame(3, PollingUnitResult::query()->where('polling_unit_id', $secondUnit->id)->count());
 
         $statusCounts = ResultSubmission::query()
             ->where('is_demo', true)
@@ -44,7 +44,7 @@ class BauchiGovernorshipScenarioSeederTest extends TestCase
             ->groupBy(fn (ResultSubmission $submission) => $submission->status->value)
             ->map->count();
 
-        $this->assertSame(14, $statusCounts['verified']);
+        $this->assertSame(15, $statusCounts['verified']);
         $this->assertSame(4, $statusCounts['under_review']);
         $this->assertSame(2, $statusCounts['pending']);
         $this->assertArrayNotHasKey('rejected', $statusCounts->all());
@@ -55,7 +55,7 @@ class BauchiGovernorshipScenarioSeederTest extends TestCase
             ->groupBy(fn (PollingUnitResult $result) => $result->verification_status->value)
             ->map->count();
 
-        $this->assertSame(42, $verificationCounts['verified']);
+        $this->assertSame(45, $verificationCounts['verified']);
         $this->assertSame(15, $verificationCounts['pending']);
         $this->assertSame(3, $verificationCounts['flagged']);
 
@@ -68,25 +68,33 @@ class BauchiGovernorshipScenarioSeederTest extends TestCase
         $standings = $aggregator->standings($election->fresh());
 
         $this->assertSame('live', $standings['basis']);
-        $this->assertSame(20, $standings['reported_units']);
+        $this->assertSame(21, $standings['reported_units']);
         $this->assertSame('PRP', $standings['leader']['party']);
         $this->assertGreaterThan(50, $standings['leader']['share']);
 
         $lgaRows = $aggregator->breakdown($election->fresh(), 'lga')['rows'];
         $this->assertCount(2, $lgaRows);
 
+        $reportedByLga = collect($lgaRows)->mapWithKeys(fn (array $row) => [$row['id'] => $row['reported_units']]);
+
         foreach ($lgaRows as $row) {
             $this->assertSame('PRP', $row['leader']['party']);
-            $this->assertSame(10, $row['reported_units']);
         }
+
+        $this->assertSame(11, $reportedByLga[$lgaA->id]);
+        $this->assertSame(10, $reportedByLga[$lgaB->id]);
 
         $wardRows = $aggregator->breakdown($election->fresh(), 'ward', ['lga_id' => $lgaA->id])['rows'];
         $this->assertCount(10, $wardRows);
 
+        $reportedByWard = collect($wardRows)->mapWithKeys(fn (array $row) => [$row['id'] => $row['reported_units']]);
+
         foreach ($wardRows as $row) {
             $this->assertSame('PRP', $row['leader']['party']);
-            $this->assertSame(1, $row['reported_units']);
         }
+
+        $this->assertSame(2, $reportedByWard[$firstUnit->ward_id]);
+        $this->assertSame(11, collect($wardRows)->sum('reported_units'));
 
         $detail = $aggregator->pollingUnitDetail($election->fresh(), $firstUnit->fresh());
         $this->assertTrue($detail['has_live']);
@@ -99,19 +107,17 @@ class BauchiGovernorshipScenarioSeederTest extends TestCase
 
         [$state, $election, , , , $secondUnit] = $this->fixture();
 
-        $this->seed(BauchiGovernorshipScenarioSeeder::class);
-
         $realSubmission = ResultSubmission::factory()->create([
             'election_id' => $election->id,
             'polling_unit_id' => $secondUnit->id,
-            'box_number' => '02',
+            'box_number' => '01',
             'is_demo' => false,
         ]);
 
         PollingUnitResult::factory()->create([
             'election_id' => $election->id,
             'polling_unit_id' => $secondUnit->id,
-            'box_number' => '02',
+            'box_number' => '01',
             'party_id' => $election->candidates()->whereHas('party', fn ($query) => $query->where('acronym', 'APC'))->firstOrFail()->party_id,
             'election_candidate_id' => $election->candidates()->whereHas('party', fn ($query) => $query->where('acronym', 'APC'))->firstOrFail()->id,
             'submission_id' => $realSubmission->id,
@@ -127,6 +133,7 @@ class BauchiGovernorshipScenarioSeederTest extends TestCase
         $this->assertSame(1, ResultSubmission::query()->where('is_demo', false)->count());
         $this->assertSame(1, PollingUnitResult::query()->where('is_demo', false)->count());
         $this->assertTrue(ResultSubmission::query()->whereKey($realSubmission->id)->exists());
+        $this->assertSame(0, ResultSubmission::query()->where('polling_unit_id', $secondUnit->id)->where('is_demo', true)->count());
 
         $this->seed(BauchiGovernorshipScenarioSeeder::class);
 

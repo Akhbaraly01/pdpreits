@@ -19,6 +19,7 @@ class DatabaseSeeder extends Seeder
             ElectionSeeder::class,
             Neis2027Seeder::class,
             DemoResultSeeder::class,
+            BauchiGovernorshipScenarioSeeder::class,
             ContentSeeder::class,
             PermissionSeeder::class,
             UserSeeder::class,

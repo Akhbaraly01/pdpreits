@@ -43,6 +43,14 @@ if [ "${RUN_MIGRATIONS:-false}" = "true" ]; then
     php artisan migrate --force --no-interaction
 fi
 
+# --- 3b. Optional Bauchi governorship scenario demo data -------------------
+# The seeder is idempotent: it skips when the eligible polling units already
+# have DEMO-BAUCHI scenario submissions, and it never touches real submissions.
+if [ "${RUN_BAUCHI_SCENARIO_SEEDER:-false}" = "true" ]; then
+    echo "[entrypoint] ensuring Bauchi governorship scenario demo data"
+    php artisan db:seed --class=BauchiGovernorshipScenarioSeeder --force --no-interaction
+fi
+
 # --- 4. Production caches --------------------------------------------------
 # Cleared first so a stale cache from a previous release cannot survive.
 php artisan config:clear >/dev/null 2>&1 || true
