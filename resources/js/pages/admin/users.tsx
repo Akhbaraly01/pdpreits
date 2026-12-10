@@ -146,7 +146,7 @@ export default function AdminUsers({ users, roles, statuses, filters }: Props) {
 
             <div className="rounded-xl border border-border bg-card shadow-sm ring-1 ring-transparent overflow-hidden">
                 <div className="overflow-x-auto">
-                    <table className="w-full text-sm">
+                    <table className="w-full min-w-[820px] text-sm">
                         <thead className="bg-muted/50 text-muted-foreground">
                             <tr>
                                 <th className="px-4 py-3 text-left">Name</th>

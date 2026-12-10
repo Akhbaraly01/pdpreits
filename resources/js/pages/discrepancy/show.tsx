@@ -145,8 +145,8 @@ export default function DiscrepancyShow({ report }: Props) {
 
       <div className="glass mb-8 rounded-3xl p-6">
         <h2 className="mb-4 text-lg font-semibold">Vote Comparison</h2>
-        <div className="overflow-hidden rounded-2xl border border-border bg-card">
-          <table className="w-full text-left text-sm">
+        <div className="overflow-x-auto rounded-2xl border border-border bg-card">
+          <table className="w-full min-w-[560px] text-left text-sm">
             <thead className="bg-foreground/[0.02]">
               <tr>
                 <th className="px-5 py-3 font-medium text-muted">Party</th>

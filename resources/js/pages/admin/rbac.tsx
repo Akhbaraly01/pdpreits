@@ -19,6 +19,10 @@ import {
     UserX,
     UserCheck,
     Slash,
+    UserCog,
+    Clock,
+    CalendarClock,
+    RotateCcw,
 } from 'lucide-react';
 import type { SharedProps } from '@/types';
 
@@ -51,9 +55,48 @@ type UserItem = {
     email: string;
     role: string;
     role_label: string;
+    role_expires_at: string | null;
+    role_expired: boolean;
     status: string;
     status_label: string;
     party: { name: string; acronym: string } | null;
+};
+
+type UserOverride = {
+    permission: string;
+    granted: boolean;
+    granted_by: number | null;
+    note: string | null;
+    expires_at: string | null;
+    expired: boolean;
+};
+
+type UserAccess = {
+    overrides: UserOverride[];
+    role_permissions: string[];
+    role: string | null;
+    role_label: string | null;
+    role_expires_at: string | null;
+    role_expired: boolean;
+};
+
+const toLocalInput = (value: string | null): string => {
+    if (!value) return '';
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return '';
+    const pad = (n: number) => String(n).padStart(2, '0');
+    return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+};
+
+const toIsoOrNull = (value: string): string | null =>
+    value ? new Date(value).toISOString() : null;
+
+const formatExpiry = (value: string | null): string => {
+    if (!value) return 'Permanent';
+    return new Date(value).toLocaleString(undefined, {
+        dateStyle: 'medium',
+        timeStyle: 'short',
+    });
 };
 
 export default function AdminRbac() {
@@ -241,6 +284,158 @@ export default function AdminRbac() {
         }
     }, [refreshUsers]);
 
+    const [accessUser, setAccessUser] = useState<UserItem | null>(null);
+    const [access, setAccess] = useState<UserAccess | null>(null);
+    const [accessLoading, setAccessLoading] = useState(false);
+    const [accessBusy, setAccessBusy] = useState(false);
+    const [roleDraft, setRoleDraft] = useState('');
+    const [roleExpiryDraft, setRoleExpiryDraft] = useState('');
+    const [permSelections, setPermSelections] = useState<string[]>([]);
+    const [permExpiryDraft, setPermExpiryDraft] = useState('');
+    const [permNoteDraft, setPermNoteDraft] = useState('');
+
+    const loadAccess = useCallback(async (user: UserItem) => {
+        setAccessLoading(true);
+        try {
+            const json = await api.get<UserAccess>(`/api/admin/users/${user.id}/permissions`);
+            setAccess(json);
+            setRoleDraft(json.role ?? '');
+            setRoleExpiryDraft(toLocalInput(json.role_expires_at));
+        } catch (e) {
+            setMessage({ kind: 'error', text: errorMessage(e, 'Failed to load user access') });
+            setAccessUser(null);
+        } finally {
+            setAccessLoading(false);
+        }
+    }, []);
+
+    const openAccess = useCallback((user: UserItem) => {
+        setAccessUser(user);
+        setAccess(null);
+        setPermSelections([]);
+        setPermExpiryDraft('');
+        setPermNoteDraft('');
+        void loadAccess(user);
+    }, [loadAccess]);
+
+    const closeAccess = useCallback(() => {
+        setAccessUser(null);
+        setAccess(null);
+        setAccessBusy(false);
+    }, []);
+
+    const refreshAccess = useCallback(async () => {
+        if (!accessUser) return;
+        const json = await api.get<UserAccess>(`/api/admin/users/${accessUser.id}/permissions`);
+        setAccess(json);
+        setRoleDraft(json.role ?? '');
+        setRoleExpiryDraft(toLocalInput(json.role_expires_at));
+        await refreshUsers();
+    }, [accessUser, refreshUsers]);
+
+    const saveRoleAccess = useCallback(async () => {
+        if (!accessUser) return;
+        setAccessBusy(true);
+        try {
+            await api.post(`/api/admin/users/${accessUser.id}/assign-role`, {
+                role: roleDraft,
+                expires_at: toIsoOrNull(roleExpiryDraft),
+            });
+            setMessage({ kind: 'success', text: `Role access updated for ${accessUser.name}` });
+            await refreshAccess();
+        } catch (e) {
+            setMessage({ kind: 'error', text: errorMessage(e, 'Failed to update role access') });
+        } finally {
+            setAccessBusy(false);
+        }
+    }, [accessUser, roleDraft, roleExpiryDraft, refreshAccess]);
+
+    const revokeRoleAccess = useCallback(async () => {
+        if (!accessUser) return;
+        if (!confirm(`Immediately revoke role access for ${accessUser.name}?`)) return;
+        setAccessBusy(true);
+        try {
+            await api.post(`/api/admin/users/${accessUser.id}/revoke-role`);
+            setMessage({ kind: 'success', text: `Role access revoked for ${accessUser.name}` });
+            await refreshAccess();
+        } catch (e) {
+            setMessage({ kind: 'error', text: errorMessage(e, 'Failed to revoke role access') });
+        } finally {
+            setAccessBusy(false);
+        }
+    }, [accessUser, refreshAccess]);
+
+    const togglePermissionSelection = useCallback((permission: string, selected: boolean) => {
+        setPermSelections((current) =>
+            selected
+                ? Array.from(new Set([...current, permission]))
+                : current.filter((item) => item !== permission),
+        );
+    }, []);
+
+    const applySelectedPermissions = useCallback(async (deny: boolean) => {
+        if (!accessUser || permSelections.length === 0) return;
+        setAccessBusy(true);
+        try {
+            await api.post(
+                `/api/admin/users/${accessUser.id}/permissions/${deny ? 'revoke-many' : 'grant-many'}`,
+                {
+                    permissions: permSelections,
+                    note: permNoteDraft || null,
+                    ...(deny ? {} : { expires_at: toIsoOrNull(permExpiryDraft) }),
+                },
+            );
+            setMessage({
+                kind: 'success',
+                text: `${deny ? 'Denied' : 'Granted'} ${permSelections.length} permission(s) for ${accessUser.name}`,
+            });
+            setPermSelections([]);
+            setPermExpiryDraft('');
+            setPermNoteDraft('');
+            await refreshAccess();
+        } catch (e) {
+            setMessage({ kind: 'error', text: errorMessage(e, 'Failed to update permissions') });
+        } finally {
+            setAccessBusy(false);
+        }
+    }, [accessUser, permSelections, permExpiryDraft, permNoteDraft, refreshAccess]);
+
+    const clearSelectedPermissions = useCallback(async () => {
+        if (!accessUser || permSelections.length === 0) return;
+        setAccessBusy(true);
+        try {
+            await api.post(`/api/admin/users/${accessUser.id}/permissions/clear-many`, {
+                permissions: permSelections,
+            });
+            setMessage({
+                kind: 'success',
+                text: `Cleared ${permSelections.length} override(s) for ${accessUser.name}`,
+            });
+            setPermSelections([]);
+            setPermExpiryDraft('');
+            setPermNoteDraft('');
+            await refreshAccess();
+        } catch (e) {
+            setMessage({ kind: 'error', text: errorMessage(e, 'Failed to clear overrides') });
+        } finally {
+            setAccessBusy(false);
+        }
+    }, [accessUser, permSelections, refreshAccess]);
+
+    const clearOverride = useCallback(async (permission: string) => {
+        if (!accessUser) return;
+        setAccessBusy(true);
+        try {
+            await api.post(`/api/admin/users/${accessUser.id}/permissions/clear`, { permission });
+            setMessage({ kind: 'success', text: `Override cleared for ${permission}` });
+            await refreshAccess();
+        } catch (e) {
+            setMessage({ kind: 'error', text: errorMessage(e, 'Failed to clear override') });
+        } finally {
+            setAccessBusy(false);
+        }
+    }, [accessUser, refreshAccess]);
+
     const roleFor = useCallback(
         (role: string) => matrix?.data.find((r) => r.role === role) ?? null,
         [matrix],
@@ -408,7 +603,7 @@ export default function AdminRbac() {
                                         <div className="p-8 text-center text-muted-foreground">Loading...</div>
                                     ) : matrix ? (
                                         <div className="overflow-x-auto p-4">
-                                            <table className="w-full text-sm">
+                                            <table className="w-full min-w-[900px] text-sm">
                                                 <thead className="bg-muted/50 text-muted-foreground sticky top-0 z-10">
                                                     <tr>
                                                         <th className="px-4 py-3 text-left w-48">Role</th>
@@ -577,7 +772,7 @@ export default function AdminRbac() {
                                     </div>
                                 </div>
                                 <div className="overflow-x-auto">
-                                    <table className="w-full text-sm">
+                                    <table className="w-full min-w-[900px] text-sm">
                                         <thead className="bg-muted/50 text-muted-foreground">
                                             <tr>
                                                 <th className="px-4 py-3 text-left">Name</th>
@@ -592,7 +787,21 @@ export default function AdminRbac() {
                                                 <tr key={u.id}>
                                                     <td className="px-4 py-2">{u.name}</td>
                                                     <td className="px-4 py-2 text-muted-foreground truncate max-w-[20rem]">{u.email}</td>
-                                                    <td className="px-4 py-2">{u.role_label}</td>
+                                                    <td className="px-4 py-2">
+                                                        <div className="flex flex-col gap-1">
+                                                            <span>{u.role_label}</span>
+                                                            {u.role_expired ? (
+                                                                <Badge tone="danger" size="sm" className="w-fit">
+                                                                    Access expired
+                                                                </Badge>
+                                                            ) : u.role_expires_at ? (
+                                                                <span className="flex items-center gap-1 text-[11px] text-muted-foreground">
+                                                                    <Clock className="h-3 w-3" />
+                                                                    Until {formatExpiry(u.role_expires_at)}
+                                                                </span>
+                                                            ) : null}
+                                                        </div>
+                                                    </td>
                                                     <td className="px-4 py-2">
                                                         <Badge
                                                             tone={u.status === 'active' ? 'success' : 'danger'}
@@ -603,6 +812,15 @@ export default function AdminRbac() {
                                                     </td>
                                                     <td className="px-4 py-2 text-right">
                                                         <div className="flex items-center justify-end gap-1">
+                                                            <Button
+                                                                variant="ghost"
+                                                                size="sm"
+                                                                onClick={() => openAccess(u)}
+                                                                disabled={isLoadingOrSaving}
+                                                                title="Manage access"
+                                                            >
+                                                                <UserCog className="h-3 w-3 text-primary" />
+                                                            </Button>
                                                             <Button
                                                                 variant="ghost"
                                                                 size="sm"
@@ -637,6 +855,274 @@ export default function AdminRbac() {
                                         </tbody>
                                     </table>
                                 </div>
+                            </div>
+                        </div>
+                    )}
+
+                    {/* Per-user role and permission access modal */}
+                    {accessUser && (
+                        <div
+                            className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-sm"
+                            onClick={closeAccess}
+                        >
+                            <div
+                                className="max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-xl border border-border bg-card p-6 shadow-xl"
+                                onClick={(e) => e.stopPropagation()}
+                            >
+                                <div className="mb-5 flex items-start justify-between gap-4">
+                                    <div>
+                                        <h3 className="text-lg font-semibold text-foreground">
+                                            Manage access: {accessUser.name}
+                                        </h3>
+                                        <p className="mt-1 text-sm text-muted-foreground">{accessUser.email}</p>
+                                    </div>
+                                    <Button variant="ghost" size="sm" onClick={closeAccess} disabled={accessBusy}>
+                                        Close
+                                    </Button>
+                                </div>
+
+                                {accessUser.id === auth?.id && (
+                                    <div className="mb-4 rounded-lg border border-warning/30 bg-warning/10 p-3 text-sm text-warning">
+                                        You cannot change your own role or permission overrides.
+                                    </div>
+                                )}
+
+                                {accessLoading || !access ? (
+                                    <div className="py-12 text-center text-sm text-muted-foreground">
+                                        Loading access details...
+                                    </div>
+                                ) : (
+                                    <div className="space-y-6">
+                                        <section className="rounded-lg border border-border p-4">
+                                            <div className="mb-3 flex items-center gap-2">
+                                                <ShieldCheck className="h-4 w-4 text-primary" />
+                                                <h4 className="text-sm font-semibold text-foreground">Role access</h4>
+                                                {access.role_expired && (
+                                                    <Badge tone="danger" size="sm">Expired</Badge>
+                                                )}
+                                            </div>
+                                            <div className="grid gap-3 sm:grid-cols-2">
+                                                <div className="space-y-1">
+                                                    <label className="text-xs font-medium text-foreground">Role</label>
+                                                    <select
+                                                        value={roleDraft}
+                                                        onChange={(e) => setRoleDraft(e.target.value)}
+                                                        disabled={accessBusy || accessUser.id === auth?.id}
+                                                        className="h-11 w-full rounded-lg border border-border bg-input px-3 text-sm text-foreground focus:border-primary focus:ring-2 focus:ring-primary/25 disabled:opacity-60"
+                                                    >
+                                                        {roles.map((r) => (
+                                                            <option key={r.value} value={r.value}>{r.label}</option>
+                                                        ))}
+                                                    </select>
+                                                </div>
+                                                <div className="space-y-1">
+                                                    <label className="text-xs font-medium text-foreground">
+                                                        Access expiry (leave empty for permanent)
+                                                    </label>
+                                                    <Input
+                                                        type="datetime-local"
+                                                        value={roleExpiryDraft}
+                                                        onChange={(e) => setRoleExpiryDraft(e.target.value)}
+                                                        disabled={accessBusy || accessUser.id === auth?.id}
+                                                    />
+                                                </div>
+                                            </div>
+                                            <p className="mt-2 flex items-center gap-1 text-xs text-muted-foreground">
+                                                <CalendarClock className="h-3 w-3" />
+                                                Current expiry: {formatExpiry(access.role_expires_at)}.
+                                                Super admin role assignments must remain permanent.
+                                            </p>
+                                            <div className="mt-3 flex flex-wrap gap-2">
+                                                <Button
+                                                    variant="primary"
+                                                    size="sm"
+                                                    onClick={saveRoleAccess}
+                                                    disabled={accessBusy || !roleDraft || accessUser.id === auth?.id}
+                                                >
+                                                    <UserCheck className="h-3 w-3" /> Save role access
+                                                </Button>
+                                                <Button
+                                                    variant="danger"
+                                                    size="sm"
+                                                    onClick={revokeRoleAccess}
+                                                    disabled={accessBusy || accessUser.id === auth?.id}
+                                                >
+                                                    <UserX className="h-3 w-3" /> Revoke role now
+                                                </Button>
+                                            </div>
+                                        </section>
+
+                                        <section className="rounded-lg border border-border p-4">
+                                            <div className="mb-3 flex items-center gap-2">
+                                                <KeyRound className="h-4 w-4 text-primary" />
+                                                <h4 className="text-sm font-semibold text-foreground">
+                                                    Individual permission override
+                                                </h4>
+                                            </div>
+                                            <div className="mb-2 flex items-center justify-between gap-2">
+                                                <span className="text-xs font-medium text-foreground">
+                                                    Select one or many permissions
+                                                </span>
+                                                <span className="text-xs text-muted-foreground">
+                                                    {permSelections.length} selected
+                                                </span>
+                                            </div>
+                                            <div className="grid max-h-56 gap-1 overflow-y-auto rounded-lg border border-border bg-muted/20 p-2 sm:grid-cols-2">
+                                                {catalog.map((p) => {
+                                                    const override = access.overrides.find((item) => item.permission === p.value);
+                                                    const selected = permSelections.includes(p.value);
+                                                    return (
+                                                        <label
+                                                            key={p.value}
+                                                            className={`flex cursor-pointer items-start gap-2 rounded-md px-2 py-1.5 text-xs transition ${
+                                                                selected ? 'bg-primary/10 text-primary' : 'hover:bg-background/70'
+                                                            }`}
+                                                        >
+                                                            <input
+                                                                type="checkbox"
+                                                                checked={selected}
+                                                                onChange={(e) => togglePermissionSelection(p.value, e.target.checked)}
+                                                                disabled={accessBusy || accessUser.id === auth?.id}
+                                                                className="mt-0.5"
+                                                            />
+                                                            <span className="min-w-0 flex-1">
+                                                                <span className="block break-all">{p.value}</span>
+                                                                {override && (
+                                                                    <Badge
+                                                                        tone={override.expired ? 'neutral' : override.granted ? 'success' : 'danger'}
+                                                                        size="sm"
+                                                                        className="mt-1"
+                                                                    >
+                                                                        {override.expired ? 'Expired' : override.granted ? 'Granted' : 'Denied'}
+                                                                    </Badge>
+                                                                )}
+                                                            </span>
+                                                        </label>
+                                                    );
+                                                })}
+                                            </div>
+                                            <p className="mt-2 text-xs text-muted-foreground">
+                                                Granting adds selected permissions. Denying blocks selected permissions immediately, even when the role grants them, until they are granted again or their override is cleared.
+                                            </p>
+                                            <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                                                <div className="space-y-1">
+                                                    <label className="text-xs font-medium text-foreground">
+                                                        Grant expiry (grants only)
+                                                    </label>
+                                                    <Input
+                                                        type="datetime-local"
+                                                        value={permExpiryDraft}
+                                                        onChange={(e) => setPermExpiryDraft(e.target.value)}
+                                                        disabled={accessBusy || accessUser.id === auth?.id}
+                                                    />
+                                                </div>
+                                                <div className="space-y-1">
+                                                    <label className="text-xs font-medium text-foreground">Audit note (optional)</label>
+                                                    <Input
+                                                        value={permNoteDraft}
+                                                        onChange={(e) => setPermNoteDraft(e.target.value)}
+                                                        placeholder="Reason for this grant or denial"
+                                                        disabled={accessBusy || accessUser.id === auth?.id}
+                                                    />
+                                                </div>
+                                            </div>
+                                            <div className="mt-3 flex flex-wrap gap-2">
+                                                <Button
+                                                    variant="primary"
+                                                    size="sm"
+                                                    onClick={() => applySelectedPermissions(false)}
+                                                    disabled={accessBusy || permSelections.length === 0 || accessUser.id === auth?.id}
+                                                >
+                                                    <CheckCircle2 className="h-3 w-3" /> Grant selected ({permSelections.length})
+                                                </Button>
+                                                <Button
+                                                    variant="danger"
+                                                    size="sm"
+                                                    onClick={() => applySelectedPermissions(true)}
+                                                    disabled={accessBusy || permSelections.length === 0 || accessUser.id === auth?.id}
+                                                >
+                                                    <Slash className="h-3 w-3" /> Deny selected ({permSelections.length})
+                                                </Button>
+                                                <Button
+                                                    variant="secondary"
+                                                    size="sm"
+                                                    onClick={clearSelectedPermissions}
+                                                    disabled={accessBusy || permSelections.length === 0 || accessUser.id === auth?.id}
+                                                >
+                                                    <RotateCcw className="h-3 w-3" /> Clear selected overrides
+                                                </Button>
+                                            </div>
+                                        </section>
+
+                                        <section className="rounded-lg border border-border p-4">
+                                            <h4 className="mb-3 text-sm font-semibold text-foreground">
+                                                Current overrides
+                                            </h4>
+                                            {access.overrides.length === 0 ? (
+                                                <p className="text-sm text-muted-foreground">
+                                                    No individual overrides. Role permissions apply.
+                                                </p>
+                                            ) : (
+                                                <div className="space-y-2">
+                                                    {access.overrides.map((override) => (
+                                                        <div
+                                                            key={override.permission}
+                                                            className="flex flex-col gap-2 rounded-lg border border-border bg-muted/20 p-3 sm:flex-row sm:items-center sm:justify-between"
+                                                        >
+                                                            <div className="min-w-0">
+                                                                <div className="flex flex-wrap items-center gap-2">
+                                                                    <span className="break-all text-sm font-medium text-foreground">
+                                                                        {override.permission}
+                                                                    </span>
+                                                                    <Badge
+                                                                        tone={override.expired ? 'neutral' : override.granted ? 'success' : 'danger'}
+                                                                        size="sm"
+                                                                    >
+                                                                        {override.expired ? 'Expired' : override.granted ? 'Granted' : 'Denied'}
+                                                                    </Badge>
+                                                                </div>
+                                                                <div className="mt-1 text-xs text-muted-foreground">
+                                                                    {override.expires_at
+                                                                        ? `Until ${formatExpiry(override.expires_at)}`
+                                                                        : 'Permanent override'}
+                                                                    {override.note ? ` — ${override.note}` : ''}
+                                                                </div>
+                                                            </div>
+                                                            <Button
+                                                                variant="ghost"
+                                                                size="sm"
+                                                                onClick={() => clearOverride(override.permission)}
+                                                                disabled={accessBusy || accessUser.id === auth?.id}
+                                                                title="Remove override and inherit role permissions"
+                                                            >
+                                                                <RotateCcw className="h-3 w-3" /> Clear override
+                                                            </Button>
+                                                        </div>
+                                                    ))}
+                                                </div>
+                                            )}
+                                        </section>
+
+                                        <section className="rounded-lg border border-border p-4">
+                                            <h4 className="mb-2 text-sm font-semibold text-foreground">
+                                                Role permissions ({access.role_permissions.length})
+                                            </h4>
+                                            {access.role_expired ? (
+                                                <p className="text-sm text-danger">
+                                                    This role grant has expired; its permissions are inactive.
+                                                </p>
+                                            ) : (
+                                                <div className="flex max-h-36 flex-wrap gap-1 overflow-y-auto">
+                                                    {access.role_permissions.map((permission) => (
+                                                        <Badge key={permission} tone="neutral" size="sm">
+                                                            {permission}
+                                                        </Badge>
+                                                    ))}
+                                                </div>
+                                            )}
+                                        </section>
+                                    </div>
+                                )}
                             </div>
                         </div>
                     )}

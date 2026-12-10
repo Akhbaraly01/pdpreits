@@ -89,7 +89,14 @@ Route::middleware(['auth', 'active'])->group(function (): void {
         Route::get('users', [AdminRbacController::class, 'users'])->name('rbac.users');
         Route::get('users/{user}/permissions', [AdminRbacController::class, 'userPermissions'])->name('users.permissions');
         Route::post('users/{user}/permissions', [AdminRbacController::class, 'updateUserPermissions'])->name('users.permissions.update');
+        Route::post('users/{user}/permissions/grant', [AdminRbacController::class, 'grantUserPermission'])->name('users.permissions.grant');
+        Route::post('users/{user}/permissions/grant-many', [AdminRbacController::class, 'grantUserPermissions'])->name('users.permissions.grant-many');
+        Route::post('users/{user}/permissions/revoke', [AdminRbacController::class, 'revokeUserPermission'])->name('users.permissions.revoke');
+        Route::post('users/{user}/permissions/revoke-many', [AdminRbacController::class, 'revokeUserPermissions'])->name('users.permissions.revoke-many');
+        Route::post('users/{user}/permissions/clear', [AdminRbacController::class, 'clearUserPermission'])->name('users.permissions.clear');
+        Route::post('users/{user}/permissions/clear-many', [AdminRbacController::class, 'clearUserPermissions'])->name('users.permissions.clear-many');
         Route::post('users/{user}/assign-role', [AdminRbacController::class, 'assignRole'])->name('users.assign-role');
+        Route::post('users/{user}/revoke-role', [AdminRbacController::class, 'revokeRole'])->name('users.revoke-role');
         Route::post('users/{user}/toggle-access', [AdminRbacController::class, 'toggleAccess'])->name('users.toggle-access');
 
         // Permission scopes (row-level scoping).
@@ -130,8 +137,8 @@ Route::middleware(['auth', 'active'])->group(function (): void {
             Route::get('geography', [EnrollmentController::class, 'geographyData'])->name('geography');
         });
 
-        // RBAC — super_admin + admin.
-        Route::middleware('role:super_admin,admin')->group(function (): void {
+        // RBAC — permission-gated so temporary grants and custom roles work.
+        Route::middleware('permission:roles.permissions.manage')->group(function (): void {
             Route::get('rbac', [AdminController::class, 'rbac'])->name('rbac');
         });
 

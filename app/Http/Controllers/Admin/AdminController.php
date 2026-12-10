@@ -44,6 +44,9 @@ class AdminController extends Controller
             'total_parties' => Party::where('is_active', true)->count(),
             'total_candidates' => ElectionCandidate::count(),
             'total_audit_logs' => AuditLog::count(),
+            'total_states' => State::count(),
+            'total_lgas' => Lga::count(),
+            'total_polling_units' => PollingUnit::count(),
         ];
 
         return Inertia::render('admin/dashboard', [

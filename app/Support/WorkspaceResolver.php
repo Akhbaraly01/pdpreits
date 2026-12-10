@@ -23,12 +23,16 @@ class WorkspaceResolver
     /**
      * The landing path for a user, resolved from their role.
      */
-    public function landingPath(UserRole|RoleValue|string $role): string
+    public function landingPath(UserRole|RoleValue|string|null $role): string
     {
+        if ($role === null) {
+            return '/';
+        }
+
         $value = RoleValue::from($role);
         $slug = $value?->value ?? (is_string($role) ? $role : '');
 
-        return $this->landings[$slug] ?? $value?->landingPath() ?? '/admin/dashboard';
+        return $this->landings[$slug] ?? $value?->landingPath() ?? '/';
     }
 
     /**
@@ -36,7 +40,7 @@ class WorkspaceResolver
      */
     public function landingPathForUser(\App\Models\User $user): string
     {
-        return $this->landingPath($user->role);
+        return $this->landingPath($user->activeRole());
     }
 
     /**
@@ -48,7 +52,7 @@ class WorkspaceResolver
             return true;
         }
 
-        return in_array($user->role?->value, [UserRole::Admin->value, UserRole::SituationRoomAdmin->value, UserRole::AnalystAdmin->value], true);
+        return in_array($user->activeRole()?->value, [UserRole::Admin->value, UserRole::SituationRoomAdmin->value, UserRole::AnalystAdmin->value], true);
     }
 
     /**
@@ -79,7 +83,7 @@ class WorkspaceResolver
                     $hasRoleGate = true;
                     $roles = array_map('trim', explode(',', substr($m, 5)));
 
-                    if (in_array($user->role?->value, $roles, true)) {
+                    if (in_array($user->activeRole()?->value, $roles, true)) {
                         $hrefs[] = '/'.$uri;
                     }
                 }

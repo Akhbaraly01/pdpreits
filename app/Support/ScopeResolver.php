@@ -56,12 +56,16 @@ class ScopeResolver
                 ];
             }
 
-            // Role rows for this user's role.
-            $roleRows = \App\Models\PermissionScope::query()
-                ->where('holder_type', 'role')
-                ->where('holder_id', $user->role?->value)
-                ->where('permission', $permission)
-                ->get();
+            // Role rows for this user's active role only.
+            $roleSlug = $user->activeRole()?->value;
+
+            $roleRows = $roleSlug === null
+                ? collect()
+                : \App\Models\PermissionScope::query()
+                    ->where('holder_type', 'role')
+                    ->where('holder_id', $roleSlug)
+                    ->where('permission', $permission)
+                    ->get();
 
             $best = null;
 
@@ -109,6 +113,19 @@ class ScopeResolver
             ->where('user_id', $userId)
             ->where('permission', $permission)
             ->where('granted', true)
+            ->where(function (Builder $query): void {
+                $query->whereNull('expires_at')->orWhere('expires_at', '>', now());
+            })
             ->exists();
+    }
+
+    /**
+     * Forget every cached scope decision for one user.
+     */
+    public function forgetForUser(int $userId): void
+    {
+        foreach (Permission::values() as $permission) {
+            Cache::forget('permission.scopes.'.$userId.'.'.md5($permission));
+        }
     }
 }

@@ -7,10 +7,11 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class UserPermission extends Model
 {
-    protected $fillable = ['user_id', 'permission', 'granted', 'granted_by', 'note'];
+    protected $fillable = ['user_id', 'permission', 'granted', 'granted_by', 'note', 'expires_at'];
 
     protected $casts = [
         'granted' => 'boolean',
+        'expires_at' => 'datetime',
     ];
 
     public function user(): BelongsTo

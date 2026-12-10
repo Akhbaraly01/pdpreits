@@ -21,7 +21,7 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
 #[Fillable([
-    'name', 'email', 'password', 'role', 'status', 'phone', 'party_id',
+    'name', 'email', 'password', 'role', 'role_expires_at', 'status', 'phone', 'party_id',
     'state_id', 'lga_id', 'ward_id', 'polling_unit_id', 'supervisor_id',
     'first_name', 'middle_name', 'surname', 'gender', 'date_of_birth',
     'alternate_phone', 'whatsapp_phone', 'nin', 'pvc_number', 'staff_id', 'designation',
@@ -42,6 +42,7 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'role' => RoleCast::class,
+            'role_expires_at' => 'datetime',
             'status' => UserStatus::class,
             'enrollment_status' => EnrollmentStatus::class,
             'credential_channel' => CredentialChannel::class,
@@ -147,8 +148,29 @@ class User extends Authenticatable
         return $value !== null && $this->roleValue()?->value === $value;
     }
 
+    /**
+     * Whether the assigned role grant has lapsed. The stored role is kept
+     * for display and audit until a super admin changes or re-grants it.
+     */
+    public function roleHasExpired(): bool
+    {
+        return $this->role_expires_at !== null && ! $this->role_expires_at->isFuture();
+    }
+
+    /**
+     * The role that currently grants access, or null after role expiry.
+     */
+    public function activeRole(): ?RoleValue
+    {
+        return $this->roleValue();
+    }
+
     private function roleValue(): ?RoleValue
     {
+        if ($this->roleHasExpired()) {
+            return null;
+        }
+
         $role = $this->role;
 
         return $role instanceof RoleValue ? $role : RoleValue::from($role);
@@ -168,8 +190,8 @@ class User extends Authenticatable
 
     public function setAttribute($key, $value)
     {
-        if ($key === 'role') {
-            $this->rolePermissionRows = null;
+        if ($key === 'role' || $key === 'role_expires_at') {
+            $this->forgetPermissionCache();
         }
 
         return parent::setAttribute($key, $value);
@@ -259,12 +281,19 @@ class User extends Authenticatable
             $this->permissionOverrides = $this->permissions()->get()->keyBy('permission')->all();
         }
 
-        return $this->permissionOverrides;
+        return array_filter(
+            $this->permissionOverrides,
+            fn (UserPermission $row) => $row->expires_at === null || $row->expires_at->isFuture(),
+        );
     }
 
     /** @return array<string, RolePermission> */
     private function rolePermissionRows(): array
     {
+        if ($this->roleHasExpired()) {
+            return [];
+        }
+
         if ($this->rolePermissionRows === null) {
             $this->rolePermissionRows = RolePermission::query()
                 ->where('role', $this->roleValue()?->value)

@@ -33,6 +33,9 @@ type Stats = {
     total_parties: number;
     total_candidates: number;
     total_audit_logs: number;
+    total_states: number;
+    total_lgas: number;
+    total_polling_units: number;
 };
 
 type Props = {
@@ -107,6 +110,7 @@ const FALLBACK_ICON = Users;
 export default function AdminDashboard({ stats }: Props) {
     const { props } = usePage<SharedProps>();
     const auth = props.auth.user;
+    const demoMode = props.demoMode;
     const permissions = auth?.permissions ?? [];
     const isSuperAdmin = auth?.is_super_admin ?? false;
 
@@ -357,7 +361,9 @@ export default function AdminDashboard({ stats }: Props) {
                             </div>
                             <div className="flex items-center justify-between">
                                 <span className="text-sm text-muted-foreground">Demo Mode</span>
-                                <Badge tone="neutral">Disabled</Badge>
+                                <Badge tone={demoMode ? 'success' : 'neutral'}>
+                                    {demoMode ? 'Enabled' : 'Disabled'}
+                                </Badge>
                             </div>
                             <div className="flex items-center justify-between">
                                 <span className="text-sm text-muted-foreground">Registration</span>
@@ -365,15 +371,15 @@ export default function AdminDashboard({ stats }: Props) {
                             </div>
                             <div className="flex items-center justify-between">
                                 <span className="text-sm text-muted-foreground">Total States</span>
-                                <span className="font-mono text-sm">37 + FCT</span>
+                                <span className="font-mono text-sm">{numberFormatter.format(stats.total_states)}</span>
                             </div>
                             <div className="flex items-center justify-between">
                                 <span className="text-sm text-muted-foreground">Total LGAs</span>
-                                <span className="font-mono text-sm">774</span>
+                                <span className="font-mono text-sm">{numberFormatter.format(stats.total_lgas)}</span>
                             </div>
                             <div className="flex items-center justify-between">
                                 <span className="text-sm text-muted-foreground">Total Polling Units</span>
-                                <span className="font-mono text-sm">176,846</span>
+                                <span className="font-mono text-sm">{numberFormatter.format(stats.total_polling_units)}</span>
                             </div>
                         </div>
                     </div>

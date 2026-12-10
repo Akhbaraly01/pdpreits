@@ -51,8 +51,8 @@ class HandleInertiaRequests extends Middleware
         if ($user !== null) {
             $resolver = app(\App\Support\WorkspaceResolver::class);
             $workspace = [
-                'current' => $resolver->landingPath($user->role),
-                'landing' => $resolver->landingPath($user->role),
+                'current' => $resolver->landingPathForUser($user),
+                'landing' => $resolver->landingPathForUser($user),
                 'adminHrefs' => $resolver->adminHrefs($user),
                 'is_national' => $resolver->isNational($user),
             ];
@@ -102,6 +102,8 @@ class HandleInertiaRequests extends Middleware
             'phone' => $user->phone,
             'role' => $user->role?->value,
             'role_label' => $user->role?->label(),
+            'role_expires_at' => $user->role_expires_at?->toIso8601String(),
+            'role_expired' => $user->roleHasExpired(),
             'status' => $user->status?->value,
             'enrollment_status' => $user->enrollment_status?->value,
             'is_super_admin' => $user->isSuperAdmin(),

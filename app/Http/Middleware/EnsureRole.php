@@ -25,7 +25,7 @@ class EnsureRole
         $required = array_unique($required);
 
         abort_if(
-            $user === null || ! in_array($user->role?->value, $required, true),
+            $user === null || ! in_array($user->activeRole()?->value, $required, true),
             403,
             'You do not have the required role to access this resource.',
         );

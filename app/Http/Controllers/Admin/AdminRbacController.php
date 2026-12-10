@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Enums\Permission;
 use App\Enums\UserRole;
+use App\Enums\UserStatus;
 use App\Http\Controllers\Controller;
 use App\Models\AuditLog;
 use App\Models\PermissionScope;
@@ -14,6 +15,7 @@ use App\Models\UserPermission;
 use App\Support\AuditLogger;
 use App\Support\RoleAssignmentService;
 use App\Support\ScopeResolver;
+use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -398,13 +400,17 @@ class AdminRbacController extends Controller
             'granted' => (bool) $row->granted,
             'granted_by' => $row->granted_by,
             'note' => $row->note,
+            'expires_at' => $row->expires_at?->toIso8601String(),
+            'expired' => $row->expires_at !== null && ! $row->expires_at->isFuture(),
         ])->all();
 
-        $rolePermissions = RolePermission::query()
-            ->where('role', $user->role?->value)
-            ->where('granted', true)
-            ->pluck('permission')
-            ->all();
+        $rolePermissions = $user->roleHasExpired()
+            ? []
+            : RolePermission::query()
+                ->where('role', $user->role?->value)
+                ->where('granted', true)
+                ->pluck('permission')
+                ->all();
 
         return response()->json([
             'catalog' => Permission::values(),
@@ -412,6 +418,8 @@ class AdminRbacController extends Controller
             'role_permissions' => $rolePermissions,
             'role' => $user->role?->value,
             'role_label' => $user->role?->label(),
+            'role_expires_at' => $user->role_expires_at?->toIso8601String(),
+            'role_expired' => $user->roleHasExpired(),
         ]);
     }
 
@@ -439,6 +447,7 @@ class AdminRbacController extends Controller
             'overrides.*.permission' => ['required', 'string', Rule::in(Permission::values())],
             'overrides.*.granted' => ['required', 'boolean'],
             'overrides.*.note' => ['nullable', 'string', 'max:255'],
+            'overrides.*.expires_at' => ['nullable', 'date'],
         ]);
 
         $this->roleService->replaceUserPermissions(
@@ -558,7 +567,7 @@ class AdminRbacController extends Controller
     /**
      * Assign a role to a user (escalation-hardened).
      */
-    public function assignRole(Request $request): JsonResponse
+    public function assignRole(Request $request, User $user): JsonResponse
     {
         $actor = $request->user();
 
@@ -569,22 +578,231 @@ class AdminRbacController extends Controller
         );
 
         $validated = $request->validate([
-            'user_id' => ['required', 'exists:users,id'],
             'role' => ['required', 'string', 'max:60', 'regex:/^[a-z][a-z0-9_]{2,39}$/'],
+            'expires_at' => ['nullable', 'date', 'after:now'],
         ]);
 
-        $target = User::findOrFail($validated['user_id']);
+        $expiresAt = isset($validated['expires_at'])
+            ? Carbon::parse($validated['expires_at'])
+            : null;
 
-        $this->roleService->assign($actor, $target, $validated['role']);
+        $this->roleService->assign($actor, $user, $validated['role'], $expiresAt);
 
         return response()->json([
-            'message' => "Role {$validated['role']} assigned to {$target->name}.",
+            'message' => "Role {$validated['role']} assigned to {$user->name}.",
             'user' => [
-                'id' => $target->id,
-                'name' => $target->name,
-                'role' => $target->role?->value,
+                'id' => $user->id,
+                'name' => $user->name,
+                'role' => $user->role?->value,
+                'role_expires_at' => $user->role_expires_at?->toIso8601String(),
             ],
         ]);
+    }
+
+    /**
+     * End a user's role grant immediately (role is retained until re-granted).
+     */
+    public function revokeRole(Request $request, User $user): JsonResponse
+    {
+        $actor = $request->user();
+
+        abort_if(
+            $actor === null || ! $actor->hasPermission('roles.permissions.manage'),
+            403,
+            'You do not have permission to manage roles and permissions.',
+        );
+
+        $this->roleService->revokeRoleAccess($actor, $user);
+
+        return response()->json([
+            'message' => "Role access revoked for {$user->name}.",
+            'user' => [
+                'id' => $user->id,
+                'role' => $user->role?->value,
+                'role_expires_at' => $user->role_expires_at?->toIso8601String(),
+            ],
+        ]);
+    }
+
+    /**
+     * Grant one temporary permission to a user.
+     */
+    public function grantUserPermission(Request $request, User $user): JsonResponse
+    {
+        $actor = $request->user();
+
+        abort_if(
+            $actor === null || ! $actor->hasPermission('roles.permissions.manage'),
+            403,
+            'You do not have permission to manage roles and permissions.',
+        );
+
+        abort_if($actor->id === $user->id, 422, 'You cannot change your own permission overrides.');
+
+        $validated = $request->validate([
+            'permission' => ['required', 'string', Rule::in(Permission::values())],
+            'expires_at' => ['nullable', 'date', 'after:now'],
+            'note' => ['nullable', 'string', 'max:255'],
+        ]);
+
+        $this->roleService->grantUserPermission(
+            $user,
+            $validated['permission'],
+            $actor->id,
+            $validated['note'] ?? null,
+            isset($validated['expires_at']) ? Carbon::parse($validated['expires_at']) : null,
+        );
+
+        return response()->json(['message' => "Permission granted to {$user->name}."]);
+    }
+
+    /**
+     * Explicitly deny one permission to a user until re-granted.
+     */
+    public function revokeUserPermission(Request $request, User $user): JsonResponse
+    {
+        $actor = $request->user();
+
+        abort_if(
+            $actor === null || ! $actor->hasPermission('roles.permissions.manage'),
+            403,
+            'You do not have permission to manage roles and permissions.',
+        );
+
+        abort_if($actor->id === $user->id, 422, 'You cannot change your own permission overrides.');
+
+        $validated = $request->validate([
+            'permission' => ['required', 'string', Rule::in(Permission::values())],
+            'note' => ['nullable', 'string', 'max:255'],
+        ]);
+
+        $this->roleService->revokeUserPermission(
+            $user,
+            $validated['permission'],
+            $actor->id,
+            $validated['note'] ?? null,
+        );
+
+        return response()->json(['message' => "Permission denied for {$user->name}."]);
+    }
+
+    /**
+     * Remove an override so the user inherits role access again.
+     */
+    public function clearUserPermission(Request $request, User $user): JsonResponse
+    {
+        $actor = $request->user();
+
+        abort_if(
+            $actor === null || ! $actor->hasPermission('roles.permissions.manage'),
+            403,
+            'You do not have permission to manage roles and permissions.',
+        );
+
+        abort_if($actor->id === $user->id, 422, 'You cannot change your own permission overrides.');
+
+        $validated = $request->validate([
+            'permission' => ['required', 'string', Rule::in(Permission::values())],
+        ]);
+
+        $this->roleService->clearUserPermission($user, $validated['permission'], $actor->id);
+
+        return response()->json(['message' => "Override cleared for {$user->name}."]);
+    }
+
+    /**
+     * Grant one or many temporary permissions to a user.
+     */
+    public function grantUserPermissions(Request $request, User $user): JsonResponse
+    {
+        $actor = $request->user();
+
+        abort_if(
+            $actor === null || ! $actor->hasPermission('roles.permissions.manage'),
+            403,
+            'You do not have permission to manage roles and permissions.',
+        );
+
+        abort_if($actor->id === $user->id, 422, 'You cannot change your own permission overrides.');
+
+        $validated = $request->validate([
+            'permissions' => ['required', 'array', 'min:1'],
+            'permissions.*' => ['required', 'string', Rule::in(Permission::values())],
+            'expires_at' => ['nullable', 'date', 'after:now'],
+            'note' => ['nullable', 'string', 'max:255'],
+        ]);
+
+        $this->roleService->grantUserPermissions(
+            $user,
+            $validated['permissions'],
+            $actor->id,
+            $validated['note'] ?? null,
+            isset($validated['expires_at']) ? Carbon::parse($validated['expires_at']) : null,
+        );
+
+        $count = count(array_unique($validated['permissions']));
+
+        return response()->json(['message' => "Granted {$count} permission(s) to {$user->name}."]);
+    }
+
+    /**
+     * Explicitly deny one or many permissions until they are granted again.
+     */
+    public function revokeUserPermissions(Request $request, User $user): JsonResponse
+    {
+        $actor = $request->user();
+
+        abort_if(
+            $actor === null || ! $actor->hasPermission('roles.permissions.manage'),
+            403,
+            'You do not have permission to manage roles and permissions.',
+        );
+
+        abort_if($actor->id === $user->id, 422, 'You cannot change your own permission overrides.');
+
+        $validated = $request->validate([
+            'permissions' => ['required', 'array', 'min:1'],
+            'permissions.*' => ['required', 'string', Rule::in(Permission::values())],
+            'note' => ['nullable', 'string', 'max:255'],
+        ]);
+
+        $this->roleService->revokeUserPermissions(
+            $user,
+            $validated['permissions'],
+            $actor->id,
+            $validated['note'] ?? null,
+        );
+
+        $count = count(array_unique($validated['permissions']));
+
+        return response()->json(['message' => "Denied {$count} permission(s) for {$user->name}."]);
+    }
+
+    /**
+     * Clear overrides for one or many permissions so role access applies again.
+     */
+    public function clearUserPermissions(Request $request, User $user): JsonResponse
+    {
+        $actor = $request->user();
+
+        abort_if(
+            $actor === null || ! $actor->hasPermission('roles.permissions.manage'),
+            403,
+            'You do not have permission to manage roles and permissions.',
+        );
+
+        abort_if($actor->id === $user->id, 422, 'You cannot change your own permission overrides.');
+
+        $validated = $request->validate([
+            'permissions' => ['required', 'array', 'min:1'],
+            'permissions.*' => ['required', 'string', Rule::in(Permission::values())],
+        ]);
+
+        $this->roleService->clearUserPermissions($user, $validated['permissions'], $actor->id);
+
+        $count = count(array_unique($validated['permissions']));
+
+        return response()->json(['message' => "Cleared {$count} override(s) for {$user->name}."]);
     }
 
     /**
@@ -602,7 +820,9 @@ class AdminRbacController extends Controller
 
         abort_if($user->id === $actor->id, 422, 'You cannot change your own access.');
 
-        $newStatus = $user->status === 'active' ? 'suspended' : 'active';
+        $newStatus = $user->status === UserStatus::Active
+            ? UserStatus::Suspended
+            : UserStatus::Active;
 
         $user->update(['status' => $newStatus]);
 
@@ -610,13 +830,13 @@ class AdminRbacController extends Controller
             'admin.user_access_toggled',
             $user,
             null,
-            ['status' => $newStatus],
+            ['status' => $newStatus->value],
             $actor->id,
         );
 
         return response()->json([
-            'message' => "{$user->name} is now {$newStatus}.",
-            'status' => $newStatus,
+            'message' => "{$user->name} is now {$newStatus->value}.",
+            'status' => $newStatus->value,
         ]);
     }
 
@@ -643,6 +863,8 @@ class AdminRbacController extends Controller
                 'email' => $u->email,
                 'role' => $u->role?->value,
                 'role_label' => $u->role?->label(),
+                'role_expires_at' => $u->role_expires_at?->toIso8601String(),
+                'role_expired' => $u->roleHasExpired(),
                 'status' => $u->status->value,
                 'status_label' => $u->status->label(),
                 'party' => $u->party?->only(['name', 'acronym']),

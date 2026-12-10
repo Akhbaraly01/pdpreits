@@ -95,8 +95,8 @@ export default function WardShow({ ward, polling_units, elections, head }: Props
 
             <section className="mb-8">
                 <h2 className="text-xl font-semibold tracking-tight mb-4">Election Results</h2>
-                <div className="overflow-hidden rounded-3xl border border-border bg-card">
-                    <table className="w-full text-left text-sm">
+                <div className="overflow-x-auto rounded-3xl border border-border bg-card">
+                    <table className="w-full min-w-[720px] text-left text-sm">
                         <thead className="bg-foreground/[0.02]">
                             <tr>
                                 <th className="px-5 py-3 font-medium text-muted">Election</th>
@@ -158,8 +158,8 @@ export default function WardShow({ ward, polling_units, elections, head }: Props
 
             <section>
                 <h2 className="text-xl font-semibold tracking-tight mb-4">Polling Units</h2>
-                <div className="overflow-hidden rounded-3xl border border-border bg-card">
-                    <table className="w-full text-left text-sm">
+                <div className="overflow-x-auto rounded-3xl border border-border bg-card">
+                    <table className="w-full min-w-[720px] text-left text-sm">
                         <thead className="bg-foreground/[0.02]">
                             <tr>
                                 <th className="px-5 py-3 font-medium text-muted">Polling Unit</th>
