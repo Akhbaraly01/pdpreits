@@ -72,6 +72,7 @@ class BauchiGovernorshipScenarioSeeder extends Seeder
 
         $units = PollingUnit::query()
             ->inState($state->id)
+            ->where('registered_voters', '>', 0)
             ->orderBy('id')
             ->get();
 
@@ -155,8 +156,8 @@ class BauchiGovernorshipScenarioSeeder extends Seeder
 
         foreach ($units as $index => $unit) {
             [$submissionStatus, $verificationStatus] = $this->statusesFor($index);
-            $registered = max(50, (int) ($unit->registered_voters ?? 500));
-            $accredited = max(10, (int) round($registered * 0.65));
+            $registered = (int) $unit->registered_voters;
+            $accredited = min($registered, (int) round($registered * 0.65));
             $rejected = (int) floor($accredited * 0.02);
             $valid = $accredited - $rejected;
             $reportedAt = $now->copy()->subMinutes(15 + (($index * 37) % 720));
@@ -298,6 +299,13 @@ class BauchiGovernorshipScenarioSeeder extends Seeder
 
         $votes = array_fill(0, $count, 0);
         $prpShare = (int) floor($total * $prpPercent / 100);
+
+        if ($total > 0) {
+            // Guarantee a strict PRP majority even in very small polling units.
+            $prpShare = max($prpShare, intdiv($total, 2) + 1);
+        }
+
+        $prpShare = min($total, $prpShare);
         $votes[$prpIndex] = $prpShare;
         $remaining = $total - $prpShare;
 

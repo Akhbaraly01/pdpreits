@@ -141,6 +141,31 @@ class BauchiGovernorshipScenarioSeederTest extends TestCase
         $this->assertSame(60, PollingUnitResult::query()->where('is_demo', true)->count());
     }
 
+    public function test_it_excludes_polling_units_with_no_registered_voters(): void
+    {
+        config(['transparency.demo_mode' => true]);
+
+        [$state, $election, $lgaA] = $this->fixture();
+
+        $ward = Ward::factory()->create([
+            'lga_id' => $lgaA->id,
+            'name' => 'Zero Register Ward',
+            'code' => 'W-BA-ZERO',
+        ]);
+
+        $zeroUnit = PollingUnit::factory()->create([
+            'ward_id' => $ward->id,
+            'name' => 'No Register Polling Unit',
+            'code' => 'PU-BA-ZERO-001',
+            'registered_voters' => 0,
+        ]);
+
+        $this->seed(BauchiGovernorshipScenarioSeeder::class);
+
+        $this->assertSame(0, ResultSubmission::query()->where('polling_unit_id', $zeroUnit->id)->where('is_demo', true)->count());
+        $this->assertSame(21, ResultSubmission::query()->where('is_demo', true)->count());
+    }
+
     /**
      * @return array{0: State, 1: Election, 2: Lga, 3: Lga, 4: PollingUnit, 5: PollingUnit}
      */

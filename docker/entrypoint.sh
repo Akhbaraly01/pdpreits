@@ -43,6 +43,15 @@ if [ "${RUN_MIGRATIONS:-false}" = "true" ]; then
     php artisan migrate --force --no-interaction
 fi
 
+# --- 3a. Optional registered-voter correction --------------------------------
+# Syncs per-polling-unit registered voters (and ward/box rollups) from the
+# committed INEC-derived CSV. Idempotent: after the first run almost every
+# row already matches, so restarts only re-verify the file.
+if [ "${RUN_REGISTERED_VOTERS_SYNC:-false}" = "true" ]; then
+    echo "[entrypoint] syncing registered voters per polling unit"
+    php artisan inec:sync-registered-voters --no-interaction
+fi
+
 # --- 3b. Optional Bauchi governorship scenario demo data -------------------
 # The seeder is idempotent: it skips when the eligible polling units already
 # have DEMO-BAUCHI scenario submissions, and it never touches real submissions.
