@@ -18,7 +18,12 @@ class StateController extends Controller
     {
         $state->load(['lgas.wards.pollingUnits', 'candidates.party']);
 
-        $elections = Election::query()->visible()->withCount('candidates')->get()->map(function (Election $election) use ($state): array {
+        $elections = Election::query()
+            ->visible()
+            ->where(fn ($query) => $query->where('state_id', $state->id)->orWhereNull('state_id'))
+            ->withCount('candidates')
+            ->get()
+            ->map(function (Election $election) use ($state): array {
             $results = PollingUnitResult::query()
                 ->where('election_id', $election->id)
                 ->whereHas('pollingUnit.ward.lga', fn ($q) => $q->where('state_id', $state->id))
