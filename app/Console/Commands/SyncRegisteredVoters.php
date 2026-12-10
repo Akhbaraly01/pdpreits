@@ -47,7 +47,7 @@ class SyncRegisteredVoters extends Command
 
     public function handle(): int
     {
-        $path = $this->argument('path') ?: base_path('../data/inec-registered-voters/voter_info.csv');
+        $path = $this->argument('path') ?: base_path('data/inec-registered-voters/voter_info.csv');
 
         if (! is_file($path)) {
             throw new RuntimeException("Registered-voter CSV not found: {$path}");
