@@ -14,6 +14,11 @@ export function PublicLayout({ children }: { children: ReactNode }) {
                 aria-hidden="true"
                 className="grid-noise pointer-events-none absolute inset-x-0 top-0 h-[32rem] opacity-60"
             />
+            <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+                <div className="animate-float-y absolute -left-32 top-24 size-96 rounded-full bg-primary/20 blur-3xl dark:bg-primary/25" />
+                <div className="animate-float-y absolute -right-24 top-64 size-80 rounded-full bg-accent/25 blur-3xl [animation-delay:-3s] dark:bg-accent/15" />
+                <div className="absolute left-1/3 top-[42rem] size-72 rounded-full bg-primary/10 blur-3xl dark:bg-primary/10" />
+            </div>
             <a
                 href="#main-content"
                 className="sr-only z-50 rounded-full bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground focus:not-sr-only focus:absolute focus:left-4 focus:top-4"

@@ -4,6 +4,7 @@ import { LayoutDashboard, LogOut } from 'lucide-react';
 import { buttonStyles } from '@/components/ui/Button';
 import { FlashMessages } from '@/components/site/FlashMessages';
 import { Logo } from '@/components/site/Logo';
+import { UserSidebar } from '@/components/workspace/UserSidebar';
 import { ThemeToggle } from '@/components/site/ThemeToggle';
 import type { SharedProps } from '@/types';
 
@@ -22,6 +23,7 @@ export function AppLayout({ children }: { children: ReactNode }) {
             <header className="sticky top-0 z-40 border-b border-border/60 bg-background/80 backdrop-blur-xl">
                 <div className="container-page flex h-16 items-center justify-between gap-3">
                     <div className="flex min-w-0 items-center gap-3">
+                        <UserSidebar />
                         <Logo appName={appName} />
                         <span className="hidden items-center gap-2 text-sm text-muted sm:flex">
                             <span aria-hidden="true">/</span>

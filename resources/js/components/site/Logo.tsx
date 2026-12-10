@@ -69,7 +69,7 @@ export function Logo({ appName, className, showName = true, size = 'md', href = 
         <Link
             href={href}
             className={cn(
-                'group inline-flex items-center gap-2.5 rounded-full text-foreground focus-visible:outline-none',
+                'group inline-flex min-w-0 items-center gap-2.5 rounded-full text-foreground focus-visible:outline-none',
                 className,
             )}
             aria-label={`${appName} home`}
@@ -81,7 +81,7 @@ export function Logo({ appName, className, showName = true, size = 'md', href = 
                 )}
             />
             {showName && (
-                <span className="truncate text-base font-semibold tracking-tight">{appName}</span>
+                <span className="min-w-0 truncate text-base font-semibold tracking-tight">{appName}</span>
             )}
         </Link>
     );

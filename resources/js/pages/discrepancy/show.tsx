@@ -1,9 +1,10 @@
 import { Head, router, useForm } from '@inertiajs/react';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
+import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { PublicLayout } from '@/layouts/PublicLayout';
 import { FileText, ShieldCheck, Trash2, Upload } from 'lucide-react';
-import type { FormEvent } from 'react';
+import { useState, type FormEvent } from 'react';
 
 type EvidenceFile = {
   path: string;
@@ -73,6 +74,7 @@ const resolutionOptions = [
 const numberFormatter = new Intl.NumberFormat('en-NG');
 
 export default function DiscrepancyShow({ report }: Props) {
+  const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);
   const form = useForm({
     status: report.status,
     resolution: report.resolution ?? '',
@@ -85,10 +87,11 @@ export default function DiscrepancyShow({ report }: Props) {
   };
 
   const deleteReport = () => {
-    if (!window.confirm(`Delete ${report.reference}? This cannot be undone.`)) {
-      return;
-    }
+    setConfirmDeleteOpen(true);
+  };
 
+  const performDelete = () => {
+    setConfirmDeleteOpen(false);
     router.delete(`/discrepancies/${report.reference}`, { preserveScroll: true });
   };
 
@@ -185,7 +188,7 @@ export default function DiscrepancyShow({ report }: Props) {
           <h2 className="mb-4 text-lg font-semibold">Evidence Files</h2>
           <div className="space-y-2">
             {report.evidence_files.map((file) => (
-              <div key={file.path} className="flex items-center justify-between rounded-xl border border-border bg-card px-4 py-3">
+              <div key={file.path} className="flex items-center justify-between glass-card rounded-3xl px-4 py-3">
                 <div className="flex items-center gap-3">
                   <Upload className="size-4 text-muted" aria-hidden="true" />
                   <div>
@@ -248,7 +251,7 @@ export default function DiscrepancyShow({ report }: Props) {
                 <select
                   value={form.data.status}
                   onChange={(event) => form.setData('status', event.target.value)}
-                  className="h-11 w-full rounded-xl border border-border bg-card px-3 text-sm"
+                  className="h-11 w-full glass-card rounded-3xl px-3 text-sm"
                 >
                   {statusOptions.map((option) => (
                     <option key={option.value} value={option.value}>
@@ -264,7 +267,7 @@ export default function DiscrepancyShow({ report }: Props) {
                 <select
                   value={form.data.resolution}
                   onChange={(event) => form.setData('resolution', event.target.value)}
-                  className="h-11 w-full rounded-xl border border-border bg-card px-3 text-sm"
+                  className="h-11 w-full glass-card rounded-3xl px-3 text-sm"
                 >
                   {resolutionOptions.map((option) => (
                     <option key={option.value} value={option.value}>
@@ -283,7 +286,7 @@ export default function DiscrepancyShow({ report }: Props) {
                 onChange={(event) => form.setData('review_notes', event.target.value)}
                 rows={4}
                 maxLength={5000}
-                className="w-full rounded-xl border border-border bg-card px-3 py-2 text-sm"
+                className="w-full glass-card rounded-3xl px-3 py-2 text-sm"
                 placeholder="Explain the decision, what evidence was checked, and any follow-up needed."
               />
               {form.errors.review_notes && <p className="mt-1 text-sm text-danger">{form.errors.review_notes}</p>}
@@ -305,6 +308,15 @@ export default function DiscrepancyShow({ report }: Props) {
           </p>
         )}
       </div>
+
+      <ConfirmDialog
+        open={confirmDeleteOpen}
+        title={`Delete ${report.reference}?`}
+        description="This permanently deletes the discrepancy report and its evidence links. This cannot be undone."
+        confirmLabel="Delete report"
+        onCancel={() => setConfirmDeleteOpen(false)}
+        onConfirm={performDelete}
+      />
     </PublicLayout>
   );
 }

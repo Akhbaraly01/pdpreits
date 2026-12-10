@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Enums\SubmissionStatus;
 use App\Models\EvidenceFile;
 use App\Models\ResultSubmission;
+use App\Support\AgentScope;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -15,13 +16,13 @@ class SituationRoomController extends Controller
     {
         $user = $request->user();
 
-        $statusCounts = ResultSubmission::query()
+        $statusCounts = AgentScope::scopeSubmissions(ResultSubmission::query(), $user)
             ->visible()
             ->selectRaw('status, count(*) as aggregate')
             ->groupBy('status')
             ->pluck('aggregate', 'status');
 
-        $recent = ResultSubmission::query()
+        $recent = AgentScope::scopeSubmissions(ResultSubmission::query(), $user)
             ->visible()
             ->with([
                 'election:id,name',
@@ -66,7 +67,9 @@ class SituationRoomController extends Controller
                 'verified' => (int) ($statusCounts[SubmissionStatus::Verified->value] ?? 0),
                 'rejected' => (int) ($statusCounts[SubmissionStatus::Rejected->value] ?? 0),
                 'total' => (int) $statusCounts->sum(),
-                'evidence_files' => EvidenceFile::query()->count(),
+                'evidence_files' => EvidenceFile::query()
+                    ->whereHas('submission', fn ($q) => AgentScope::scopeSubmissions($q, $user))
+                    ->count(),
             ],
             'recentSubmissions' => $recent,
             'capabilities' => [

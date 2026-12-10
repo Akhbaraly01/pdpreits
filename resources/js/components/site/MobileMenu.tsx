@@ -71,12 +71,12 @@ export function MobileMenu({ user }: { user: AuthUser | null }) {
     }, [open]);
 
     return (
-        <div className="md:hidden">
+        <div className="lg:hidden">
             <button
                 ref={triggerRef}
                 type="button"
                 onClick={() => setOpen(true)}
-                className="grid size-10 place-items-center rounded-full border border-border bg-card/70"
+                className="btn-3d grid size-10 place-items-center rounded-full border border-border/70 bg-card/70 backdrop-blur-md"
                 aria-label="Open menu"
                 aria-expanded={open}
                 aria-controls="mobile-menu"
@@ -163,7 +163,7 @@ export function MobileMenu({ user }: { user: AuthUser | null }) {
                             ) : (
                                 <Link
                                     href="/login"
-                                    className="rounded-full bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground"
+                                    className="btn-3d rounded-full bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground"
                                 >
                                     Sign in
                                 </Link>

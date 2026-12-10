@@ -2,6 +2,7 @@ import { Link, router, usePage } from '@inertiajs/react';
 import { LogOut } from 'lucide-react';
 import { buttonStyles } from '@/components/ui/Button';
 import { Logo } from '@/components/site/Logo';
+import { UserSidebar } from '@/components/workspace/UserSidebar';
 import { MobileMenu } from '@/components/site/MobileMenu';
 import { ThemeToggle } from '@/components/site/ThemeToggle';
 import type { SharedProps } from '@/types';
@@ -11,32 +12,35 @@ export function Header() {
     const user = auth.user;
 
     return (
-        <header className="sticky top-0 z-40 border-b border-border/60 bg-background/75 backdrop-blur-xl">
+        <header className="glass-nav sticky top-0 z-40">
             <div className="container-page flex h-16 items-center justify-between gap-4">
-                <Logo appName={appName} />
+                <div className="flex min-w-0 items-center gap-2.5">
+                    <UserSidebar />
+                    <Logo appName={appName} />
+                </div>
 
-                <nav className="hidden items-center gap-1 md:flex" aria-label="Primary">
+                <nav className="hidden items-center gap-1 lg:flex" aria-label="Primary">
                     <Link
                         href="/"
-                        className="rounded-full px-3 py-2 text-sm font-medium text-muted transition hover:bg-foreground/5 hover:text-foreground"
+                        className="whitespace-nowrap rounded-full px-3 py-2 text-sm font-medium text-muted transition duration-200 hover:bg-white/40 hover:text-foreground hover:shadow-[0_1px_0_rgb(255_255_255/0.35)_inset,0_8px_20px_-10px_rgb(0_0_0/0.35)] active:scale-95 dark:hover:bg-white/10"
                     >
                         Home
                     </Link>
                     <Link
                         href="/elections"
-                        className="rounded-full px-3 py-2 text-sm font-medium text-muted transition hover:bg-foreground/5 hover:text-foreground"
+                        className="whitespace-nowrap rounded-full px-3 py-2 text-sm font-medium text-muted transition duration-200 hover:bg-white/40 hover:text-foreground hover:shadow-[0_1px_0_rgb(255_255_255/0.35)_inset,0_8px_20px_-10px_rgb(0_0_0/0.35)] active:scale-95 dark:hover:bg-white/10"
                     >
                         Elections
                     </Link>
                     <Link
                         href="/states/EK"
-                        className="rounded-full px-3 py-2 text-sm font-medium text-muted transition hover:bg-foreground/5 hover:text-foreground"
+                        className="whitespace-nowrap rounded-full px-3 py-2 text-sm font-medium text-muted transition duration-200 hover:bg-white/40 hover:text-foreground hover:shadow-[0_1px_0_rgb(255_255_255/0.35)_inset,0_8px_20px_-10px_rgb(0_0_0/0.35)] active:scale-95 dark:hover:bg-white/10"
                     >
                         States
                     </Link>
                     <Link
                         href="/discrepancies"
-                        className="rounded-full px-3 py-2 text-sm font-medium text-muted transition hover:bg-foreground/5 hover:text-foreground"
+                        className="whitespace-nowrap rounded-full px-3 py-2 text-sm font-medium text-muted transition duration-200 hover:bg-white/40 hover:text-foreground hover:shadow-[0_1px_0_rgb(255_255_255/0.35)_inset,0_8px_20px_-10px_rgb(0_0_0/0.35)] active:scale-95 dark:hover:bg-white/10"
                     >
                         Discrepancies
                     </Link>
@@ -44,13 +48,13 @@ export function Header() {
                         <>
                             <Link
                                 href="/situation-room"
-                                className="rounded-full px-3 py-2 text-sm font-medium text-muted transition hover:bg-foreground/5 hover:text-foreground"
+                                className="whitespace-nowrap rounded-full px-3 py-2 text-sm font-medium text-muted transition duration-200 hover:bg-white/40 hover:text-foreground hover:shadow-[0_1px_0_rgb(255_255_255/0.35)_inset,0_8px_20px_-10px_rgb(0_0_0/0.35)] active:scale-95 dark:hover:bg-white/10"
                             >
                                 Situation room
                             </Link>
                             <Link
                                 href="/admin/dashboard"
-                                className="rounded-full px-3 py-2 text-sm font-medium text-muted transition hover:bg-foreground/5 hover:text-foreground"
+                                className="whitespace-nowrap rounded-full px-3 py-2 text-sm font-medium text-muted transition duration-200 hover:bg-white/40 hover:text-foreground hover:shadow-[0_1px_0_rgb(255_255_255/0.35)_inset,0_8px_20px_-10px_rgb(0_0_0/0.35)] active:scale-95 dark:hover:bg-white/10"
                             >
                                 Admin
                             </Link>
@@ -58,7 +62,7 @@ export function Header() {
                     )}
                 </nav>
 
-                <div className="hidden items-center gap-2 md:flex">
+                <div className="hidden items-center gap-2 lg:flex">
                     <ThemeToggle />
                     {user ? (
                         <div className="flex items-center gap-2">

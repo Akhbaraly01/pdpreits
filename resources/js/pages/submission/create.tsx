@@ -473,7 +473,7 @@ export default function SubmissionCreate({ elections, states }: Props) {
                             </p>
 
                             {! form.data.polling_unit_code && (
-                                <p className="mb-4 rounded-xl border border-border bg-card px-4 py-3 text-sm text-muted">
+                                <p className="mb-4 glass-card rounded-3xl px-4 py-3 text-sm text-muted">
                                     Select a polling unit above to load the candidates on that ballot.
                                 </p>
                             )}
@@ -485,7 +485,7 @@ export default function SubmissionCreate({ elections, states }: Props) {
                             {form.data.polling_unit_code &&
                                 ! candidatesLoading &&
                                 candidates.length === 0 && (
-                                    <p className="mb-4 rounded-xl border border-border bg-card px-4 py-3 text-sm text-muted">
+                                    <p className="mb-4 glass-card rounded-3xl px-4 py-3 text-sm text-muted">
                                         No candidates have been published for this election yet.
                                     </p>
                                 )}
@@ -497,7 +497,7 @@ export default function SubmissionCreate({ elections, states }: Props) {
                                     return (
                                         <div
                                             key={c.id}
-                                            className="rounded-xl border border-border bg-card px-4 py-3"
+                                            className="glass-card rounded-3xl px-4 py-3"
                                         >
                                             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                                                 <div className="flex items-center gap-3">

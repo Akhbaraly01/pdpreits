@@ -189,6 +189,8 @@ class RoleAssignmentService
             ['role' => $role, 'permission' => $permission],
             ['granted' => true],
         );
+
+        $this->forgetScopeCachesForRoleHolders($role);
     }
 
     /**
@@ -207,6 +209,30 @@ class RoleAssignmentService
         RolePermission::updateOrCreate(
             ['role' => $role, 'permission' => $permission],
             ['granted' => false],
+        );
+
+        $this->forgetScopeCachesForRoleHolders($role);
+    }
+
+    /**
+     * Remove a role's explicit grant/deny row so the permission inherits
+     * the built-in role defaults again.
+     */
+    public function inheritRolePermission(string $role, string $permission, ?Request $request = null): void
+    {
+        RolePermission::query()
+            ->where('role', $role)
+            ->where('permission', $permission)
+            ->delete();
+
+        $this->forgetScopeCachesForRoleHolders($role);
+
+        \App\Support\AuditLogger::record(
+            'admin.role_permission_inherited',
+            null,
+            null,
+            ['role' => $role, 'permission' => $permission],
+            $request?->user()?->id,
         );
     }
 
@@ -231,6 +257,8 @@ class RoleAssignmentService
             }
         });
 
+        $this->forgetScopeCachesForRoleHolders($role);
+
         \App\Support\AuditLogger::record(
             'admin.role_permissions_bulk_updated',
             null,
@@ -238,6 +266,17 @@ class RoleAssignmentService
             ['role' => $role, 'granted' => $grant, 'revoked' => $revoke],
             $request?->user()?->id,
         );
+    }
+
+    /**
+     * Forget cached scope decisions for everyone holding a role, so a
+     * super-admin permission change applies on their very next request.
+     */
+    private function forgetScopeCachesForRoleHolders(string $role): void
+    {
+        foreach (User::query()->where('role', $role)->pluck('id') as $holderId) {
+            $this->scopeResolver->forgetForUser((int) $holderId);
+        }
     }
 
     /**

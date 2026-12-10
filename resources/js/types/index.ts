@@ -45,6 +45,15 @@ export type Flash = {
     error: string | null;
 };
 
+export type NotificationItem = {
+    id: string;
+    title: string;
+    description: string;
+    time: string | null;
+    href: string;
+    type: 'info' | 'success' | 'warning' | 'error';
+};
+
 export type WorkspaceProps = {
     current: string;
     landing: string;
@@ -61,6 +70,7 @@ export type SharedProps = {
         user: AuthUser | null;
     };
     flash: Flash;
+    notifications?: NotificationItem[];
     workspace?: WorkspaceProps | null;
     uiTexts?: { ui?: Record<string, { label?: string; value?: string }> };
     errors?: Record<string, string>;

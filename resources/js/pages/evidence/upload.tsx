@@ -28,6 +28,7 @@ export default function EvidenceUpload({ submissions }: Props) {
     const [gpsLongitude, setGpsLongitude] = useState('');
     const [isPublic, setIsPublic] = useState(false);
     const [uploading, setUploading] = useState(false);
+    const [uploadError, setUploadError] = useState('');
 
     const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0] ?? null;
@@ -40,6 +41,7 @@ export default function EvidenceUpload({ submissions }: Props) {
         if (!selectedSubmissionId || !selectedFile) return;
 
         setUploading(true);
+        setUploadError('');
         try {
             const data = new FormData();
             data.append('submission_id', selectedSubmissionId.toString());
@@ -75,10 +77,10 @@ export default function EvidenceUpload({ submissions }: Props) {
                     preserveScroll: true,
                 });
             } else {
-                alert(json.message || 'Upload failed.');
+                setUploadError(json.message || 'Upload failed. Please try again.');
             }
         } catch {
-            alert('Upload failed. Please try again.');
+            setUploadError('Upload failed. Please try again.');
         } finally {
             setUploading(false);
         }
@@ -87,6 +89,10 @@ export default function EvidenceUpload({ submissions }: Props) {
     return (
         <PublicLayout>
             <Head title="Upload Evidence" />
+
+            {uploadError && (
+                <div className="mb-4 rounded-xl border border-danger/30 bg-danger/10 px-4 py-3 text-sm text-danger">{uploadError}</div>
+            )}
 
             <div className="mb-6">
                 <p className="text-sm font-medium uppercase tracking-[0.2em] text-muted">

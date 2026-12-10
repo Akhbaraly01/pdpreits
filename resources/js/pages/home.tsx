@@ -1,6 +1,6 @@
 import { Head, Link, router, usePage } from '@inertiajs/react';
 import { useState } from 'react';
-import { ArrowRight, ArrowUpRight, CalendarDays, Filter, MapPin, ShieldCheck } from 'lucide-react';
+import { Activity, ArrowRight, ArrowUpRight, CalendarDays, Eye, FileCheck, Filter, MapPin, Radio, ShieldCheck, Users, Vote } from 'lucide-react';
 import { Badge } from '@/components/ui/Badge';
 import { buttonStyles } from '@/components/ui/Button';
 import { PublicLayout } from '@/layouts/PublicLayout';
@@ -210,7 +210,7 @@ function StateCard({ card }: { card: ElectionCard }) {
     return (
         <Link
             href={card.href}
-            className="group flex flex-col rounded-3xl border border-border/70 bg-surface/70 p-5 transition hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-lg"
+            className="glass-card lift-3d group flex min-w-0 flex-col rounded-3xl p-5"
         >
             <div className="flex items-start justify-between gap-3">
                 <div>
@@ -252,7 +252,7 @@ function ResultCard({ card }: { card: ElectionCard }) {
     return (
         <Link
             href={card.href}
-            className="group flex flex-col rounded-3xl border border-border/70 bg-surface/70 p-5 transition hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-lg"
+            className="glass-card lift-3d group flex min-w-0 flex-col rounded-3xl p-5"
         >
             <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
@@ -307,7 +307,7 @@ function FilterBar({
     const hasFilters = Boolean(filters.state || filters.type || filters.election);
 
     return (
-        <div className="glass mt-6 rounded-3xl p-5">
+        <div className="glass-card mt-6 rounded-3xl p-5">
             <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-2 text-sm font-semibold">
                     <Filter className="size-4 text-primary" aria-hidden="true" />
@@ -330,7 +330,7 @@ function FilterBar({
                     <select
                         value={filters.state ?? ''}
                         onChange={(event) => onStateChange(event.target.value)}
-                        className="w-full rounded-xl border border-border bg-card px-3 py-2 text-sm text-foreground outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/25"
+                        className="w-full glass-card rounded-3xl px-3 py-2 text-sm text-foreground outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/25"
                     >
                         <option value="">All states and the FCT</option>
                         {options.states.map((state) => (
@@ -346,7 +346,7 @@ function FilterBar({
                     <select
                         value={filters.type ?? ''}
                         onChange={(event) => onTypeChange(event.target.value)}
-                        className="w-full rounded-xl border border-border bg-card px-3 py-2 text-sm text-foreground outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/25"
+                        className="w-full glass-card rounded-3xl px-3 py-2 text-sm text-foreground outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/25"
                     >
                         <option value="">All election types</option>
                         {options.types.map((type) => (
@@ -363,7 +363,7 @@ function FilterBar({
                         value={filters.election ?? ''}
                         onChange={(event) => onElectionChange(event.target.value)}
                         disabled={!filters.state}
-                        className="w-full rounded-xl border border-border bg-card px-3 py-2 text-sm text-foreground outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/25 disabled:cursor-not-allowed disabled:opacity-60"
+                        className="w-full glass-card rounded-3xl px-3 py-2 text-sm text-foreground outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/25 disabled:cursor-not-allowed disabled:opacity-60"
                     >
                         <option value="">
                             {filters.state ? 'All matching elections' : 'Select a state first'}
@@ -473,73 +473,198 @@ export default function Home({ presidency, stateCards, explorer, filters, filter
         <PublicLayout>
             <Head title="Independent election intelligence" />
 
-            <section className="container-page py-20 sm:py-28">
-                <div className="max-w-3xl">
-                    <Badge tone="primary">
-                        <ShieldCheck className="size-3.5" aria-hidden="true" />
-                        Independent · Source-linked · Nigeria
-                    </Badge>
-                    <h1 className="mt-6 text-balance text-5xl font-semibold tracking-tight sm:text-6xl">
-                        Evidence, not noise.
-                    </h1>
-                    <p className="mt-6 max-w-2xl text-lg leading-relaxed text-muted">
-                        A national, verifiable view of Nigerian election results — covering all 36 states and the
-                        Federal Capital Territory, from polling-unit reporting upward — with open methodology and a
-                        private situation room for agents and campaign teams.
-                    </p>
+            <section className="container-page py-16 sm:py-24">
+                <div className="grid items-center gap-10 lg:grid-cols-[1.12fr_0.88fr]">
+                    <div className="max-w-3xl">
+                        <Badge tone="primary">
+                            <Radio className="size-3.5" aria-hidden="true" />
+                            People's Redemption Party · Realtime Election Intelligence
+                        </Badge>
+                        <h1 className="mt-6 text-balance text-5xl font-semibold tracking-tight sm:text-6xl">
+                            Nigeria votes.{' '}
+                            <span className="bg-gradient-to-r from-primary via-primary to-lime-600 bg-clip-text text-transparent dark:to-accent">
+                                PRP tracks it live.
+                            </span>
+                        </h1>
+                        <p className="mt-6 max-w-2xl text-lg leading-relaxed text-muted">
+                            From the first polling unit to the final collation, this is the People's Redemption
+                            Party's realtime window on Nigerian elections — verified field reports, signed result
+                            sheets and transparent tallies across all 36 states and the Federal Capital Territory.
+                            No rumours. Only evidence.
+                        </p>
 
-                    <div className="mt-8 flex flex-wrap items-center gap-3">
-                        {user?.can_access_situation_room ? (
-                            <Link href="/situation-room" className={buttonStyles('primary', 'lg')}>
-                                Open the situation room
-                                <ArrowRight className="size-4" aria-hidden="true" />
-                            </Link>
-                        ) : user ? (
-                            <span className={buttonStyles('secondary', 'lg')}>Signed in as {user.name}</span>
-                        ) : (
-                            <Link href="/login" className={buttonStyles('primary', 'lg')}>
-                                Enter the situation room
-                                <ArrowRight className="size-4" aria-hidden="true" />
-                            </Link>
-                        )}
-                        <a href="#results" className={buttonStyles('secondary', 'lg')}>
-                            Explore the record
-                        </a>
+                        <div className="mt-8 flex flex-wrap items-center gap-3">
+                            {user?.can_access_situation_room ? (
+                                <Link href="/situation-room" className={buttonStyles('primary', 'lg')}>
+                                    Open the PRP situation room
+                                    <ArrowRight className="size-4" aria-hidden="true" />
+                                </Link>
+                            ) : user ? (
+                                <span className={buttonStyles('secondary', 'lg')}>Signed in as {user.name}</span>
+                            ) : (
+                                <Link href="/login" className={buttonStyles('primary', 'lg')}>
+                                    Enter the PRP situation room
+                                    <ArrowRight className="size-4" aria-hidden="true" />
+                                </Link>
+                            )}
+                            <a href="#results" className={buttonStyles('secondary', 'lg')}>
+                                Explore live results
+                            </a>
+                        </div>
+
+                        <p className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted">
+                            <span className="inline-flex items-center gap-1.5">
+                                <ShieldCheck className="size-4 text-primary" aria-hidden="true" /> Signed evidence first
+                            </span>
+                            <span className="inline-flex items-center gap-1.5">
+                                <Users className="size-4 text-primary" aria-hidden="true" /> Agents in every ward
+                            </span>
+                            <span className="inline-flex items-center gap-1.5">
+                                <Eye className="size-4 text-primary" aria-hidden="true" /> INEC remains the sole authority
+                            </span>
+                        </p>
+                    </div>
+
+                    <div className="glass-card lift-3d animate-float-y rounded-[2rem] p-6 sm:p-7">
+                        <div className="relative z-10">
+                            <div className="flex items-center justify-between gap-3">
+                                <p className="inline-flex items-center gap-2 text-sm font-semibold uppercase tracking-[0.18em] text-muted">
+                                    <span className="relative flex size-2.5">
+                                        <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-primary opacity-60" />
+                                        <span className="relative inline-flex size-2.5 rounded-full bg-primary" />
+                                    </span>
+                                    Realtime operations
+                                </p>
+                                <Badge tone="primary" size="sm">
+                                    <Vote className="size-3" aria-hidden="true" /> Live
+                                </Badge>
+                            </div>
+
+                            <dl className="mt-6 space-y-4">
+                                <div className="flex items-end justify-between gap-4">
+                                    <div>
+                                        <dd className="text-3xl font-semibold tabular-nums tracking-tight">
+                                            {numberFormatter.format(coverage.polling_units)}
+                                        </dd>
+                                        <dt className="mt-0.5 text-sm text-muted">Polling units mapped nationwide</dt>
+                                    </div>
+                                    <Activity className="size-5 shrink-0 text-primary" aria-hidden="true" />
+                                </div>
+                                <div className="flex items-end justify-between gap-4">
+                                    <div>
+                                        <dd className="text-3xl font-semibold tabular-nums tracking-tight">
+                                            {numberFormatter.format(coverage.registered_voters)}
+                                        </dd>
+                                        <dt className="mt-0.5 text-sm text-muted">Registered voters on record</dt>
+                                    </div>
+                                    <Users className="size-5 shrink-0 text-primary" aria-hidden="true" />
+                                </div>
+                                <div>
+                                    <div className="flex items-center justify-between text-sm">
+                                        <span className="text-muted">States &amp; FCT covered</span>
+                                        <span className="font-semibold tabular-nums">{numberFormatter.format(coverage.states)} / 37</span>
+                                    </div>
+                                    <div className="mt-2 h-2.5 overflow-hidden rounded-full bg-foreground/10" role="progressbar" aria-valuenow={coverage.states} aria-valuemin={0} aria-valuemax={37}>
+                                        <div className="h-full rounded-full bg-gradient-to-r from-primary to-accent transition-all" style={{ width: `${Math.min(100, (coverage.states / 37) * 100)}%` }} />
+                                    </div>
+                                </div>
+                            </dl>
+
+                            <p className="mt-6 border-t border-border/60 pt-4 text-xs leading-relaxed text-muted">
+                                Every figure on this platform traces to a source. Live tallies are field reports
+                                under verification; INEC declarations are reproduced exactly as published.
+                            </p>
+                        </div>
                     </div>
                 </div>
 
-                <div className="mt-20 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                <div className="glass-card mt-10 overflow-hidden rounded-full py-3" aria-hidden="true">
+                    <div className="animate-ticker flex w-max items-center gap-8 whitespace-nowrap px-6 text-sm font-medium text-muted">
+                        {[0, 1].map((copy) => (
+                            <span key={copy} className="flex items-center gap-8">
+                                <span>{numberFormatter.format(coverage.polling_units)} polling units mapped</span>
+                                <span className="text-primary">•</span>
+                                <span>{numberFormatter.format(coverage.registered_voters)} registered voters on record</span>
+                                <span className="text-primary">•</span>
+                                <span>Realtime polling-unit reports</span>
+                                <span className="text-primary">•</span>
+                                <span>Signed evidence before verification</span>
+                                <span className="text-primary">•</span>
+                                <span>36 states + FCT covered</span>
+                                <span className="text-primary">•</span>
+                                <span>PRP agent network nationwide</span>
+                                <span className="text-primary">•</span>
+                            </span>
+                        ))}
+                    </div>
+                </div>
+
+                <div className="mt-16 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                     {[
                         {
-                            title: 'Source-linked',
-                            body: 'Every published figure carries its provenance, freshness and verification state.',
+                            icon: Radio,
+                            title: 'Realtime from the polling unit',
+                            body: 'As votes are counted, PRP agents send in polling-unit figures with signed evidence — no waiting for rumours or press summaries.',
                         },
                         {
-                            title: 'Agent network',
-                            body: 'Field agents submit polling-unit reports with evidence and a clear audit trail.',
+                            icon: Vote,
+                            title: 'Every vote, every unit',
+                            body: 'From ward collation to state totals, the platform follows the same chain INEC uses — so PRP always knows where it stands.',
                         },
                         {
-                            title: 'PO-form evidence',
-                            body: 'Each polling-unit submission is filed with its signed result sheet before it reaches review.',
+                            icon: FileCheck,
+                            title: 'Signed evidence first',
+                            body: 'No figure is published from thin air. Each report is filed with its signed result sheet before it reaches verification.',
                         },
                         {
-                            title: 'Discrepancy review',
-                            body: 'Differences between observed and published figures are reported, tracked and resolved on record.',
+                            icon: ShieldCheck,
+                            title: 'Verified before it counts',
+                            body: 'Trained reviewers check every submission and evidence file. Discrepancies are flagged, tracked and resolved on record.',
                         },
                         {
-                            title: 'Open method',
-                            body: 'Aggregation and verification rules are documented, testable and inspectable.',
+                            icon: Activity,
+                            title: 'PRP situation room',
+                            body: 'Campaign teams watch coverage, submissions and evidence in real time — and see exactly which units are still outstanding.',
                         },
                         {
-                            title: 'Private situation room',
-                            body: 'Campaign teams monitor coverage, submissions and evidence for every election in one place.',
+                            icon: Eye,
+                            title: 'An open, auditable record',
+                            body: 'Every published number carries its source, freshness and verification state. INEC remains the sole authority for official results.',
                         },
                     ].map((item) => (
-                        <div key={item.title} className="glass rounded-3xl p-6">
-                            <h2 className="text-base font-semibold">{item.title}</h2>
-                            <p className="mt-2 text-sm leading-relaxed text-muted">{item.body}</p>
+                        <div key={item.title} className="glass-card lift-3d group rounded-3xl p-6">
+                            <span className="relative z-10 inline-flex size-11 items-center justify-center rounded-2xl bg-primary/12 text-primary shadow-[0_1px_0_rgb(255_255_255/0.35)_inset,0_10px_24px_-12px_rgb(0_0_0/0.45)] transition group-hover:scale-110 dark:bg-primary/20">
+                                <item.icon className="size-5" aria-hidden="true" />
+                            </span>
+                            <h2 className="relative z-10 mt-4 text-base font-semibold">{item.title}</h2>
+                            <p className="relative z-10 mt-2 text-sm leading-relaxed text-muted">{item.body}</p>
                         </div>
                     ))}
+                </div>
+
+                <div className="glass-card mt-6 rounded-3xl p-6 sm:p-7" aria-label="How realtime tracking works">
+                    <div className="relative z-10">
+                        <p className="text-sm font-semibold uppercase tracking-[0.2em] text-primary">How it works</p>
+                        <div className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+                            {[
+                                { step: '01', icon: Users, title: 'Assign agents', body: 'PRP officers are placed in wards and polling units across Nigeria.' },
+                                { step: '02', icon: Radio, title: 'Report live', body: 'Agents submit polling-unit figures with GPS, ballot accounting and evidence.' },
+                                { step: '03', icon: ShieldCheck, title: 'Verify evidence', body: 'Reviewers confirm the signed sheets match the figures before counting them.' },
+                                { step: '04', icon: Eye, title: 'Publish with proof', body: 'Verified tallies appear with full provenance — live, declared, or awaiting record.' },
+                            ].map((item) => (
+                                <div key={item.step} className="flex gap-3">
+                                    <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-2xl bg-foreground/5 text-primary">
+                                        <item.icon className="size-5" aria-hidden="true" />
+                                    </span>
+                                    <div>
+                                        <p className="text-xs font-semibold uppercase tracking-wider text-muted">Step {item.step}</p>
+                                        <h3 className="mt-0.5 text-sm font-semibold">{item.title}</h3>
+                                        <p className="mt-1 text-sm leading-relaxed text-muted">{item.body}</p>
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
                 </div>
 
                 <section className="mt-16" aria-labelledby="coverage-heading">
@@ -566,7 +691,7 @@ export default function Home({ presidency, stateCards, explorer, filters, filter
                             { label: 'Polling units', value: coverage.polling_units },
                             { label: 'Registered voters on record', value: coverage.registered_voters },
                         ].map((stat) => (
-                            <div key={stat.label} className="glass rounded-3xl p-6">
+                            <div key={stat.label} className="glass-card lift-3d rounded-3xl p-6">
                                 <dd className="text-3xl font-semibold tabular-nums tracking-tight">
                                     {numberFormatter.format(stat.value)}
                                 </dd>
@@ -622,7 +747,7 @@ export default function Home({ presidency, stateCards, explorer, filters, filter
                                         )}
                                     </div>
 
-                                    <div className="glass mt-4 rounded-3xl p-6">
+                                    <div className="glass-card mt-4 rounded-3xl p-6">
                                         <div className="flex flex-wrap items-start justify-between gap-4">
                                             <div className="max-w-xl">
                                                 <CardMeta card={presidency} />
@@ -700,7 +825,7 @@ export default function Home({ presidency, stateCards, explorer, filters, filter
                             </div>
 
                             {explorer.data.length === 0 ? (
-                                <p className="glass mt-4 rounded-3xl p-6 text-sm text-muted">
+                                <p className="glass-card mt-4 rounded-3xl p-6 text-sm text-muted">
                                     No elections match these filters. Try a different state, election type or specific
                                     election.
                                 </p>

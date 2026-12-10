@@ -93,6 +93,105 @@ class ScopeResolver
     }
 
     /**
+     * Effective context for a permission, falling back to its two-segment
+     * alias (`module.submission.view` -> `submissions.view`) when no exact
+     * row exists, mirroring User::hasPermission().
+     *
+     * @return array{scope: string, scope_value: string|null, holder_type: string|null, holder_id: string|null}
+     */
+    public function effectiveContextFor(User $user, string $permission): array
+    {
+        $context = $this->contextFor($user, $permission);
+
+        if ($context['holder_type'] !== null) {
+            return $context;
+        }
+
+        $segments = explode('.', $permission);
+
+        if (count($segments) === 3) {
+            return $this->contextFor($user, $segments[0].'.'.$segments[2]);
+        }
+
+        return $context;
+    }
+
+    /**
+     * Intersect a query with the user's permission scope for $permission.
+     *
+     * $paths maps scope levels to either a column on the queried model
+     * ('polling_unit_id', 'submitted_by') or a dotted relation path ending
+     * in a column ('pollingUnit.ward.lga.state_id'). Geography scopes fail
+     * closed: an unknown code, or a missing path for the scoped level,
+     * yields an empty result instead of leaking national data. Global,
+     * vendor and domain scopes do not narrow geographically (placement
+     * scoping still applies separately).
+     *
+     * @param  Builder<*>  $query
+     * @param  array<string, string>  $paths
+     * @return Builder<*>
+     */
+    public function applyToQuery(Builder $query, User $user, string $permission, array $paths = []): Builder
+    {
+        $context = $this->effectiveContextFor($user, $permission);
+        $scope = $context['scope'];
+
+        if (in_array($scope, ['global', 'vendor', 'domain'], true)) {
+            return $query;
+        }
+
+        if ($scope === 'own') {
+            $path = $paths['own'] ?? null;
+
+            if ($path === null) {
+                return $query->whereRaw('1 = 0');
+            }
+
+            return $this->constrain($query, $path, $user->id);
+        }
+
+        $models = [
+            'state' => \App\Models\State::class,
+            'lga' => \App\Models\Lga::class,
+            'ward' => \App\Models\Ward::class,
+            'polling_unit' => \App\Models\PollingUnit::class,
+        ];
+
+        if (! isset($models[$scope])) {
+            return $query;
+        }
+
+        $path = $paths[$scope] ?? null;
+        $code = $context['scope_value'];
+
+        if ($path === null || $code === null || $code === '') {
+            return $query->whereRaw('1 = 0');
+        }
+
+        $id = $models[$scope]::query()->where('code', $code)->value('id');
+
+        if ($id === null) {
+            return $query->whereRaw('1 = 0');
+        }
+
+        return $this->constrain($query, $path, (int) $id);
+    }
+
+    private function constrain(Builder $query, string $path, int $value): Builder
+    {
+        $segments = explode('.', $path);
+
+        if (count($segments) === 1) {
+            return $query->where($segments[0], $value);
+        }
+
+        $column = array_pop($segments);
+        $relation = implode('.', $segments);
+
+        return $query->whereHas($relation, fn (Builder $q) => $q->where($column, $value));
+    }
+
+    /**
      * Check whether a role+permission grant exists.
      */
     public function rolePermissionExists(string $role, string $permission): bool

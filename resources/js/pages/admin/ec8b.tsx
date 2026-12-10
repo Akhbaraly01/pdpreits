@@ -28,6 +28,7 @@ export default function AdminEc8b({ elections, states, lgas }: Props) {
     const permissions = auth?.permissions ?? [];
     const canView = (permission: string) => permissions.includes(permission) || (auth?.is_super_admin ?? false);
     const [uploading, setUploading] = useState(false);
+    const [uploadError, setUploadError] = useState('');
     const [selectedFile, setSelectedFile] = useState<File | null>(null);
     const [fileName, setFileName] = useState('');
     const [selectedStateId, setSelectedStateId] = useState<string>('');
@@ -35,8 +36,12 @@ export default function AdminEc8b({ elections, states, lgas }: Props) {
     if (!canView(EC8_PERMISSION)) {
         return (
             <AdminLayout title={EC8_LABEL}>
-                <Head title={EC8_LABEL} />
-                <div className="rounded-xl border border-border bg-card p-8 shadow-sm">
+            <Head title={EC8_LABEL} />
+
+            {uploadError && (
+                <div className="mb-4 rounded-xl border border-danger/30 bg-danger/10 px-4 py-3 text-sm text-danger">{uploadError}</div>
+            )}
+                <div className="glass-card rounded-3xl p-8 shadow-sm">
                     <h2 className="text-xl font-semibold">{EC8_LABEL}</h2>
                     <p className="mt-2 text-muted-foreground">
                         You do not have permission to upload EC8B forms.
@@ -64,6 +69,7 @@ export default function AdminEc8b({ elections, states, lgas }: Props) {
         if (!electionId.value || !lgaId.value || !wardId.value || !selectedFile) return;
 
         setUploading(true);
+        setUploadError('');
         try {
             const data = new FormData();
             data.append('election_id', electionId.value);
@@ -94,10 +100,10 @@ export default function AdminEc8b({ elections, states, lgas }: Props) {
                 setSelectedStateId('');
                 await router.get(route('admin.ec8b'), { preserveScroll: true });
             } else {
-                alert(json.message || 'Upload failed.');
+                setUploadError(json.message || 'Upload failed. Please try again.');
             }
         } catch {
-            alert('Upload failed. Please try again.');
+            setUploadError('Upload failed. Please try again.');
         } finally {
             setUploading(false);
         }
@@ -119,7 +125,7 @@ export default function AdminEc8b({ elections, states, lgas }: Props) {
                 </p>
             </div>
 
-            <div className="max-w-2xl rounded-xl border border-border bg-card p-6 shadow-sm ring-1 ring-transparent">
+            <div className="max-w-2xl glass-card rounded-3xl p-6 shadow-sm ring-1 ring-transparent">
                 <form onSubmit={handleSubmit}>
                     <div className="space-y-4">
                         <div>

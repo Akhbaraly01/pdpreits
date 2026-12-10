@@ -106,7 +106,7 @@ export default function SubmissionIndex({ submissions, statuses, selectedStatus 
                     <select
                         value={selectedStatus}
                         onChange={(e) => updateStatusFilter(e.target.value)}
-                        className="rounded-xl border border-border bg-card px-3 py-2 text-sm text-foreground outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/25"
+                        className="glass-card rounded-3xl px-3 py-2 text-sm text-foreground outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/25"
                     >
                         <option value="all">All Statuses</option>
                         {statuses.map((s) => (

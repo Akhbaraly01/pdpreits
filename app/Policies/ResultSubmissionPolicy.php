@@ -4,6 +4,7 @@ namespace App\Policies;
 
 use App\Models\ResultSubmission;
 use App\Models\User;
+use App\Support\AgentScope;
 
 class ResultSubmissionPolicy
 {
@@ -14,6 +15,11 @@ class ResultSubmissionPolicy
         }
 
         if ($submission->submitted_by !== null && $submission->submitted_by === $user->id) {
+            return false;
+        }
+
+        // Ward/LGA/state agents review only inside their assigned hierarchy.
+        if ($submission->pollingUnit !== null && ! AgentScope::canSubmitForPollingUnit($user, $submission->pollingUnit)) {
             return false;
         }
 

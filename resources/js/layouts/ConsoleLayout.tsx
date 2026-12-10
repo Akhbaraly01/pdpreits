@@ -4,6 +4,7 @@ import { adminNavigation } from '@/config/consoleNavigation';
 import { ThemeToggle } from '@/components/site/ThemeToggle';
 import { PrpMark } from '@/components/site/Logo';
 import type { SharedProps, WorkspaceProps } from '@/types';
+import { FlashMessages } from '@/components/site/FlashMessages';
 import { WorkspaceSwitcher } from '@/components/workspace/WorkspaceSwitcher';
 import { NotificationBell } from '@/components/notifications/NotificationBell';
 import {
@@ -163,7 +164,7 @@ export default function ConsoleLayout({
                         className="fixed inset-0 bg-black/45 backdrop-blur-[2px]"
                         onClick={() => setSidebarOpen(false)}
                     />
-                    <div className="fixed inset-y-0 left-0 z-50 w-72 border-r border-border/60 bg-card shadow-xl">
+                    <div className="glass-strong fixed inset-y-0 left-0 z-50 w-72 shadow-xl">
                         <div className="flex h-full flex-col">
                             <div className="flex items-center justify-between p-4">
                                 {brandBlock}
@@ -194,7 +195,7 @@ export default function ConsoleLayout({
 
             {/* Desktop sidebar */}
             <div className="hidden lg:fixed lg:inset-y-0 lg:flex lg:w-72 lg:flex-col">
-                <div className="flex min-h-0 flex-1 flex-col border-r border-border/60 bg-card">
+                <div className="flex min-h-0 flex-1 flex-col border-r border-border/60 bg-card/80 backdrop-blur-xl">
                     <div className="flex flex-1 flex-col overflow-y-auto pt-5 pb-4">
                         <div className="flex flex-shrink-0 items-center px-4">{brandBlock}</div>
                         <div className="mt-6">{scopeChip}</div>
@@ -214,7 +215,7 @@ export default function ConsoleLayout({
 
             {/* Main */}
             <div className="lg:pl-72">
-                <div className="sticky top-0 z-30 flex h-16 shrink-0 items-center gap-x-4 border-b border-border/60 bg-background/80 px-4 backdrop-blur-md sm:gap-x-6 sm:px-6 lg:px-8">
+                <div className="glass-nav sticky top-0 z-30 flex h-16 shrink-0 items-center gap-x-4 px-4 sm:gap-x-6 sm:px-6 lg:px-8">
                     <button
                         type="button"
                         className="-m-2.5 rounded-full p-2.5 text-foreground lg:hidden"
@@ -339,6 +340,8 @@ export default function ConsoleLayout({
                     </div>
                 </main>
             </div>
+
+            <FlashMessages />
         </div>
     );
 }

@@ -6,6 +6,8 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Evidence\StoreEvidenceRequest;
 use App\Models\EvidenceFile;
 use App\Models\ResultSubmission;
+use App\Enums\SubmissionStatus;
+use App\Support\AgentScope;
 use App\Support\AuditLogger;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -100,9 +102,32 @@ class EvidenceUploadController extends Controller
             $request->user()->id,
         );
 
+        // An assigned agent attaching the signed EC8A auto-verifies the
+        // submission: counting/compilation picks it up immediately.
+        $autoVerified = false;
+        if (
+            in_array($submission->status, [SubmissionStatus::Pending, SubmissionStatus::UnderReview], true)
+            && $submission->pollingUnit !== null
+            && AgentScope::isAssignedAgent($request->user(), $submission->pollingUnit)
+        ) {
+            $submission->update(['status' => SubmissionStatus::Verified]);
+            $submission->results()->update(['verification_status' => 'verified']);
+            $autoVerified = true;
+
+            AuditLogger::record(
+                'submission.auto_verified',
+                $submission,
+                ['status' => 'pending'],
+                ['status' => 'verified', 'evidence_file_id' => $evidenceFile->id],
+                $request->user()->id,
+            );
+        }
+
         return redirect()
             ->route('submission.show', $submission)
-            ->with('success', "Evidence file {$originalName} uploaded successfully.");
+            ->with('success', $autoVerified
+                ? "Evidence file {$originalName} uploaded. Your submission has been automatically verified and counting has begun."
+                : "Evidence file {$originalName} uploaded successfully.");
     }
 
     public function show(EvidenceFile $evidenceFile): SymfonyResponse

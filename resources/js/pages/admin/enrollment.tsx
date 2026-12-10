@@ -3,6 +3,7 @@ import { useMemo, useState } from 'react';
 import AdminLayout from '@/layouts/AdminLayout';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
+import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { Input } from '@/components/ui/Input';
 import { api, errorMessage } from '@/lib/api';
 import {
@@ -135,7 +136,7 @@ const emptyForm = {
 type FormState = typeof emptyForm;
 
 const selectClass =
-    'w-full rounded-xl border border-border bg-card px-3 py-2.5 text-sm text-foreground outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/25';
+    'w-full rounded-xl border border-border/70 bg-input/80 px-3 backdrop-blur-md py-2.5 text-sm text-foreground outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/25';
 
 const labelClass = 'mb-1 block text-sm font-medium text-muted';
 
@@ -155,6 +156,13 @@ export default function AdminEnrollment({
     const [form, setForm] = useState<FormState>(emptyForm);
     const [saving, setSaving] = useState(false);
     const [busyId, setBusyId] = useState<number | null>(null);
+    const [localError, setLocalError] = useState<string | null>(null);
+    const [confirmAction, setConfirmAction] = useState<{
+        title: string;
+        description: string;
+        confirmLabel: string;
+        action: () => Promise<void>;
+    } | null>(null);
     const [search, setSearch] = useState(filters.search);
     const [pollingUnits, setPollingUnits] = useState<GeoRow[]>([]);
     const [step, setStep] = useState<0 | 1 | 2>(0);
@@ -268,24 +276,30 @@ export default function AdminEnrollment({
             setShowModal(false);
             router.reload({ only: ['users'] });
         } catch (err) {
-            alert(errorMessage(err, 'Failed to save enrollment.'));
+            setLocalError(errorMessage(err, 'Failed to save enrollment.'));
         } finally {
             setSaving(false);
         }
     };
 
-    const reissue = async (user: EnrolledUser) => {
-        if (!confirm(`Reissue credentials for ${user.full_name}? A new temporary password will be generated.`))
-            return;
-        setBusyId(user.id);
-        try {
-            await api.post(`/admin/enrollment/${user.id}/credentials`);
-            router.reload({ only: ['users'] });
-        } catch (err) {
-            alert(errorMessage(err, 'Failed to reissue credentials.'));
-        } finally {
-            setBusyId(null);
-        }
+    const reissue = (user: EnrolledUser) => {
+        setConfirmAction({
+            title: `Reissue credentials for ${user.full_name}?`,
+            description: 'A new temporary password will be generated. Share it securely with the officer.',
+            confirmLabel: 'Reissue credentials',
+            action: async () => {
+                setBusyId(user.id);
+                setLocalError(null);
+                try {
+                    await api.post(`/admin/enrollment/${user.id}/credentials`);
+                    router.reload({ only: ['users'] });
+                } catch (err) {
+                    setLocalError(errorMessage(err, 'Failed to reissue credentials.'));
+                } finally {
+                    setBusyId(null);
+                }
+            },
+        });
     };
 
     const toggleStatus = async (user: EnrolledUser) => {
@@ -294,23 +308,30 @@ export default function AdminEnrollment({
             await api.post(`/admin/enrollment/${user.id}/status`);
             router.reload({ only: ['users'] });
         } catch (err) {
-            alert(errorMessage(err, 'Failed to change status.'));
+            setLocalError(errorMessage(err, 'Failed to change status.'));
         } finally {
             setBusyId(null);
         }
     };
 
-    const remove = async (user: EnrolledUser) => {
-        if (!confirm(`Remove ${user.full_name} from the system?`)) return;
-        setBusyId(user.id);
-        try {
-            await api.del(`/admin/enrollment/${user.id}`);
-            router.reload({ only: ['users'] });
-        } catch (err) {
-            alert(errorMessage(err, 'Failed to remove user.'));
-        } finally {
-            setBusyId(null);
-        }
+    const remove = (user: EnrolledUser) => {
+        setConfirmAction({
+            title: `Remove ${user.full_name} from the system?`,
+            description: 'This removes the enrolled person and their console access. This cannot be undone.',
+            confirmLabel: 'Remove user',
+            action: async () => {
+                setBusyId(user.id);
+                setLocalError(null);
+                try {
+                    await api.del(`/admin/enrollment/${user.id}`);
+                    router.reload({ only: ['users'] });
+                } catch (err) {
+                    setLocalError(errorMessage(err, 'Failed to remove user.'));
+                } finally {
+                    setBusyId(null);
+                }
+            },
+        });
     };
 
     const activeFilters = [
@@ -325,6 +346,10 @@ export default function AdminEnrollment({
     return (
         <AdminLayout title="Enrollment">
             <Head title="Agent Enrollment" />
+
+            {localError && (
+                <div className="mb-4 rounded-xl border border-danger/30 bg-danger/10 px-4 py-3 text-sm text-danger">{localError}</div>
+            )}
 
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <div className="flex items-center gap-3">
@@ -362,7 +387,7 @@ export default function AdminEnrollment({
                 <select
                     value={filters.role}
                     onChange={(e) => setFilter('role', e.target.value)}
-                    className="rounded-xl border border-border bg-card px-3 py-2.5 text-sm text-foreground outline-none focus:border-primary"
+                    className="rounded-xl border border-border/70 bg-input/80 px-3 backdrop-blur-md py-2.5 text-sm text-foreground outline-none focus:border-primary"
                 >
                     <option value="">All roles</option>
                     {roles.map((r) => (
@@ -376,7 +401,7 @@ export default function AdminEnrollment({
                         setFilter('lga_id', '');
                         setFilter('ward_id', '');
                     }}
-                    className="rounded-xl border border-border bg-card px-3 py-2.5 text-sm text-foreground outline-none focus:border-primary"
+                    className="rounded-xl border border-border/70 bg-input/80 px-3 backdrop-blur-md py-2.5 text-sm text-foreground outline-none focus:border-primary"
                 >
                     <option value="">All states</option>
                     {geography.states.map((s) => (
@@ -386,7 +411,7 @@ export default function AdminEnrollment({
                 <select
                     value={filters.enrollment_status}
                     onChange={(e) => setFilter('enrollment_status', e.target.value)}
-                    className="rounded-xl border border-border bg-card px-3 py-2.5 text-sm text-foreground outline-none focus:border-primary"
+                    className="rounded-xl border border-border/70 bg-input/80 px-3 backdrop-blur-md py-2.5 text-sm text-foreground outline-none focus:border-primary"
                 >
                     <option value="">All enrollment states</option>
                     {enrollmentStatuses.map((s) => (
@@ -410,7 +435,7 @@ export default function AdminEnrollment({
                 </div>
             ) : (
                 <>
-                    <div className="mt-4 overflow-hidden rounded-3xl border border-border bg-card">
+                    <div className="glass-card mt-4 overflow-hidden rounded-3xl">
                         <div className="overflow-x-auto">
                             <table className="w-full min-w-[1080px] text-left text-sm">
                                 <thead className="bg-foreground/[0.02]">
@@ -1105,6 +1130,20 @@ export default function AdminEnrollment({
                     </div>
                 </div>
             )}
+
+            <ConfirmDialog
+                open={confirmAction !== null}
+                title={confirmAction?.title ?? ''}
+                description={confirmAction?.description ?? ''}
+                confirmLabel={confirmAction?.confirmLabel ?? 'Confirm'}
+                busy={busyId !== null}
+                onCancel={() => setConfirmAction(null)}
+                onConfirm={async () => {
+                    const action = confirmAction;
+                    setConfirmAction(null);
+                    if (action) await action.action();
+                }}
+            />
         </AdminLayout>
     );
 }

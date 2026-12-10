@@ -6,6 +6,12 @@ import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { Select } from '@/components/ui/Select';
 import { Badge } from '@/components/ui/Badge';
+import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
+import { GrantAccessBar, type QuickAction, type QuickActionOptions } from '@/components/admin/rbac/GrantAccessBar';
+import { ManageRoleSheet, type RolePermissionChanges } from '@/components/admin/rbac/ManageRoleSheet';
+import { RbacStats } from '@/components/admin/rbac/RbacStats';
+import { RoleCard } from '@/components/admin/rbac/RoleCard';
+import { ROLE_SLUG_PATTERN } from '@/lib/rbac';
 import {
     KeyRound,
     ShieldCheck,
@@ -23,6 +29,7 @@ import {
     Clock,
     CalendarClock,
     RotateCcw,
+    X,
 } from 'lucide-react';
 import type { SharedProps } from '@/types';
 
@@ -106,8 +113,6 @@ export default function AdminRbac() {
     const isSuperAdmin = auth?.is_super_admin ?? false;
     const can = (permission: string) => isSuperAdmin || userPermissions.includes(permission);
 
-    const [tab, setTab] = useState<'matrix' | 'users'>('matrix');
-    const [selectedRole, setSelectedRole] = useState<string | null>(null);
     const [matrix, setMatrix] = useState<MatrixData | null>(null);
     const [catalog, setCatalog] = useState<PermissionItem[]>([]);
     const [users, setUsers] = useState<UserItem[]>([]);
@@ -115,9 +120,38 @@ export default function AdminRbac() {
     const [savingKey, setSavingKey] = useState<string | undefined>(undefined);
     const [message, setMessage] = useState<{ kind: 'success' | 'error'; text: string } | null>(null);
     const [createOpen, setCreateOpen] = useState(false);
+    const [confirmAction, setConfirmAction] = useState<{
+        title: string;
+        description: string;
+        confirmLabel: string;
+        action: () => Promise<void>;
+    } | null>(null);
     const [newRoleName, setNewRoleName] = useState('');
     const [newRoleSlug, setNewRoleSlug] = useState('');
     const [newRolePerms, setNewRolePerms] = useState<string[]>([]);
+    const [scopeHolderType, setScopeHolderType] = useState<'role' | 'user'>('role');
+    const [scopeHolderId, setScopeHolderId] = useState('');
+    const [scopePermission, setScopePermission] = useState('');
+    const [scopeLevel, setScopeLevel] = useState('global');
+    const [scopeStateCode, setScopeStateCode] = useState('');
+    const [scopeLgaCode, setScopeLgaCode] = useState('');
+    const [scopeWardCode, setScopeWardCode] = useState('');
+    const [scopePuCode, setScopePuCode] = useState('');
+    const [scopeDomainValue, setScopeDomainValue] = useState('');
+    const [geoStates, setGeoStates] = useState<{ code: string; name: string }[]>([]);
+    const [geoLgas, setGeoLgas] = useState<{ code: string; name: string }[]>([]);
+    const [geoWards, setGeoWards] = useState<{ code: string; name: string }[]>([]);
+    const [geoPus, setGeoPus] = useState<{ code: string; name: string }[]>([]);
+    const [deleteTarget, setDeleteTarget] = useState<{ role: string; label: string; userCount: number } | null>(null);
+    const [reassignTo, setReassignTo] = useState('');
+    const [scopes, setScopes] = useState<
+        { id: number; holder_type: string; holder_id: string; permission: string; scope: string; scope_value: string | null }[]
+    >([]);
+    const [scopeBusy, setScopeBusy] = useState(false);
+    const [permSearch, setPermSearch] = useState('');
+    const [permModuleFilter, setPermModuleFilter] = useState('all');
+    const [roleCardQuery, setRoleCardQuery] = useState('');
+    const [manageRole, setManageRole] = useState<string | null>(null);
 
     const refreshMatrix = useCallback(async () => {
         setLoading(true);
@@ -156,17 +190,150 @@ export default function AdminRbac() {
         [matrix],
     );
 
+    const loadScopes = useCallback(async (holderType: string, holderId: string) => {
+        if (!holderId) {
+            setScopes([]);
+            return;
+        }
+        try {
+            const json = await api.get<{ data: typeof scopes }>(
+                `/api/admin/rbac/scopes?holder_type=${encodeURIComponent(holderType)}&holder_id=${encodeURIComponent(holderId)}`,
+            );
+            setScopes(json.data);
+        } catch {
+            setScopes([]);
+        }
+    }, []);
+
+    useEffect(() => {
+        void loadScopes(scopeHolderType, scopeHolderId);
+    }, [scopeHolderType, scopeHolderId, loadScopes]);
+
+    const derivedScopeValue = useMemo<string | null>(() => {
+        switch (scopeLevel) {
+            case 'state':
+                return scopeStateCode || null;
+            case 'lga':
+                return scopeLgaCode || null;
+            case 'ward':
+                return scopeWardCode || null;
+            case 'polling_unit':
+                return scopePuCode || null;
+            case 'domain':
+                return scopeDomainValue.trim() || null;
+            default:
+                return null;
+        }
+    }, [scopeLevel, scopeStateCode, scopeLgaCode, scopeWardCode, scopePuCode, scopeDomainValue]);
+
+    const scopeValueReady =
+        scopeLevel === 'global' || scopeLevel === 'own' || scopeLevel === 'vendor' || derivedScopeValue !== null;
+
+    useEffect(() => {
+        if (!can('roles.permissions.manage')) return;
+        let active = true;
+        api.get<{ code: string; name: string }[]>('/api/states')
+            .then((data) => {
+                if (active) setGeoStates(data);
+            })
+            .catch(() => undefined);
+        return () => {
+            active = false;
+        };
+    }, []);
+
+    useEffect(() => {
+        setGeoLgas([]);
+        setScopeLgaCode('');
+        setGeoWards([]);
+        setScopeWardCode('');
+        setGeoPus([]);
+        setScopePuCode('');
+        if (!scopeStateCode) return;
+        let active = true;
+        api.get<{ code: string; name: string }[]>(`/api/lgas?state=${encodeURIComponent(scopeStateCode)}`)
+            .then((data) => {
+                if (active) setGeoLgas(data);
+            })
+            .catch(() => undefined);
+        return () => {
+            active = false;
+        };
+    }, [scopeStateCode]);
+
+    useEffect(() => {
+        setGeoWards([]);
+        setScopeWardCode('');
+        setGeoPus([]);
+        setScopePuCode('');
+        if (!scopeLgaCode) return;
+        let active = true;
+        api.get<{ code: string; name: string }[]>(`/api/wards?lga=${encodeURIComponent(scopeLgaCode)}`)
+            .then((data) => {
+                if (active) setGeoWards(data);
+            })
+            .catch(() => undefined);
+        return () => {
+            active = false;
+        };
+    }, [scopeLgaCode]);
+
+    useEffect(() => {
+        setGeoPus([]);
+        setScopePuCode('');
+        if (!scopeWardCode) return;
+        let active = true;
+        api.get<{ code: string; name: string }[]>(`/api/polling-units?ward=${encodeURIComponent(scopeWardCode)}`)
+            .then((data) => {
+                if (active) setGeoPus(data);
+            })
+            .catch(() => undefined);
+        return () => {
+            active = false;
+        };
+    }, [scopeWardCode]);
+
+    const saveScope = useCallback(async () => {
+        if (!scopeHolderId || !scopePermission || !scopeValueReady) return;
+        setScopeBusy(true);
+        try {
+            await api.post('/api/admin/rbac/scopes', {
+                holder_type: scopeHolderType,
+                holder_id: scopeHolderId,
+                permission: scopePermission,
+                scope: scopeLevel,
+                scope_value: derivedScopeValue,
+            });
+            setMessage({ kind: 'success', text: 'Permission scope saved and applied immediately' });
+            await loadScopes(scopeHolderType, scopeHolderId);
+        } catch (e) {
+            setMessage({ kind: 'error', text: errorMessage(e, 'Failed to save permission scope') });
+        } finally {
+            setScopeBusy(false);
+        }
+    }, [scopeHolderType, scopeHolderId, scopePermission, scopeLevel, derivedScopeValue, scopeValueReady, loadScopes]);
+
+    const deleteScope = useCallback(async (id: number) => {
+        setScopeBusy(true);
+        try {
+            await api.del(`/api/admin/rbac/scopes/${id}`);
+            setMessage({ kind: 'success', text: 'Permission scope removed; scope reset to global' });
+            await loadScopes(scopeHolderType, scopeHolderId);
+        } catch (e) {
+            setMessage({ kind: 'error', text: errorMessage(e, 'Failed to remove permission scope') });
+        } finally {
+            setScopeBusy(false);
+        }
+    }, [scopeHolderType, scopeHolderId, loadScopes]);
+
     useEffect(() => {
         if (!can('roles.permissions.manage')) return;
         refreshMatrix();
         refreshCatalog();
+        refreshUsers();
         // Runs once on mount; refreshMatrix/refreshCatalog are stable.
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [refreshMatrix, refreshCatalog]);
-
-    useEffect(() => {
-        if (tab === 'users') refreshUsers();
-    }, [tab, refreshUsers]);
 
     const grant = useCallback(async (role: string, permission: string) => {
         setSavingKey(role + ':' + permission);
@@ -181,31 +348,120 @@ export default function AdminRbac() {
         }
     }, [refreshMatrix]);
 
-    const revoke = useCallback(async (role: string, permission: string) => {
-        setSavingKey(role + ':' + permission);
+    const quickAction = useCallback(
+        async (
+            target: { type: 'role' | 'user'; value: string },
+            action: QuickAction,
+            permission: string,
+            options: QuickActionOptions,
+        ): Promise<boolean> => {
+            const key = target.type === 'role' ? `${target.value}:${permission}` : `user:${target.value}:${permission}`;
+            setSavingKey(key);
+            try {
+                if (target.type === 'role') {
+                    if (action === 'grant') {
+                        await api.post('/api/admin/rbac/grant', { role: target.value, permission });
+                        setMessage({ kind: 'success', text: `Granted ${permission} to ${target.value}` });
+                    } else if (action === 'deny') {
+                        await api.post('/api/admin/rbac/revoke', { role: target.value, permission });
+                        setMessage({ kind: 'success', text: `Denied ${permission} for ${target.value}` });
+                    } else {
+                        await api.post('/api/admin/rbac/inherit', { role: target.value, permission });
+                        setMessage({ kind: 'success', text: `${permission} now inherits the default for ${target.value}` });
+                    }
+                    await refreshMatrix();
+                } else {
+                    const userId = Number(target.value);
+                    if (action === 'grant') {
+                        await api.post(`/api/admin/users/${userId}/permissions/grant`, {
+                            permission,
+                            expires_at: options.expiresAt ?? null,
+                            note: options.note ?? null,
+                        });
+                        setMessage({ kind: 'success', text: `Granted ${permission} to the selected user` });
+                    } else if (action === 'deny') {
+                        await api.post(`/api/admin/users/${userId}/permissions/revoke`, {
+                            permission,
+                            note: options.note ?? null,
+                        });
+                        setMessage({ kind: 'success', text: `Denied ${permission} for the selected user` });
+                    } else {
+                        await api.post(`/api/admin/users/${userId}/permissions/clear`, { permission });
+                        setMessage({ kind: 'success', text: `Cleared override for ${permission}` });
+                    }
+                    await refreshUsers();
+                }
+                return true;
+            } catch (e) {
+                setMessage({ kind: 'error', text: errorMessage(e, 'Failed to apply quick action') });
+                return false;
+            } finally {
+                setSavingKey(undefined);
+            }
+        },
+        [refreshMatrix, refreshUsers],
+    );
+
+    const saveRolePermissions = useCallback(async (role: string, changes: RolePermissionChanges): Promise<boolean> => {
+        setSavingKey(role);
         try {
-            await api.post('/api/admin/rbac/revoke', { role, permission });
-            setMessage({ kind: 'success', text: `Revoked ${permission} from ${role}` });
+            if (changes.grant.length > 0 || changes.deny.length > 0) {
+                await api.post('/api/admin/rbac/bulk', { role, grant: changes.grant, revoke: changes.deny });
+            }
+            for (const permission of changes.inherit) {
+                await api.post('/api/admin/rbac/inherit', { role, permission });
+            }
+            setMessage({ kind: 'success', text: `Updated ${role} permissions` });
             await refreshMatrix();
+            return true;
         } catch (e) {
-            setMessage({ kind: 'error', text: errorMessage(e, 'Failed to revoke permission') });
+            setMessage({ kind: 'error', text: errorMessage(e, 'Failed to save role permissions') });
+            return false;
         } finally {
             setSavingKey(undefined);
         }
     }, [refreshMatrix]);
 
-    const bulkUpdate = useCallback(async (role: string, grant: string[], revoke: string[]) => {
-        setSavingKey(role);
+    const assignUserToManagedRole = useCallback(async (userId: number): Promise<boolean> => {
+        if (!manageRole) return false;
+        setSavingKey('user:' + userId);
         try {
-            await api.post('/api/admin/rbac/bulk', { role, grant, revoke });
-            setMessage({ kind: 'success', text: `Updated ${role}` });
+            await api.post(`/api/admin/users/${userId}/assign-role`, { user_id: userId, role: manageRole });
+            setMessage({ kind: 'success', text: 'Role assigned' });
+            await refreshUsers();
             await refreshMatrix();
+            return true;
         } catch (e) {
-            setMessage({ kind: 'error', text: errorMessage(e, 'Failed to update permissions') });
+            setMessage({ kind: 'error', text: errorMessage(e, 'Failed to assign role') });
+            return false;
         } finally {
             setSavingKey(undefined);
         }
-    }, [refreshMatrix]);
+    }, [manageRole, refreshMatrix, refreshUsers]);
+
+    const revokeUserFromManagedRole = useCallback((user: UserItem) => {
+        if (!manageRole) return;
+        const target = user;
+        const role = manageRole;
+        setConfirmAction({
+            title: `Remove ${target.name} from ${role}?`,
+            description: 'Their role access stops immediately. They can be assigned a role again from the Users page or this drawer.',
+            confirmLabel: 'Remove now',
+            action: async () => {
+                setSavingKey('user:' + target.id);
+                try {
+                    await api.post(`/api/admin/users/${target.id}/revoke-role`);
+                    setMessage({ kind: 'success', text: `Removed ${target.name} from ${role}` });
+                    await refreshUsers();
+                    await refreshMatrix();
+                } catch (e) {
+                    setMessage({ kind: 'error', text: errorMessage(e, 'Failed to remove user from role') });
+                } finally {
+                    setSavingKey(undefined);
+                }
+            },
+        });
+    }, [manageRole, refreshMatrix, refreshUsers]);
 
     const createRole = useCallback(async () => {
         if (!newRoleName || !newRoleSlug) return;
@@ -229,60 +485,57 @@ export default function AdminRbac() {
         }
     }, [newRoleName, newRoleSlug, newRolePerms, refreshMatrix]);
 
-    const deleteRole = useCallback(async (role: string) => {
-        if (!confirm(`Delete custom role "${role}"? Users assigned to it will be reassigned.`)) return;
+    const performDeleteRole = useCallback(async (role: string, reassignTo?: string) => {
         setSavingKey(role);
         try {
-            await api.del(`/api/admin/rbac/roles/${role}`);
+            await api.del(`/api/admin/rbac/roles/${role}`, reassignTo ? { reassign_to: reassignTo } : undefined);
             setMessage({ kind: 'success', text: `Deleted role ${role}` });
-            setSelectedRole(selectedRole === role ? null : selectedRole);
+            setDeleteTarget(null);
+            setReassignTo('');
             await refreshMatrix();
         } catch (e) {
             setMessage({ kind: 'error', text: errorMessage(e, 'Failed to delete role') });
         } finally {
             setSavingKey(undefined);
         }
-    }, [selectedRole, refreshMatrix]);
-
-    const resetRole = useCallback(async (role: string) => {
-        if (!confirm(`Reset built-in role "${role}" to default permissions?`)) return;
-        setSavingKey(role);
-        try {
-            await api.post(`/api/admin/rbac/roles/${role}/reset`);
-            setMessage({ kind: 'success', text: `Reset ${role} to defaults` });
-            await refreshMatrix();
-        } catch (e) {
-            setMessage({ kind: 'error', text: errorMessage(e, 'Failed to reset role') });
-        } finally {
-            setSavingKey(undefined);
-        }
     }, [refreshMatrix]);
 
-    const toggleAccess = useCallback(async (userId: number) => {
-        setSavingKey('user:' + userId);
-        try {
-            await api.post(`/api/admin/users/${userId}/toggle-access`);
-            setMessage({ kind: 'success', text: 'User access updated' });
-            await refreshUsers();
-        } catch (e) {
-            setMessage({ kind: 'error', text: errorMessage(e, 'Failed to update access') });
-        } finally {
-            setSavingKey(undefined);
+    const deleteRole = useCallback((role: string) => {
+        const row = matrix?.data.find((item) => item.role === role);
+        if (row && row.user_count > 0) {
+            setDeleteTarget({ role: row.role, label: row.label, userCount: row.user_count });
+            setReassignTo('');
+            return;
         }
-    }, [refreshUsers]);
+        setConfirmAction({
+            title: `Delete custom role "${role}"?`,
+            description: 'This role has no assigned users. Deleting it cannot be undone.',
+            confirmLabel: 'Delete role',
+            action: async () => {
+                await performDeleteRole(role);
+            },
+        });
+    }, [matrix, performDeleteRole]);
 
-    const assignRole = useCallback(async (userId: number, role: string) => {
-        setSavingKey('user:' + userId);
-        try {
-            await api.post(`/api/admin/users/${userId}/assign-role`, { user_id: userId, role });
-            setMessage({ kind: 'success', text: 'Role assigned' });
-            await refreshUsers();
-        } catch (e) {
-            setMessage({ kind: 'error', text: errorMessage(e, 'Failed to assign role') });
-        } finally {
-            setSavingKey(undefined);
-        }
-    }, [refreshUsers]);
+    const resetRole = useCallback((role: string) => {
+        setConfirmAction({
+            title: `Reset built-in role "${role}"?`,
+            description: 'Its permissions return to the seeded defaults. Custom grants and denies for this role are discarded.',
+            confirmLabel: 'Reset to defaults',
+            action: async () => {
+                setSavingKey(role);
+                try {
+                    await api.post(`/api/admin/rbac/roles/${role}/reset`);
+                    setMessage({ kind: 'success', text: `Reset ${role} to defaults` });
+                    await refreshMatrix();
+                } catch (e) {
+                    setMessage({ kind: 'error', text: errorMessage(e, 'Failed to reset role') });
+                } finally {
+                    setSavingKey(undefined);
+                }
+            },
+        });
+    }, [refreshMatrix]);
 
     const [accessUser, setAccessUser] = useState<UserItem | null>(null);
     const [access, setAccess] = useState<UserAccess | null>(null);
@@ -291,6 +544,7 @@ export default function AdminRbac() {
     const [roleDraft, setRoleDraft] = useState('');
     const [roleExpiryDraft, setRoleExpiryDraft] = useState('');
     const [permSelections, setPermSelections] = useState<string[]>([]);
+    const [permQuery, setPermQuery] = useState('');
     const [permExpiryDraft, setPermExpiryDraft] = useState('');
     const [permNoteDraft, setPermNoteDraft] = useState('');
 
@@ -313,6 +567,7 @@ export default function AdminRbac() {
         setAccessUser(user);
         setAccess(null);
         setPermSelections([]);
+        setPermQuery('');
         setPermExpiryDraft('');
         setPermNoteDraft('');
         void loadAccess(user);
@@ -350,19 +605,26 @@ export default function AdminRbac() {
         }
     }, [accessUser, roleDraft, roleExpiryDraft, refreshAccess]);
 
-    const revokeRoleAccess = useCallback(async () => {
+    const revokeRoleAccess = useCallback(() => {
         if (!accessUser) return;
-        if (!confirm(`Immediately revoke role access for ${accessUser.name}?`)) return;
-        setAccessBusy(true);
-        try {
-            await api.post(`/api/admin/users/${accessUser.id}/revoke-role`);
-            setMessage({ kind: 'success', text: `Role access revoked for ${accessUser.name}` });
-            await refreshAccess();
-        } catch (e) {
-            setMessage({ kind: 'error', text: errorMessage(e, 'Failed to revoke role access') });
-        } finally {
-            setAccessBusy(false);
-        }
+        const target = accessUser;
+        setConfirmAction({
+            title: `Revoke role access for ${target.name}?`,
+            description: 'Their role stops granting access immediately. The role name is kept for audit until you re-grant it.',
+            confirmLabel: 'Revoke now',
+            action: async () => {
+                setAccessBusy(true);
+                try {
+                    await api.post(`/api/admin/users/${target.id}/revoke-role`);
+                    setMessage({ kind: 'success', text: `Role access revoked for ${target.name}` });
+                    await refreshAccess();
+                } catch (e) {
+                    setMessage({ kind: 'error', text: errorMessage(e, 'Failed to revoke role access') });
+                } finally {
+                    setAccessBusy(false);
+                }
+            },
+        });
     }, [accessUser, refreshAccess]);
 
     const togglePermissionSelection = useCallback((permission: string, selected: boolean) => {
@@ -436,32 +698,61 @@ export default function AdminRbac() {
         }
     }, [accessUser, refreshAccess]);
 
-    const roleFor = useCallback(
-        (role: string) => matrix?.data.find((r) => r.role === role) ?? null,
+    const isLoadingOrSaving = loading || savingKey !== undefined;
+
+    const uniqueCatalog = useMemo(
+        () => Array.from(new Map(catalog.map((p) => [p.value, p])).values()),
+        [catalog],
+    );
+
+    const permissionModules = useMemo(
+        () => Array.from(new Set(uniqueCatalog.map((p) => p.module.split('.')[0]))).sort(),
+        [uniqueCatalog],
+    );
+
+    const deniedByRole = useMemo(
+        () => new Map((matrix?.denied ?? []).map((item) => [item.role, item.permissions])),
         [matrix],
     );
 
-    const isLoadingOrSaving = loading || savingKey !== undefined;
+    const manageRoleRow = manageRole ? matrix?.data.find((row) => row.role === manageRole) ?? null : null;
+    const manageRoleDenied = manageRole ? deniedByRole.get(manageRole) ?? [] : [];
+    const manageRoleUsers = useMemo(
+        () => (manageRole ? users.filter((user) => user.role === manageRole) : []),
+        [manageRole, users],
+    );
 
-    const handleCellClick = (role: string, permission: string) => {
-        const row = roleFor(role);
-        if (!row) return;
-        if (savingKey === role + ':' + permission) return;
-        const granted = row.permissions.includes(permission);
-        if (granted) revoke(role, permission);
-        else grant(role, permission);
-    };
+    const slugValid = ROLE_SLUG_PATTERN.test(newRoleSlug);
+    const slugTaken = newRoleSlug !== '' && roles.some((role) => role.value === newRoleSlug);
 
-    const bulkDiff = useMemo(() => {
-        if (!selectedRole || !matrix) return { grant: [] as string[], revoke: [] as string[] };
-        const row = matrix.data.find((r) => r.role === selectedRole);
-        if (!row) return { grant: [], revoke: [] };
-        const selectedSet = new Set(newRolePerms);
-        return {
-            grant: Array.from(selectedSet).filter((p) => !row.permissions.includes(p)),
-            revoke: row.permissions.filter((p) => !selectedSet.has(p)),
-        };
-    }, [selectedRole, matrix, newRolePerms]);
+    const filteredRoleCards = useMemo(() => {
+        const roleQuery = roleCardQuery.trim().toLowerCase();
+        const permissionQuery = permSearch.trim().toLowerCase();
+        const matchesModule = (permission: string) =>
+            permModuleFilter === 'all' || permission.split('.')[0] === permModuleFilter;
+        const matchesPermission = (permission: string) =>
+            !permissionQuery || permission.toLowerCase().includes(permissionQuery);
+
+        return (matrix?.data ?? [])
+            .map((row) => ({
+                ...row,
+                permissions: row.permissions.filter((permission) => matchesModule(permission) && matchesPermission(permission)),
+                denied_permissions: (deniedByRole.get(row.role) ?? []).filter(
+                    (permission) => matchesModule(permission) && matchesPermission(permission),
+                ),
+            }))
+            .filter((row) => {
+                if (roleQuery && !`${row.label} ${row.role}`.toLowerCase().includes(roleQuery)) return false;
+                if (
+                    (permissionQuery || permModuleFilter !== 'all') &&
+                    row.permissions.length === 0 &&
+                    row.denied_permissions.length === 0
+                ) {
+                    return false;
+                }
+                return true;
+            });
+    }, [deniedByRole, matrix, permModuleFilter, permSearch, roleCardQuery]);
 
     return (
         <AdminLayout title="Roles & Permissions">
@@ -469,10 +760,10 @@ export default function AdminRbac() {
 
             {message && message.text && (
                 <div
-                    className={`fixed inset-x-0 top-0 z-50 p-4 text-sm rounded-b-xl shadow-lg border ${
+                    className={`sticky top-20 z-30 mb-4 rounded-2xl px-4 py-3 text-sm font-medium shadow-lg backdrop-blur-md border ${
                         message?.kind === 'success'
-                            ? 'bg-success/10 text-success border-success/20'
-                            : 'bg-danger/10 text-danger border-danger/20'
+                            ? 'bg-success/15 text-success border-success/30'
+                            : 'bg-danger/15 text-danger border-danger/30'
                     }`}
                 >
                     {message.text}
@@ -480,7 +771,7 @@ export default function AdminRbac() {
             )}
 
             {!can('roles.permissions.manage') && (
-                <div className="mb-6 flex flex-col items-center justify-center rounded-xl border border-border bg-card shadow-sm ring-1 ring-transparent p-12 text-center">
+                <div className="mb-6 flex flex-col items-center justify-center glass-card rounded-3xl p-12 text-center">
                     <Lock className="mx-auto h-14 w-14 text-muted-foreground mb-4" />
                     <h3 className="text-lg font-medium text-foreground">Access denied</h3>
                     <p className="mt-2 max-w-xs text-sm text-muted-foreground">
@@ -491,373 +782,380 @@ export default function AdminRbac() {
 
             {can('roles.permissions.manage') && (
                 <>
-                    <div className="mb-6 flex items-center justify-between">
+                    <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
                         <div>
                             <p className="text-sm font-medium uppercase tracking-[0.2em] text-muted-foreground">
                                 People
                             </p>
                             <h1 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">
-                                Roles & Permissions
+                                Roles &amp; Permissions
                             </h1>
                             <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground">
-                                Configure role-based access control. Manage permissions for each role
-                                and assign roles to users.
+                                {matrix
+                                    ? `${matrix.data.length} roles · ${uniqueCatalog.length} granular permissions · ${users.length} users. Grant, deny, or inherit access by role or by individual user.`
+                                    : 'Configure role-based access control. Manage permissions for each role and assign roles to users.'}
                             </p>
                         </div>
-                        <div className="flex gap-2">
+                        <div className="flex flex-wrap items-center gap-2">
                             <Button
-                                variant={tab === 'matrix' ? 'primary' : 'secondary'}
+                                variant="secondary"
                                 size="sm"
-                                onClick={() => setTab('matrix')}
+                                onClick={() => {
+                                    void refreshMatrix();
+                                    void refreshCatalog();
+                                    void refreshUsers();
+                                }}
                                 disabled={isLoadingOrSaving}
+                                className="btn-3d rounded-full"
                             >
-                                <ShieldCheck className="h-3 w-3" /> Permission matrix
+                                <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} /> Refresh
                             </Button>
                             <Button
-                                variant={tab === 'users' ? 'primary' : 'secondary'}
+                                variant="primary"
                                 size="sm"
-                                onClick={() => setTab('users')}
+                                onClick={() => setCreateOpen(true)}
                                 disabled={isLoadingOrSaving}
+                                className="btn-3d rounded-full"
                             >
-                                <Users className="h-3 w-3" /> Users
+                                <Plus className="h-3.5 w-3.5" /> Create Role
                             </Button>
                         </div>
                     </div>
 
-                    {tab === 'matrix' && (
-                        <div className="flex flex-col lg:flex-row gap-6">
-                            {/* Sidebar: roles */}
-                            <div className="lg:w-72 flex-1 space-y-4">
-                                <div className="rounded-xl border border-border bg-card shadow-sm ring-1 ring-transparent overflow-hidden flex flex-col">
-                                    <div className="border-b border-border px-4 py-3 flex items-center justify-between">
-                                        <h2 className="text-sm font-semibold text-foreground flex items-center gap-2">
-                                            <KeyRound className="h-4 w-4" /> Roles
-                                        </h2>
-                                        {matrix?.data.length && (
-                                            <Button
-                                                variant="ghost"
-                                                size="sm"
-                                                onClick={() => setCreateOpen(true)}
-                                                className="text-xs px-2 py-1"
-                                            >
-                                                <Plus className="h-3 w-3" /> Create
-                                            </Button>
-                                        )}
-                                    </div>
-                                    <div className="p-2 space-y-1">
-                                        {matrix?.data.map((role) => (
-                                            <button
-                                                key={role.role}
-                                                onClick={() => setSelectedRole(role.role)}
-                                                className={`flex items-center justify-between px-3 py-2 rounded-lg text-sm transition ${
-                                                    selectedRole === role.role
-                                                        ? 'bg-primary/10 text-primary border border-primary/20'
-                                                        : 'hover:bg-muted/50'
-                                                }`}
-                                            >
-                                                <span className="font-medium text-foreground truncate">
-                                                    {role.label}
-                                                </span>
-                                                <Badge
-                                                    tone={role.is_core ? 'neutral' : role.is_custom ? 'primary' : 'neutral'}
-                                                    size="sm"
-                                                >
-                                                    {role.role}
-                                                </Badge>
-                                            </button>
+                    <RbacStats rows={matrix?.data ?? []} catalogSize={uniqueCatalog.length} />
+
+                    <GrantAccessBar
+                        rows={matrix?.data ?? []}
+                        users={users}
+                        catalogItems={uniqueCatalog}
+                        busy={isLoadingOrSaving}
+                        onQuickAction={quickAction}
+                    />
+
+                    <section className="glass-card mb-6 rounded-3xl p-4 sm:p-5" aria-label="Filter roles and permissions">
+                        <div className="grid gap-3 lg:grid-cols-3">
+                            <div className="space-y-1">
+                                <label className="text-xs font-medium text-foreground" htmlFor="rbac-role-filter">Filter roles</label>
+                                <Input
+                                    id="rbac-role-filter"
+                                    placeholder="Search role name or slug…"
+                                    value={roleCardQuery}
+                                    onChange={(event) => setRoleCardQuery(event.target.value)}
+                                />
+                            </div>
+                            <div className="space-y-1">
+                                <label className="text-xs font-medium text-foreground" htmlFor="rbac-permission-filter">Filter permissions</label>
+                                <Input
+                                    id="rbac-permission-filter"
+                                    placeholder="Search permissions…"
+                                    value={permSearch}
+                                    onChange={(event) => setPermSearch(event.target.value)}
+                                />
+                            </div>
+                            <div className="space-y-1">
+                                <label className="text-xs font-medium text-foreground" htmlFor="rbac-module-filter">Module</label>
+                                <select
+                                    id="rbac-module-filter"
+                                    className="h-11 w-full rounded-full border border-border bg-input/80 px-3 text-sm text-foreground shadow-sm outline-none backdrop-blur-md focus:border-primary focus:ring-2 focus:ring-primary/25"
+                                    value={permModuleFilter}
+                                    onChange={(event) => setPermModuleFilter(event.target.value)}
+                                >
+                                    <option value="all">All modules</option>
+                                    {permissionModules.map((module) => (
+                                        <option key={module} value={module}>{module}</option>
+                                    ))}
+                                </select>
+                            </div>
+                        </div>
+                        <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+                            <p className="text-xs text-muted-foreground">
+                                Showing {filteredRoleCards.length} of {matrix?.data.length ?? 0} roles
+                                {permSearch || permModuleFilter !== 'all' ? ' · permission/module filters highlight matching permission chips' : ''}.
+                            </p>
+                            <Button
+                                variant="ghost"
+                                size="sm"
+                                onClick={() => {
+                                    setRoleCardQuery('');
+                                    setPermSearch('');
+                                    setPermModuleFilter('all');
+                                }}
+                                disabled={!roleCardQuery && !permSearch && permModuleFilter === 'all'}
+                            >
+                                Clear filters
+                            </Button>
+                        </div>
+                    </section>
+
+                    {loading && !matrix ? (
+                        <div className="glass-card mb-6 rounded-3xl p-10 text-center text-sm text-muted-foreground">Loading roles and permissions…</div>
+                    ) : filteredRoleCards.length === 0 ? (
+                        <div className="glass-card mb-6 rounded-3xl p-10 text-center">
+                            <KeyRound className="mx-auto mb-3 h-8 w-8 text-muted-foreground" />
+                            <p className="text-sm font-medium text-foreground">No roles match these filters</p>
+                            <p className="mt-1 text-sm text-muted-foreground">Try a different role, permission, or module filter.</p>
+                        </div>
+                    ) : (
+                        <div className="mb-6 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+                            {filteredRoleCards.map((row) => (
+                                <RoleCard
+                                    key={row.role}
+                                    row={row}
+                                    denied={row.denied_permissions}
+                                    busy={isLoadingOrSaving}
+                                    canManageCore={can('roles.permissions.manage')}
+                                    highlightQuery={permSearch}
+                                    onManage={() => setManageRole(row.role)}
+                                    onDelete={() => deleteRole(row.role)}
+                                    onRestore={() => resetRole(row.role)}
+                                    onRestorePermission={(permission) => void grant(row.role, permission)}
+                                />
+                            ))}
+                        </div>
+                    )}
+
+                    <ManageRoleSheet
+                        open={manageRole !== null && manageRoleRow !== null}
+                        onClose={() => setManageRole(null)}
+                        row={manageRoleRow}
+                        denied={manageRoleDenied}
+                        catalogItems={uniqueCatalog}
+                        users={manageRoleUsers}
+                        allUsers={users}
+                        saving={isLoadingOrSaving}
+                        resetting={manageRole !== null && savingKey === manageRole}
+                        onSavePermissions={saveRolePermissions}
+                        onReset={resetRole}
+                        onManageUser={(user) => {
+                            const fullUser = users.find((item) => item.id === user.id) ?? null;
+                            if (fullUser) openAccess(fullUser);
+                        }}
+                        onRevokeUser={(user) => {
+                            const fullUser = users.find((item) => item.id === user.id) ?? null;
+                            if (fullUser) revokeUserFromManagedRole(fullUser);
+                        }}
+                        onAssignUser={assignUserToManagedRole}
+                    />
+
+                    <section className="glass-card mb-6 rounded-3xl p-4 sm:p-6" aria-labelledby="permission-scopes-heading">
+                        <div className="mb-1 flex items-center gap-2">
+                            <ShieldCheck className="h-5 w-5 text-primary" />
+                            <h2 id="permission-scopes-heading" className="text-base font-semibold text-foreground">Permission Scopes</h2>
+                        </div>
+                        <p className="text-sm text-muted-foreground">
+                            Restrict where a permission applies — for example one state, LGA, ward, or polling unit. Saved scopes apply immediately and cached decisions for affected users are cleared.
+                        </p>
+
+                        <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3 [&>*]:min-w-0">
+                            <div className="space-y-1">
+                                <label className="text-xs font-medium text-foreground" htmlFor="scope-holder-type">Holder type</label>
+                                <select
+                                    id="scope-holder-type"
+                                    className="h-11 w-full rounded-full border border-border bg-input/80 px-3 text-sm text-foreground shadow-sm outline-none backdrop-blur-md focus:border-primary focus:ring-2 focus:ring-primary/25 disabled:opacity-60"
+                                    value={scopeHolderType}
+                                    onChange={(event) => {
+                                        setScopeHolderType(event.target.value as 'role' | 'user');
+                                        setScopeHolderId('');
+                                    }}
+                                    disabled={scopeBusy}
+                                >
+                                    <option value="role">Role</option>
+                                    <option value="user">User</option>
+                                </select>
+                            </div>
+                            <div className="space-y-1">
+                                <label className="text-xs font-medium text-foreground" htmlFor="scope-holder">{scopeHolderType === 'role' ? 'Role' : 'User'}</label>
+                                <select
+                                    id="scope-holder"
+                                    className="h-11 w-full rounded-full border border-border bg-input/80 px-3 text-sm text-foreground shadow-sm outline-none backdrop-blur-md focus:border-primary focus:ring-2 focus:ring-primary/25 disabled:opacity-60"
+                                    value={scopeHolderId}
+                                    onChange={(event) => setScopeHolderId(event.target.value)}
+                                    disabled={scopeBusy}
+                                >
+                                    <option value="">Select holder</option>
+                                    {scopeHolderType === 'role'
+                                        ? roles.map((role) => (
+                                              <option key={role.value} value={role.value}>{role.label}</option>
+                                          ))
+                                        : users.map((user) => (
+                                              <option key={user.id} value={user.id}>{user.name} ({user.email})</option>
+                                          ))}
+                                </select>
+                            </div>
+                            <div className="space-y-1">
+                                <label className="text-xs font-medium text-foreground" htmlFor="scope-permission">Permission</label>
+                                <select
+                                    id="scope-permission"
+                                    className="h-11 w-full rounded-full border border-border bg-input/80 px-3 text-sm text-foreground shadow-sm outline-none backdrop-blur-md focus:border-primary focus:ring-2 focus:ring-primary/25 disabled:opacity-60"
+                                    value={scopePermission}
+                                    onChange={(event) => setScopePermission(event.target.value)}
+                                    disabled={scopeBusy}
+                                >
+                                    <option value="">Select permission</option>
+                                    {uniqueCatalog.map((permission) => (
+                                        <option key={permission.value} value={permission.value}>{permission.value}</option>
+                                    ))}
+                                </select>
+                            </div>
+                            <div className="space-y-1">
+                                <label className="text-xs font-medium text-foreground" htmlFor="scope-level">Scope</label>
+                                <select
+                                    id="scope-level"
+                                    className="h-11 w-full rounded-full border border-border bg-input/80 px-3 text-sm text-foreground shadow-sm outline-none backdrop-blur-md focus:border-primary focus:ring-2 focus:ring-primary/25 disabled:opacity-60"
+                                    value={scopeLevel}
+                                    onChange={(event) => {
+                                        setScopeLevel(event.target.value);
+                                        setScopeStateCode('');
+                                        setScopeLgaCode('');
+                                        setScopeWardCode('');
+                                        setScopePuCode('');
+                                        setScopeDomainValue('');
+                                    }}
+                                    disabled={scopeBusy}
+                                >
+                                    <option value="global">Global (all areas)</option>
+                                    <option value="own">Own records only</option>
+                                    <option value="vendor">Vendor scope</option>
+                                    <option value="state">State</option>
+                                    <option value="lga">LGA</option>
+                                    <option value="ward">Ward</option>
+                                    <option value="polling_unit">Polling unit</option>
+                                    <option value="domain">Domain</option>
+                                </select>
+                            </div>
+                            {['state', 'lga', 'ward', 'polling_unit'].includes(scopeLevel) && (
+                                <div className="space-y-1">
+                                    <label className="text-xs font-medium text-foreground" htmlFor="scope-state">State</label>
+                                    <select
+                                        id="scope-state"
+                                        className="h-11 w-full rounded-full border border-border bg-input/80 px-3 text-sm text-foreground shadow-sm outline-none backdrop-blur-md focus:border-primary focus:ring-2 focus:ring-primary/25 disabled:opacity-60"
+                                        value={scopeStateCode}
+                                        onChange={(event) => setScopeStateCode(event.target.value)}
+                                        disabled={scopeBusy}
+                                    >
+                                        <option value="">Select state…</option>
+                                        {geoStates.map((state) => (
+                                            <option key={state.code} value={state.code}>{state.name} ({state.code})</option>
                                         ))}
-                                    </div>
+                                    </select>
                                 </div>
-                            </div>
-
-                            {/* Detail: matrix */}
-                            <div className="flex-1 space-y-4">
-                                <div className="rounded-xl border border-border bg-card shadow-sm ring-1 ring-transparent overflow-hidden">
-                                    <div className="border-b border-border px-4 py-3 flex items-center justify-between">
-                                        <h2 className="text-sm font-semibold text-foreground">
-                                            Role Permissions Matrix
-                                        </h2>
-                                        <div className="flex items-center gap-2">
-                                            <Button
-                                                variant="ghost"
-                                                size="sm"
-                                                onClick={refreshMatrix}
-                                                disabled={isLoadingOrSaving}
-                                            >
-                                                <RefreshCw className={`h-3 w-3 ${loading ? 'animate-spin' : ''}`} />
-                                            </Button>
-                                            {selectedRole && matrix?.data.find((r) => r.role === selectedRole)?.is_core && (
-                                                <Button
-                                                    variant="danger"
-                                                    size="sm"
-                                                    onClick={() => resetRole(selectedRole)}
-                                                    disabled={isLoadingOrSaving}
-                                                >
-                                                    <Slash className="h-3 w-3" /> Reset to defaults
-                                                </Button>
-                                            )}
-                                        </div>
-                                    </div>
-
-                                    {loading ? (
-                                        <div className="p-8 text-center text-muted-foreground">Loading...</div>
-                                    ) : matrix ? (
-                                        <div className="overflow-x-auto p-4">
-                                            <table className="w-full min-w-[900px] text-sm">
-                                                <thead className="bg-muted/50 text-muted-foreground sticky top-0 z-10">
-                                                    <tr>
-                                                        <th className="px-4 py-3 text-left w-48">Role</th>
-                                                        {catalog.map((p) => (
-                                                            <th key={p.value} className="px-2 py-3 text-center h-8">
-                                                                <button
-                                                                    onClick={() => {}}
-                                                                    className="flex h-full w-full items-center justify-center gap-1 text-[10px] font-medium text-muted-foreground hover:text-primary transition"
-                                                                >
-                                                                    {p.module.split('.')[0]}
-                                                                    <CheckCircle2 className="h-3 w-3" />
-                                                                </button>
-                                                            </th>
-                                                        ))}
-                                                    </tr>
-                                                </thead>
-                                                <tbody className="divide-y divide-border">
-                                                    {matrix.data.map((role) => (
-                                                        <tr key={role.role} className="hover:bg-muted/30">
-                                                            <td className="px-4 py-3">
-                                                                <div className="flex items-center gap-2">
-                                                                    <ShieldCheck className="h-4 w-4 text-primary" />
-                                                                    <span className="font-medium text-foreground truncate">
-                                                                        {role.label}
-                                                                    </span>
-                                                                    {role.is_core && (
-                                                                        <Badge tone="neutral" size="sm" className="ml-1">
-                                                                            Core
-                                                                        </Badge>
-                                                                    )}
-                                                                    {role.is_custom && (
-                                                                        <Badge tone="primary" size="sm" className="ml-1">
-                                                                            Custom
-                                                                        </Badge>
-                                                                    )}
-                                                                </div>
-                                                            </td>
-                                                            {catalog.map((p) => (
-                                                                <td key={p.value} className="px-2 py-3 text-center">
-                                                                    <button
-                                                                        onClick={() => handleCellClick(role.role, p.value)}
-                                                                        disabled={isLoadingOrSaving || savingKey === role.role + ':' + p.value}
-                                                                        className={`h-6 w-6 rounded-full flex items-center justify-center transition ${
-                                                                            role.permissions.includes(p.value)
-                                                                                ? 'bg-primary text-primary-foreground'
-                                                                                : role.denied_permissions.includes(p.value)
-                                                                                    ? 'bg-red-500 text-red-500/20'
-                                                                                    : 'bg-muted/50 hover:bg-muted disabled:opacity-60'
-                                                                        }`}
-                                                                    >
-                                                                        {role.permissions.includes(p.value) && (
-                                                                            <CheckCircle2 className="h-3 w-3 fill-white" />
-                                                                        )}
-                                                                    </button>
-                                                                </td>
-                                                            ))}
-                                                        </tr>
-                                                    ))}
-                                                </tbody>
-                                            </table>
-                                        </div>
-                                    ) : null}
+                            )}
+                            {['lga', 'ward', 'polling_unit'].includes(scopeLevel) && (
+                                <div className="space-y-1">
+                                    <label className="text-xs font-medium text-foreground" htmlFor="scope-lga">LGA</label>
+                                    <select
+                                        id="scope-lga"
+                                        className="h-11 w-full rounded-full border border-border bg-input/80 px-3 text-sm text-foreground shadow-sm outline-none backdrop-blur-md focus:border-primary focus:ring-2 focus:ring-primary/25 disabled:opacity-60"
+                                        value={scopeLgaCode}
+                                        onChange={(event) => setScopeLgaCode(event.target.value)}
+                                        disabled={scopeBusy || !scopeStateCode}
+                                    >
+                                        <option value="">{scopeStateCode ? 'Select LGA…' : 'Select a state first…'}</option>
+                                        {geoLgas.map((lga) => (
+                                            <option key={lga.code} value={lga.code}>{lga.name} ({lga.code})</option>
+                                        ))}
+                                    </select>
                                 </div>
-
-                                {selectedRole && matrix && (
-                                    <div className="rounded-xl border border-border bg-card shadow-sm ring-1 ring-transparent p-4">
-                                        <div className="flex items-center justify-between mb-3">
-                                            <h3 className="text-sm font-semibold text-foreground">
-                                                Bulk permissions for {matrix.data.find((r) => r.role === selectedRole)?.label}
-                                            </h3>
-                                            <Button
-                                                variant="ghost"
-                                                size="sm"
-                                                onClick={() => setNewRolePerms(matrix.data.find((r) => r.role === selectedRole)?.permissions ?? [])}
-                                                disabled={isLoadingOrSaving}
-                                            >
-                                                <UserCheck className="h-3 w-3" /> Load current
-                                            </Button>
-                                        </div>
-                                        <div className="grid gap-2 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 max-w-[46rem]">
-                                            {catalog.map((p) => (
-                                                <label
-                                                    key={p.value}
-                                                    className={`flex items-center gap-2 rounded-lg border px-3 py-2 text-sm transition ${
-                                                        newRolePerms.includes(p.value)
-                                                            ? 'bg-primary/10 border-primary text-primary'
-                                                            : 'bg-input border-border hover:bg-muted/50'
-                                                    }`}
-                                                >
-                                                    <input
-                                                        type="checkbox"
-                                                        checked={newRolePerms.includes(p.value)}
-                                                        onChange={(e) => {
-                                                            const checked = e.target.checked;
-                                                            setNewRolePerms(
-                                                                checked
-                                                                    ? [...newRolePerms, p.value]
-                                                                    : newRolePerms.filter((x) => x !== p.value),
-                                                            );
-                                                        }}
-                                                        disabled={isLoadingOrSaving}
-                                                    />
-                                                    <span className="truncate">{p.value}</span>
-                                                </label>
-                                            ))}
-                                        </div>
-                                        <div className="mt-3 flex items-center gap-2">
-                                            <span className="text-xs text-muted-foreground">
-                                                {bulkDiff.grant.length} to grant, {bulkDiff.revoke.length} to revoke
-                                            </span>
-                                            <Button
-                                                variant="primary"
-                                                size="sm"
-                                                onClick={() =>
-                                                    bulkUpdate(selectedRole, bulkDiff.grant, bulkDiff.revoke)
-                                                }
-                                                disabled={isLoadingOrSaving || (bulkDiff.grant.length === 0 && bulkDiff.revoke.length === 0)}
-                                            >
-                                                <Cpu className="h-3 w-3" /> Apply bulk changes
-                                            </Button>
-                                        </div>
-                                    </div>
-                                )}
-
-                                {selectedRole && matrix && (
-                                    <div className="rounded-xl border border-border bg-card shadow-sm ring-1 ring-transparent p-4">
-                                        <h3 className="text-sm font-semibold text-foreground mb-3">Custom role actions</h3>
-                                        <div className="grid gap-2 grid-cols-1 sm:grid-cols-2">
-                                            {matrix.data.find((r) => r.role === selectedRole)?.is_custom && (
-                                                <Button
-                                                    variant="danger"
-                                                    size="sm"
-                                                    onClick={() => deleteRole(selectedRole)}
-                                                    disabled={isLoadingOrSaving}
-                                                >
-                                                    <Trash2 className="h-3 w-3" /> Delete role
-                                                </Button>
-                                            )}
-                                        </div>
-                                    </div>
-                                )}
-                            </div>
+                            )}
+                            {['ward', 'polling_unit'].includes(scopeLevel) && (
+                                <div className="space-y-1">
+                                    <label className="text-xs font-medium text-foreground" htmlFor="scope-ward">Ward</label>
+                                    <select
+                                        id="scope-ward"
+                                        className="h-11 w-full rounded-full border border-border bg-input/80 px-3 text-sm text-foreground shadow-sm outline-none backdrop-blur-md focus:border-primary focus:ring-2 focus:ring-primary/25 disabled:opacity-60"
+                                        value={scopeWardCode}
+                                        onChange={(event) => setScopeWardCode(event.target.value)}
+                                        disabled={scopeBusy || !scopeLgaCode}
+                                    >
+                                        <option value="">{scopeLgaCode ? 'Select ward…' : 'Select an LGA first…'}</option>
+                                        {geoWards.map((ward) => (
+                                            <option key={ward.code} value={ward.code}>{ward.name} ({ward.code})</option>
+                                        ))}
+                                    </select>
+                                </div>
+                            )}
+                            {scopeLevel === 'polling_unit' && (
+                                <div className="space-y-1">
+                                    <label className="text-xs font-medium text-foreground" htmlFor="scope-pu">Polling unit</label>
+                                    <select
+                                        id="scope-pu"
+                                        className="h-11 w-full rounded-full border border-border bg-input/80 px-3 text-sm text-foreground shadow-sm outline-none backdrop-blur-md focus:border-primary focus:ring-2 focus:ring-primary/25 disabled:opacity-60"
+                                        value={scopePuCode}
+                                        onChange={(event) => setScopePuCode(event.target.value)}
+                                        disabled={scopeBusy || !scopeWardCode}
+                                    >
+                                        <option value="">{scopeWardCode ? 'Select polling unit…' : 'Select a ward first…'}</option>
+                                        {geoPus.map((pu) => (
+                                            <option key={pu.code} value={pu.code}>{pu.name} ({pu.code})</option>
+                                        ))}
+                                    </select>
+                                </div>
+                            )}
+                            {scopeLevel === 'domain' && (
+                                <div className="space-y-1 sm:col-span-2">
+                                    <label className="text-xs font-medium text-foreground" htmlFor="scope-domain">Domain value</label>
+                                    <Input
+                                        id="scope-domain"
+                                        value={scopeDomainValue}
+                                        onChange={(event) => setScopeDomainValue(event.target.value)}
+                                        placeholder="e.g. collation, verification"
+                                        disabled={scopeBusy}
+                                    />
+                                </div>
+                            )}
+                            {['global', 'own', 'vendor'].includes(scopeLevel) && (
+                                <p className="self-end pb-2 text-xs text-muted-foreground">
+                                    {scopeLevel === 'own'
+                                        ? 'Limits this permission to records the holder submitted themselves.'
+                                        : 'No geography value needed — placement scoping still applies.'}
+                                </p>
+                            )}
                         </div>
-                    )}
 
-                    {tab === 'users' && (
-                        <div className="rounded-xl border border-border bg-card shadow-sm ring-1 ring-transparent overflow-hidden">
-                            <div className="border-b border-border px-4 py-3">
-                                <h2 className="text-sm font-semibold text-foreground flex items-center gap-2">
-                                    <Users className="h-4 w-4" /> Users
-                                </h2>
-                            </div>
-                            <div className="p-4 space-y-4">
-                                <div className="grid gap-2 grid-cols-1 md:grid-cols-3 lg:grid-cols-4">
-                                    <div className="bg-muted/30 p-3 rounded-lg">
-                                        <div className="text-xs text-muted-foreground">Total users</div>
-                                        <div className="text-lg font-medium">{users.length}</div>
-                                    </div>
-                                    <div className="bg-success/10 p-3 rounded-lg">
-                                        <div className="text-xs text-success">Active</div>
-                                        <div className="text-lg font-medium text-success">{users.filter((u) => u.status === 'active').length}</div>
-                                    </div>
-                                    <div className="bg-danger/10 p-3 rounded-lg">
-                                        <div className="text-xs text-danger">Suspended</div>
-                                        <div className="text-lg font-medium text-danger">{users.filter((u) => u.status === 'suspended').length}</div>
-                                    </div>
-                                </div>
-                                <div className="overflow-x-auto">
-                                    <table className="w-full min-w-[900px] text-sm">
-                                        <thead className="bg-muted/50 text-muted-foreground">
-                                            <tr>
-                                                <th className="px-4 py-3 text-left">Name</th>
-                                                <th className="px-4 py-3 text-left">Email</th>
-                                                <th className="px-4 py-3 text-left">Role</th>
-                                                <th className="px-4 py-3 text-left">Status</th>
-                                                <th className="px-4 py-3 text-right">Actions</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody className="divide-y divide-border">
-                                            {users.map((u) => (
-                                                <tr key={u.id}>
-                                                    <td className="px-4 py-2">{u.name}</td>
-                                                    <td className="px-4 py-2 text-muted-foreground truncate max-w-[20rem]">{u.email}</td>
-                                                    <td className="px-4 py-2">
-                                                        <div className="flex flex-col gap-1">
-                                                            <span>{u.role_label}</span>
-                                                            {u.role_expired ? (
-                                                                <Badge tone="danger" size="sm" className="w-fit">
-                                                                    Access expired
-                                                                </Badge>
-                                                            ) : u.role_expires_at ? (
-                                                                <span className="flex items-center gap-1 text-[11px] text-muted-foreground">
-                                                                    <Clock className="h-3 w-3" />
-                                                                    Until {formatExpiry(u.role_expires_at)}
-                                                                </span>
-                                                            ) : null}
-                                                        </div>
-                                                    </td>
-                                                    <td className="px-4 py-2">
-                                                        <Badge
-                                                            tone={u.status === 'active' ? 'success' : 'danger'}
-                                                            size="sm"
-                                                        >
-                                                            {u.status_label}
-                                                        </Badge>
-                                                    </td>
-                                                    <td className="px-4 py-2 text-right">
-                                                        <div className="flex items-center justify-end gap-1">
-                                                            <Button
-                                                                variant="ghost"
-                                                                size="sm"
-                                                                onClick={() => openAccess(u)}
-                                                                disabled={isLoadingOrSaving}
-                                                                title="Manage access"
-                                                            >
-                                                                <UserCog className="h-3 w-3 text-primary" />
-                                                            </Button>
-                                                            <Button
-                                                                variant="ghost"
-                                                                size="sm"
-                                                                onClick={() => toggleAccess(u.id)}
-                                                                disabled={isLoadingOrSaving || savingKey === 'user:' + u.id}
-                                                            >
-                                                                {u.status === 'active' ? (
-                                                                    <UserX className="h-3 w-3 text-danger" />
-                                                                ) : (
-                                                                    <UserCheck className="h-3 w-3 text-success" />
-                                                                )}
-                                                            </Button>
-                                                            <select
-                                                                value={u.role}
-                                                                onChange={(e) => {
-                                                                    const v = e.target.value;
-                                                                    if (v) assignRole(u.id, v);
-                                                                }}
-                                                                disabled={isLoadingOrSaving || savingKey === 'user:' + u.id}
-                                                                className="h-10 w-48 rounded-lg border border-border bg-input px-2 text-sm text-foreground focus:border-primary focus:ring-2 focus:ring-primary/25 disabled:cursor-not-allowed disabled:opacity-60"
-                                                            >
-                                                                {roles.map((r) => (
-                                                                    <option key={r.value} value={r.value}>
-                                                                        {r.label}
-                                                                    </option>
-                                                                ))}
-                                                            </select>
-                                                        </div>
-                                                    </td>
-                                                </tr>
-                                            ))}
-                                        </tbody>
-                                    </table>
-                                </div>
-                            </div>
+                        <div className="mt-4">
+                            <Button
+                                variant="primary"
+                                size="sm"
+                                onClick={() => void saveScope()}
+                                disabled={scopeBusy || !scopeHolderId || !scopePermission || !scopeValueReady}
+                                className="btn-3d rounded-full"
+                            >
+                                <ShieldCheck className="h-3.5 w-3.5" /> Save permission scope
+                            </Button>
                         </div>
-                    )}
+
+                        <div className="mt-5 max-h-80 space-y-2 overflow-y-auto pr-1">
+                            {scopes.length === 0 ? (
+                                <p className="rounded-2xl border border-border bg-muted/30 px-4 py-5 text-sm text-muted-foreground">
+                                    {scopeHolderId ? 'No scopes recorded for this holder — permissions apply globally.' : 'Select a holder to see its scopes.'}
+                                </p>
+                            ) : (
+                                scopes.map((scope) => (
+                                    <div
+                                        key={scope.id}
+                                        className="glass-card flex flex-col gap-2 rounded-2xl px-4 py-3 sm:flex-row sm:items-center sm:justify-between"
+                                    >
+                                        <div className="min-w-0">
+                                            <p className="break-all text-sm font-medium text-foreground">{scope.permission}</p>
+                                            <p className="text-xs capitalize text-muted-foreground">
+                                                {scope.scope}{scope.scope_value ? ` · ${scope.scope_value}` : ' · Global'}
+                                            </p>
+                                        </div>
+                                        <Button
+                                            variant="ghost"
+                                            size="sm"
+                                            onClick={() => void deleteScope(scope.id)}
+                                            disabled={scopeBusy}
+                                            title="Revoke scope (back to global)"
+                                            className="shrink-0 rounded-full text-danger hover:text-danger"
+                                        >
+                                            <Trash2 className="h-3.5 w-3.5" /> Revoke
+                                        </Button>
+                                    </div>
+                                ))
+                            )}
+                        </div>
+                    </section>
 
                     {/* Per-user role and permission access modal */}
                     {accessUser && (
@@ -866,7 +1164,7 @@ export default function AdminRbac() {
                             onClick={closeAccess}
                         >
                             <div
-                                className="max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-xl border border-border bg-card p-6 shadow-xl"
+                                className="glass-strong max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-3xl p-6 shadow-xl"
                                 onClick={(e) => e.stopPropagation()}
                             >
                                 <div className="mb-5 flex items-start justify-between gap-4">
@@ -967,8 +1265,22 @@ export default function AdminRbac() {
                                                     {permSelections.length} selected
                                                 </span>
                                             </div>
+                                            <div className="mb-2">
+                                                <Input
+                                                    value={permQuery}
+                                                    onChange={(e) => setPermQuery(e.target.value)}
+                                                    placeholder="Search permissions…"
+                                                    aria-label="Search permissions"
+                                                    disabled={accessBusy || accessUser.id === auth?.id}
+                                                />
+                                            </div>
                                             <div className="grid max-h-56 gap-1 overflow-y-auto rounded-lg border border-border bg-muted/20 p-2 sm:grid-cols-2">
-                                                {catalog.map((p) => {
+                                                {catalog
+                                                    .filter((p) => {
+                                                        const q = permQuery.trim().toLowerCase();
+                                                        return !q || `${p.value} ${p.label} ${p.module}`.toLowerCase().includes(q);
+                                                    })
+                                                    .map((p) => {
                                                     const override = access.overrides.find((item) => item.permission === p.value);
                                                     const selected = permSelections.includes(p.value);
                                                     return (
@@ -1130,7 +1442,7 @@ export default function AdminRbac() {
                     {/* Create role modal */}
                     {createOpen && (
                         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm" onClick={() => setCreateOpen(false)}>
-                            <div className="bg-card rounded-xl border border-border shadow-xl p-6 max-w-md w-full" onClick={(e) => e.stopPropagation()}>
+                            <div className="glass-strong w-full max-w-md rounded-3xl p-6 shadow-xl" onClick={(e) => e.stopPropagation()}>
                                 <h3 className="text-base font-semibold mb-4">Create custom role</h3>
                                 <div className="space-y-3">
                                     <div className="space-y-1">
@@ -1150,6 +1462,12 @@ export default function AdminRbac() {
                                             placeholder="e.g. data_auditor"
                                             disabled={isLoadingOrSaving}
                                         />
+                                        {newRoleSlug && !slugValid && (
+                                            <p className="text-xs text-danger">Use 3–40 characters: starts with a letter, then lowercase letters, digits, or underscores.</p>
+                                        )}
+                                        {slugTaken && (
+                                            <p className="text-xs text-danger">That slug is already in use.</p>
+                                        )}
                                     </div>
                                     <div className="flex items-start gap-2 pt-1">
                                         <label className="text-xs font-medium text-foreground">Initial permissions</label>
@@ -1179,8 +1497,48 @@ export default function AdminRbac() {
                                     <Button variant="secondary" size="sm" onClick={() => setCreateOpen(false)} disabled={isLoadingOrSaving}>
                                         Cancel
                                     </Button>
-                                    <Button variant="primary" size="sm" onClick={createRole} disabled={isLoadingOrSaving || !newRoleName || !newRoleSlug}>
+                                    <Button variant="primary" size="sm" onClick={createRole} disabled={isLoadingOrSaving || !newRoleName || !slugValid || slugTaken}>
                                         Create
+                                    </Button>
+                                </div>
+                            </div>
+                        </div>
+                    )}
+                    {/* Delete role with holders: reassign first */}
+                    {deleteTarget && (
+                        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm" onClick={() => { setDeleteTarget(null); setReassignTo(''); }}>
+                            <div className="glass-strong w-full max-w-md rounded-3xl p-6 shadow-xl" onClick={(e) => e.stopPropagation()}>
+                                <h3 className="text-base font-semibold mb-2">Delete “{deleteTarget.label}”?</h3>
+                                <p className="text-sm text-muted-foreground mb-4">
+                                    {deleteTarget.userCount} user{deleteTarget.userCount === 1 ? '' : 's'} currently hold this role. Choose the role they should move to, then delete.
+                                </p>
+                                <div className="space-y-1">
+                                    <label className="text-xs font-medium text-foreground" htmlFor="reassign-role">Reassign users to</label>
+                                    <select
+                                        id="reassign-role"
+                                        className="h-11 w-full rounded-full border border-border bg-input/80 px-3 text-sm text-foreground shadow-sm outline-none backdrop-blur-md focus:border-primary focus:ring-2 focus:ring-primary/25"
+                                        value={reassignTo}
+                                        onChange={(e) => setReassignTo(e.target.value)}
+                                    >
+                                        <option value="">Select replacement role…</option>
+                                        {roles
+                                            .filter((role) => role.value !== deleteTarget.role)
+                                            .map((role) => (
+                                                <option key={role.value} value={role.value}>{role.label}</option>
+                                            ))}
+                                    </select>
+                                </div>
+                                <div className="mt-6 flex justify-end gap-2">
+                                    <Button variant="secondary" size="sm" onClick={() => { setDeleteTarget(null); setReassignTo(''); }} disabled={isLoadingOrSaving}>
+                                        Cancel
+                                    </Button>
+                                    <Button
+                                        variant="danger"
+                                        size="sm"
+                                        disabled={isLoadingOrSaving || !reassignTo}
+                                        onClick={() => void performDeleteRole(deleteTarget.role, reassignTo)}
+                                    >
+                                        Reassign &amp; delete
                                     </Button>
                                 </div>
                             </div>
@@ -1188,6 +1546,19 @@ export default function AdminRbac() {
                     )}
                 </>
             )}
+
+            <ConfirmDialog
+                open={confirmAction !== null}
+                title={confirmAction?.title ?? ''}
+                description={confirmAction?.description ?? ''}
+                confirmLabel={confirmAction?.confirmLabel ?? 'Confirm'}
+                onCancel={() => setConfirmAction(null)}
+                onConfirm={async () => {
+                    const action = confirmAction;
+                    setConfirmAction(null);
+                    if (action) await action.action();
+                }}
+            />
         </AdminLayout>
     );
 }

@@ -243,6 +243,35 @@ class AdminRbacController extends Controller
     }
 
     /**
+     * Remove a role's explicit grant/deny so the permission inherits defaults.
+     */
+    public function inheritRolePermission(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'role' => ['required', 'string', 'max:60'],
+            'permission' => ['required', 'string', Rule::in(Permission::values())],
+        ]);
+
+        $user = $request->user();
+
+        abort_if(
+            $user === null || ! $user->hasPermission('roles.permissions.manage'),
+            403,
+            'You do not have permission to manage roles and permissions.',
+        );
+
+        $this->roleService->inheritRolePermission(
+            $validated['role'],
+            $validated['permission'],
+            $request,
+        );
+
+        return response()->json([
+            'message' => "{$validated['permission']} now inherits the default for {$validated['role']}",
+        ]);
+    }
+
+    /**
      * Bulk grant/revoke for one role.
      */
     public function bulkUpdate(Request $request): JsonResponse
@@ -307,6 +336,8 @@ class AdminRbacController extends Controller
 
             RolePermission::create(['role' => $role, 'permission' => $permission, 'granted' => true]);
         }
+
+        $this->forgetScopeCachesForRoleHolders($role);
 
         AuditLogger::record(
             'admin.role_reset',
@@ -508,19 +539,55 @@ class AdminRbacController extends Controller
 
         $validated = $request->validate([
             'holder_type' => ['required', Rule::in(['role', 'user'])],
-            'holder_id' => ['required', 'string', 'max:60'],
+            'holder_id' => ['required', 'string', 'max:60', function (string $attribute, mixed $value, \Closure $fail) use ($request): void {
+                if ($request->input('holder_type') === 'user') {
+                    if (! ctype_digit((string) $value) || ! User::query()->whereKey((int) $value)->exists()) {
+                        $fail('The selected user does not exist.');
+                    }
+
+                    return;
+                }
+
+                $slug = (string) $value;
+
+                if (UserRole::tryFrom($slug) === null
+                    && ! Role::query()->where('slug', $slug)->exists()
+                    && ! RolePermission::query()->where('role', $slug)->exists()) {
+                    $fail('The selected role does not exist.');
+                }
+            }],
             'permission' => ['required', 'string', Rule::in(Permission::values())],
             'scope' => ['required', Rule::in(['global', 'own', 'vendor', 'state', 'lga', 'ward', 'polling_unit', 'domain'])],
-            'scope_value' => ['nullable', 'string', 'max:255'],
+            'scope_value' => ['nullable', 'string', 'max:255', 'required_if:scope,state,lga,ward,polling_unit', function (string $attribute, mixed $value, \Closure $fail) use ($request): void {
+                $tables = [
+                    'state' => 'states',
+                    'lga' => 'lgas',
+                    'ward' => 'wards',
+                    'polling_unit' => 'polling_units',
+                ];
+                $scope = $request->input('scope');
+
+                if (isset($tables[$scope]) && $value !== null && $value !== '') {
+                    if (! DB::table($tables[$scope])->where('code', $value)->exists()) {
+                        $fail("The {$scope} code does not exist.");
+                    }
+                }
+            }],
         ]);
 
         PermissionScope::updateOrCreate(
             ['holder_type' => $validated['holder_type'], 'holder_id' => $validated['holder_id'], 'permission' => $validated['permission']],
-            ['scope' => $validated['scope'], 'scope_value' => $validated['scope_value']],
+            [
+                'scope' => $validated['scope'],
+                'scope_value' => $validated['scope'] === 'global' ? null : ($validated['scope_value'] ?? null),
+            ],
         );
 
-        // Clear scope cache.
-        app(\Illuminate\Contracts\Cache\Factory::class)->forget('permission.scopes.'.$validated['holder_id'].'.'.md5($validated['permission']));
+        $this->forgetScopeCacheForHolder(
+            $validated['holder_type'],
+            (string) $validated['holder_id'],
+            $validated['permission'],
+        );
 
         AuditLogger::record(
             'admin.permission_scope_granted',
@@ -546,12 +613,13 @@ class AdminRbacController extends Controller
             'You do not have permission to manage roles and permissions.',
         );
 
+        $holderType = $scope->holder_type;
         $holderId = $scope->holder_id;
         $permission = $scope->permission;
 
         $scope->delete();
 
-        app(\Illuminate\Contracts\Cache\Factory::class)->forget('permission.scopes.'.$holderId.'.'.md5($permission));
+        $this->forgetScopeCacheForHolder($holderType, (string) $holderId, $permission);
 
         AuditLogger::record(
             'admin.permission_scope_revoked',
@@ -877,5 +945,27 @@ class AdminRbacController extends Controller
     private function humanizeRole(string $slug): string
     {
         return str($slug)->replace('_', ' ')->title()->toString();
+    }
+
+    private function forgetScopeCachesForRoleHolders(string $role): void
+    {
+        foreach (User::query()->where('role', $role)->pluck('id') as $holderId) {
+            $this->scopeResolver->forgetForUser((int) $holderId);
+        }
+    }
+
+    private function forgetScopeCacheForHolder(string $holderType, string $holderId, string $permission): void
+    {
+        $cache = app(\Illuminate\Contracts\Cache\Factory::class);
+
+        if ($holderType === 'role') {
+            foreach (User::query()->where('role', $holderId)->pluck('id') as $userId) {
+                $cache->forget('permission.scopes.'.$userId.'.'.md5($permission));
+            }
+
+            return;
+        }
+
+        $cache->forget('permission.scopes.'.$holderId.'.'.md5($permission));
     }
 }

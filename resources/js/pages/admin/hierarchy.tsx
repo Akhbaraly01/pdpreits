@@ -39,7 +39,7 @@ export default function AdminHierarchy({}: Props) {
 
             <div className="grid gap-6 lg:grid-cols-3">
                 <div className="lg:col-span-2">
-                    <div className="rounded-xl border border-border bg-card shadow-sm ring-1 ring-transparent overflow-hidden">
+                    <div className="glass-card rounded-3xl shadow-sm ring-1 ring-transparent overflow-hidden">
                         <div className="border-b border-border px-4 py-3">
                             <h2 className="text-sm font-semibold text-foreground flex items-center gap-2">
                                 <Network className="h-4 w-4" /> Chain of Command
@@ -87,7 +87,7 @@ export default function AdminHierarchy({}: Props) {
                 </div>
 
                 <div className="lg:col-span-1">
-                    <div className="rounded-xl border border-border bg-card shadow-sm ring-1 ring-transparent p-6">
+                    <div className="glass-card rounded-3xl shadow-sm ring-1 ring-transparent p-6">
                         <h2 className="text-sm font-semibold text-foreground mb-4 flex items-center gap-2">
                             <TreePine className="h-4 w-4" /> Geographic Roll-up
                         </h2>

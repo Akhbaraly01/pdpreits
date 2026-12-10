@@ -1,4 +1,4 @@
-import { Head, usePage, useForm } from '@inertiajs/react';
+import { Head, router, usePage, useForm } from '@inertiajs/react';
 import AdminLayout from '@/layouts/AdminLayout';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
@@ -35,14 +35,32 @@ export default function AdminSettings({ settings }: Props) {
         value: '',
     });
 
+    const flash = props.flash;
+
     const saveSetting = (setting: SettingRow) => {
-        setData('key', setting.key);
-        setData('value', String(setting.value ?? ''));
+        const value = data.key === setting.key ? data.value : String(setting.value ?? '');
+        router.put(
+            '/admin/settings',
+            { key: setting.key, value },
+            { preserveScroll: true },
+        );
     };
 
     return (
         <AdminLayout title="Settings">
             <Head title="Settings" />
+
+            {flash?.success && (
+                <div className="mb-4 rounded-xl border border-success/30 bg-success/10 px-4 py-3 text-sm text-success">{flash.success}</div>
+            )}
+            {flash?.error && (
+                <div className="mb-4 rounded-xl border border-danger/30 bg-danger/10 px-4 py-3 text-sm text-danger">{flash.error}</div>
+            )}
+            {Object.keys(errors).length > 0 && (
+                <div className="mb-4 rounded-xl border border-danger/30 bg-danger/10 px-4 py-3 text-sm text-danger">
+                    {Object.values(errors)[0]}
+                </div>
+            )}
 
             <div className="mb-6">
                 <p className="text-sm font-medium uppercase tracking-[0.2em] text-muted-foreground">
@@ -57,7 +75,7 @@ export default function AdminSettings({ settings }: Props) {
             </div>
 
             {!can('settings.settings.manage') && (
-                <div className="rounded-xl border border-border bg-card shadow-sm ring-1 ring-transparent p-8 text-center">
+                <div className="glass-card rounded-3xl p-8 text-center">
                     <Settings className="mx-auto h-12 w-12 text-muted-foreground mb-4" />
                     <h3 className="text-lg font-medium text-foreground">Access denied</h3>
                     <p className="text-sm text-muted-foreground">
@@ -67,7 +85,7 @@ export default function AdminSettings({ settings }: Props) {
             )}
 
             {can('settings.settings.manage') && (
-                <div className="rounded-xl border border-border bg-card shadow-sm ring-1 ring-transparent overflow-hidden">
+                <div className="glass-card overflow-hidden rounded-3xl">
                     <div className="overflow-x-auto">
                         <table className="w-full min-w-[640px] text-sm">
                             <thead className="bg-muted/50 text-muted-foreground">
@@ -117,7 +135,7 @@ export default function AdminSettings({ settings }: Props) {
                                                 <Button
                                                     variant="ghost"
                                                     size="sm"
-                                                    onClick={() => {}}
+                                                    onClick={() => saveSetting(s)}
                                                     disabled={processing}
                                                     className="text-muted-foreground hover:text-primary"
                                                 >
@@ -139,6 +157,11 @@ export default function AdminSettings({ settings }: Props) {
                     </div>
                 </div>
             )}
+
+            <p className="mt-4 text-xs text-muted-foreground">
+                Demo mode is controlled by the <code className="rounded bg-muted px-1 py-0.5 font-mono">APP_DEMO_MODE</code> environment variable
+                and cannot be changed here. Support email changes are stored in the database, audited, and applied immediately.
+            </p>
         </AdminLayout>
     );
 }

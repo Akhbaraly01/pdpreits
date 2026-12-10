@@ -14,6 +14,7 @@ use App\Models\PollingUnit;
 use App\Models\PollingUnitResult;
 use App\Models\ResultSubmission;
 use App\Models\State;
+use App\Support\AgentScope;
 use App\Support\AuditLogger;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -127,13 +128,17 @@ class SubmitController extends Controller
             $totalUsedBallotPapers = $totalValid + $rejectedVotes + $spoiledBallotPapers;
             $candidateAgents = $validated['candidate_agents'] ?? [];
 
+            // An assigned field agent's signed EC8A is trusted end-to-end:
+            // the result is auto-verified and counting begins immediately.
+            $autoVerified = AgentScope::isAssignedAgent($request->user(), $pollingUnit);
+
             $submission = ResultSubmission::query()->create([
                 'election_id' => $election->id,
                 'polling_unit_id' => $pollingUnit->id,
                 'box_number' => $boxNumber,
                 'data_source_id' => $sourceId,
                 'submitted_by' => $request->user()->id,
-                'status' => SubmissionStatus::Pending,
+                'status' => $autoVerified ? SubmissionStatus::Verified : SubmissionStatus::Pending,
                 'gps_latitude' => $validated['gps_latitude'] ?? null,
                 'gps_longitude' => $validated['gps_longitude'] ?? null,
                 'device_id' => $validated['device_id'] ?? null,
@@ -167,7 +172,7 @@ class SubmitController extends Controller
                     'submission_id' => $submission->id,
                     'votes' => (int) $votes,
                     'agent_name' => is_string($agentName) && trim($agentName) !== '' ? trim($agentName) : null,
-                    'verification_status' => 'pending',
+                    'verification_status' => $autoVerified ? 'verified' : 'pending',
                     'reported_at' => now(),
                     'is_demo' => false,
                 ]);
@@ -237,6 +242,7 @@ class SubmitController extends Controller
                     'total_used_ballot_papers' => $totalUsedBallotPapers,
                     'total_valid_votes' => $totalValid,
                     'rejected_votes' => $rejectedVotes,
+                    'auto_verified' => $autoVerified,
                 ],
                 $request->user()->id,
             );
@@ -244,9 +250,13 @@ class SubmitController extends Controller
             return $submission->fresh(['election', 'pollingUnit', 'submitter']);
         });
 
+        $message = $submission->status === SubmissionStatus::Verified
+            ? "Result submission {$submission->reference} recorded with its signed EC8A form and automatically verified. Counting has begun — no further approval is needed."
+            : "Result submission {$submission->reference} recorded with its EC8A form. It is pending verification.";
+
         return redirect()
             ->route('submission.show', $submission)
-            ->with('success', "Result submission {$submission->reference} recorded with its EC8A form. It is pending verification.");
+            ->with('success', $message);
     }
 
     public function index(Request $request): Response

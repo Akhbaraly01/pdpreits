@@ -3,6 +3,7 @@
 use App\Http\Middleware\EnsureCanAccessSituationRoom;
 use App\Http\Middleware\EnsurePermission;
 use App\Http\Middleware\EnsureRole;
+use App\Http\Middleware\EnsureRoleOrPermission;
 use App\Http\Middleware\EnsureUserIsActive;
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\SecurityHeaders;
@@ -32,6 +33,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'situation-room.access' => EnsureCanAccessSituationRoom::class,
             'permission' => EnsurePermission::class,
             'role' => EnsureRole::class,
+            'role-permission' => EnsureRoleOrPermission::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

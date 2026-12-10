@@ -122,7 +122,7 @@ export default function AdminSubmissions({ submissions, elections, statuses, fil
                 </div>
             </div>
 
-            <div className="rounded-xl border border-border bg-card shadow-sm ring-1 ring-transparent overflow-hidden">
+            <div className="glass-card rounded-3xl shadow-sm ring-1 ring-transparent overflow-hidden">
                 <div className="overflow-x-auto">
                     <table className="w-full min-w-[820px] text-sm">
                         <thead className="bg-muted/50 text-muted-foreground">

@@ -224,7 +224,7 @@ export default function DiscrepancyCreate({ elections, states }: Props) {
                             </p>
 
                             {candidates.length === 0 ? (
-                                <p className="rounded-xl border border-border bg-card px-4 py-3 text-sm text-muted">
+                                <p className="glass-card rounded-3xl px-4 py-3 text-sm text-muted">
                                     Select a polling unit above to load the candidates on that ballot.
                                 </p>
                             ) : (

@@ -20,6 +20,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -285,7 +286,7 @@ class EnrollmentController extends Controller
      */
     private function validateEnrollment(Request $request, ?User $user = null): array
     {
-        return $request->validate([
+        $validated = $request->validate([
             'first_name' => ['required', 'string', 'max:80'],
             'middle_name' => ['nullable', 'string', 'max:80'],
             'surname' => ['required', 'string', 'max:80'],
@@ -318,6 +319,24 @@ class EnrollmentController extends Controller
             'notes' => ['nullable', 'string', 'max:2000'],
             'password' => ['nullable', 'string', 'min:8'],
         ]);
+
+        // Field agents are assigned to exactly one level at profile creation,
+        // so nobody can file results or collation forms outside their area.
+        $requiredPlacement = match ($validated['role']) {
+            UserRole::Agent->value => ['polling_unit_id', 'a polling unit'],
+            UserRole::SuperAgent->value => ['ward_id', 'a ward'],
+            UserRole::LgaAdmin->value => ['lga_id', 'an LGA'],
+            UserRole::StateAdmin->value => ['state_id', 'a state'],
+            default => null,
+        };
+
+        if ($requiredPlacement !== null && empty($validated[$requiredPlacement[0]])) {
+            throw ValidationException::withMessages([
+                $requiredPlacement[0] => "A {$requiredPlacement[1]} assignment is required for this role so the agent can only work in their assigned area.",
+            ]);
+        }
+
+        return $validated;
     }
 
     /**

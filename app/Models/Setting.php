@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Schema;
 
 #[Fillable(['key', 'value'])]
 class Setting extends Model
@@ -18,6 +19,10 @@ class Setting extends Model
 
     public static function get(string $key, mixed $default = null): mixed
     {
+        if (! Schema::hasTable('settings')) {
+            return $default;
+        }
+
         return Cache::rememberForever(self::cacheKey($key), function () use ($key, $default) {
             $setting = self::query()->where('key', $key)->first();
 

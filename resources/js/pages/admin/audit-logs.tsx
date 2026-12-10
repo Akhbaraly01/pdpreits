@@ -55,7 +55,7 @@ export default function AdminAuditLogs({ logs }: Props) {
             </div>
 
             {!can('audit_logs.audit_logs.view') && (
-                <div className="rounded-xl border border-border bg-card shadow-sm ring-1 ring-transparent p-8 text-center">
+                <div className="glass-card rounded-3xl shadow-sm ring-1 ring-transparent p-8 text-center">
                     <ShieldCheck className="mx-auto h-12 w-12 text-muted-foreground mb-4" />
                     <h3 className="text-lg font-medium text-foreground">Access denied</h3>
                     <p className="text-sm text-muted-foreground">
@@ -65,7 +65,7 @@ export default function AdminAuditLogs({ logs }: Props) {
             )}
 
             {can('audit_logs.audit_logs.view') && (
-                <div className="rounded-xl border border-border bg-card shadow-sm ring-1 ring-transparent overflow-hidden">
+                <div className="glass-card rounded-3xl shadow-sm ring-1 ring-transparent overflow-hidden">
                     <div className="overflow-x-auto">
                         <table className="w-full min-w-[720px] text-sm">
                             <thead className="bg-muted/50 text-muted-foreground">

@@ -8,14 +8,14 @@ const variants: Record<string, string> = {
     primary:
         'bg-primary text-primary-foreground shadow-sm hover:opacity-90 active:translate-y-px',
     secondary:
-        'border border-border bg-card text-foreground hover:bg-background active:translate-y-px',
+        'border border-border/70 bg-card/70 text-foreground backdrop-blur-md hover:bg-card active:translate-y-px',
     ghost: 'text-foreground hover:bg-foreground/5',
     danger: 'bg-danger text-white shadow-sm hover:opacity-90 active:translate-y-px',
     destructive: 'bg-danger text-white shadow-sm hover:opacity-90 active:translate-y-px',
 };
 
 const sizes: Record<Size, string> = {
-    sm: 'h-9 px-3 text-sm',
+    sm: 'h-10 px-3.5 text-sm',
     md: 'h-11 px-5 text-sm',
     lg: 'h-12 px-6 text-base',
 };
@@ -27,7 +27,7 @@ type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
 
 export function buttonStyles(variant: Variant = 'primary', size: Size = 'md', className?: string): string {
     return cn(
-        'inline-flex items-center justify-center gap-2 rounded-full font-semibold transition-[transform,opacity,background-color] disabled:pointer-events-none disabled:opacity-50',
+        'btn-3d inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full font-semibold disabled:pointer-events-none disabled:opacity-50',
         variants[variant as string] || variants.primary,
         sizes[size],
         className,

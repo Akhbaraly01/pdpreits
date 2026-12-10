@@ -82,6 +82,7 @@ Route::middleware(['auth', 'active'])->group(function (): void {
         Route::get('rbac/matrix', [AdminRbacController::class, 'matrix'])->name('rbac.matrix');
         Route::post('rbac/grant', [AdminRbacController::class, 'grant'])->name('rbac.grant');
         Route::post('rbac/revoke', [AdminRbacController::class, 'revoke'])->name('rbac.revoke');
+        Route::post('rbac/inherit', [AdminRbacController::class, 'inheritRolePermission'])->name('rbac.inherit');
         Route::post('rbac/bulk', [AdminRbacController::class, 'bulkUpdate'])->name('rbac.bulk');
         Route::post('rbac/roles', [AdminRbacController::class, 'createRole'])->name('rbac.roles.store');
         Route::post('rbac/roles/{role}/reset', [AdminRbacController::class, 'resetRole'])->name('rbac.roles.reset');
@@ -111,7 +112,7 @@ Route::middleware(['auth', 'active'])->group(function (): void {
     Route::prefix('admin')->name('admin.')->group(function (): void {
         // Dashboard — any admin-console role.
         Route::get('dashboard', [AdminController::class, 'dashboard'])
-            ->middleware('role:super_admin,admin,party_admin,analyst_admin,state_admin,lga_admin,situation_room_admin,super_agent,agent,viewer')
+            ->middleware('role-permission:super_admin,admin,party_admin,analyst_admin,state_admin,lga_admin,situation_room_admin,super_agent,agent,viewer|roles.permissions.manage')
             ->name('dashboard');
 
         // Hierarchy (any signed-in officer).
@@ -143,29 +144,32 @@ Route::middleware(['auth', 'active'])->group(function (): void {
         });
 
         // Parties.
-        Route::middleware('role:super_admin,admin,party_admin,analyst_admin')->group(function (): void {
-            Route::get('parties', [AdminController::class, 'parties'])->name('parties');
+        Route::middleware([])->group(function (): void {
+            Route::get('parties', [AdminController::class, 'parties'])->middleware('role-permission:super_admin,admin,party_admin,analyst_admin|parties.parties.view')->name('parties');
             Route::post('parties', [AdminController::class, 'storeParty'])->middleware('permission:parties.parties.manage')->name('parties.store');
             Route::put('parties/{party}', [AdminController::class, 'updateParty'])->middleware('permission:parties.parties.manage')->name('parties.update');
             Route::delete('parties/{party}', [AdminController::class, 'destroyParty'])->middleware('permission:parties.parties.manage')->name('parties.destroy');
         });
 
         // Elections.
-        Route::middleware('role:super_admin,admin,party_admin,analyst_admin,state_admin,lga_admin')->group(function (): void {
-            Route::get('elections', [AdminController::class, 'elections'])->name('elections');
+        Route::middleware([])->group(function (): void {
+            Route::get('elections', [AdminController::class, 'elections'])->middleware('role-permission:super_admin,admin,party_admin,analyst_admin,state_admin,lga_admin|elections.elections.view')->name('elections');
             Route::post('elections', [AdminController::class, 'storeElection'])->middleware('permission:elections.elections.manage')->name('elections.store');
             Route::put('elections/{election}', [AdminController::class, 'updateElection'])->middleware('permission:elections.elections.manage')->name('elections.update');
             Route::delete('elections/{election}', [AdminController::class, 'destroyElection'])->middleware('permission:elections.elections.manage')->name('elections.destroy');
         });
 
         // Candidates.
-        Route::middleware('role:super_admin,admin,party_admin,analyst_admin,state_admin,lga_admin,situation_room_admin,super_agent,agent,viewer')->group(function (): void {
-            Route::get('candidates', [AdminController::class, 'candidates'])->name('candidates');
+        Route::middleware([])->group(function (): void {
+            Route::get('candidates', [AdminController::class, 'candidates'])->middleware('role-permission:super_admin,admin,party_admin,analyst_admin,state_admin,lga_admin,situation_room_admin,super_agent,agent,viewer|candidates.candidates.view')->name('candidates');
+            Route::post('candidates', [AdminController::class, 'storeCandidate'])->middleware('permission:candidates.candidates.manage')->name('candidates.store');
+            Route::put('candidates/{candidate}', [AdminController::class, 'updateCandidate'])->middleware('permission:candidates.candidates.manage')->name('candidates.update');
+            Route::delete('candidates/{candidate}', [AdminController::class, 'destroyCandidate'])->middleware('permission:candidates.candidates.manage')->name('candidates.destroy');
         });
 
         // Submissions.
-        Route::middleware('role:super_admin,admin,party_admin,analyst_admin,state_admin,lga_admin,situation_room_admin,super_agent,agent,viewer')->group(function (): void {
-            Route::get('submissions', [AdminController::class, 'submissions'])->name('submissions');
+        Route::middleware([])->group(function (): void {
+            Route::get('submissions', [AdminController::class, 'submissions'])->middleware('role-permission:super_admin,admin,party_admin,analyst_admin,state_admin,lga_admin,situation_room_admin,super_agent,agent,viewer|submissions.submissions.view|submissions.submissions.create')->name('submissions');
         });
 
         // Agent assignments.
@@ -182,51 +186,52 @@ Route::middleware(['auth', 'active'])->group(function (): void {
         });
 
         // Analytics.
-        Route::middleware('role:super_admin,admin,analyst_admin,state_admin,lga_admin,situation_room_admin')->group(function (): void {
-            Route::get('analytics', [AdminController::class, 'analytics'])->name('analytics');
+        Route::middleware([])->group(function (): void {
+            Route::get('analytics', [AdminController::class, 'analytics'])->middleware('role-permission:super_admin,admin,analyst_admin,state_admin,lga_admin,situation_room_admin|analytics.analytics.view')->name('analytics');
         });
 
         // Settings.
         Route::middleware('role:super_admin,admin')->group(function (): void {
             Route::get('settings', [AdminController::class, 'settings'])->name('settings');
+            Route::put('settings', [AdminController::class, 'updateSettings'])->middleware('permission:settings.settings.manage')->name('settings.update');
         });
 
         // States (state summary).
-        Route::middleware('role:super_admin,admin,analyst_admin,state_admin')->group(function (): void {
-            Route::get('states', [AdminController::class, 'states'])->name('states');
+        Route::middleware([])->group(function (): void {
+            Route::get('states', [AdminController::class, 'states'])->middleware('role-permission:super_admin,admin,analyst_admin,state_admin|state_summary.state_summary.view')->name('states');
         });
 
         // LGAs.
-        Route::middleware('role:super_admin,admin,analyst_admin,state_admin,lga_admin')->group(function (): void {
-            Route::get('lgas', [AdminController::class, 'lgas'])->name('lgas');
+        Route::middleware([])->group(function (): void {
+            Route::get('lgas', [AdminController::class, 'lgas'])->middleware('role-permission:super_admin,admin,analyst_admin,state_admin,lga_admin|lga_summary.lga_summary.view')->name('lgas');
         });
 
         // Geography (collation forms EC8A–EC8D).
-        Route::middleware('role:super_admin,admin,analyst_admin,state_admin,lga_admin,situation_room_admin,super_agent,agent')->group(function (): void {
-            Route::get('geography', [AdminController::class, 'geography'])->name('geography');
+        Route::middleware([])->group(function (): void {
+            Route::get('geography', [AdminController::class, 'geography'])->middleware('role-permission:super_admin,admin,analyst_admin,state_admin,lga_admin,situation_room_admin,super_agent,agent|geography.geography.view')->name('geography');
 
             // EC8A — Polling Unit Results upload (Agent).
             Route::middleware('role:super_admin,admin,state_admin,lga_admin,situation_room_admin,super_agent,agent')->group(function (): void {
-                Route::get('ec8a', [AdminController::class, 'ec8a'])->name('ec8a');
-                Route::post('ec8a', [AdminController::class, 'storeEc8a'])->name('ec8a.store');
+                Route::get('ec8a', [AdminController::class, 'ec8a'])->middleware('permission:polling_unit_results.polling_unit_results.upload_ec8a')->name('ec8a');
+                Route::post('ec8a', [AdminController::class, 'storeEc8a'])->middleware('permission:polling_unit_results.polling_unit_results.upload_ec8a')->name('ec8a.store');
             });
 
             // EC8B — Ward Summary upload (SuperAgent).
             Route::middleware('role:super_admin,admin,state_admin,lga_admin,situation_room_admin,super_agent')->group(function (): void {
-                Route::get('ec8b', [AdminController::class, 'ec8b'])->name('ec8b');
-                Route::post('ec8b', [AdminController::class, 'storeEc8b'])->name('ec8b.store');
+                Route::get('ec8b', [AdminController::class, 'ec8b'])->middleware('permission:ward_summary.ward_summary.upload_ec8b')->name('ec8b');
+                Route::post('ec8b', [AdminController::class, 'storeEc8b'])->middleware('permission:ward_summary.ward_summary.upload_ec8b')->name('ec8b.store');
             });
 
             // EC8C — LGA Summary upload (LGAAdmin).
             Route::middleware('role:super_admin,admin,state_admin,lga_admin')->group(function (): void {
-                Route::get('ec8c', [AdminController::class, 'ec8c'])->name('ec8c');
-                Route::post('ec8c', [AdminController::class, 'storeEc8c'])->name('ec8c.store');
+                Route::get('ec8c', [AdminController::class, 'ec8c'])->middleware('permission:lga_summary.lga_summary.upload_ec8c')->name('ec8c');
+                Route::post('ec8c', [AdminController::class, 'storeEc8c'])->middleware('permission:lga_summary.lga_summary.upload_ec8c')->name('ec8c.store');
             });
 
             // EC8D — State Summary upload (StateAdmin).
             Route::middleware('role:super_admin,admin,state_admin')->group(function (): void {
-                Route::get('ec8d', [AdminController::class, 'ec8d'])->name('ec8d');
-                Route::post('ec8d', [AdminController::class, 'storeEc8d'])->name('ec8d.store');
+                Route::get('ec8d', [AdminController::class, 'ec8d'])->middleware('permission:state_summary.state_summary.upload_ec8d')->name('ec8d');
+                Route::post('ec8d', [AdminController::class, 'storeEc8d'])->middleware('permission:state_summary.state_summary.upload_ec8d')->name('ec8d.store');
             });
         });
     });

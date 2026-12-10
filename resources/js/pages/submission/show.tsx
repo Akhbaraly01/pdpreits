@@ -298,7 +298,7 @@ export default function SubmissionShow({ submission, results, reviews, evidence_
                         {evidence_files.map((f) => (
                             <div
                                 key={f.id}
-                                className="flex items-center justify-between px-4 py-3 rounded-xl border border-border bg-card"
+                                className="flex items-center justify-between px-4 py-3 glass-card rounded-3xl"
                             >
                                 <div className="flex items-center gap-3">
                                     <Upload className="size-4 text-muted" aria-hidden="true" />

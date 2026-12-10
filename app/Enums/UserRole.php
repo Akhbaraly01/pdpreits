@@ -148,14 +148,17 @@ enum UserRole: string
                 'lga_summary.view',
                 'ward_summary.view',
                 'situation_room.access',
+                'discrepancies.view', 'discrepancies.manage',
                 'candidates.view',
             ],
             self::LgaAdmin => [
-                'submissions.view',
+                'submissions.view', 'submissions.verify',
                 'evidence.view',
                 'results.view',
                 'lga_summary.view', 'lga_summary.upload_ec8c',
                 'ward_summary.view',
+                'situation_room.access',
+                'discrepancies.view', 'discrepancies.manage',
                 'candidates.view',
             ],
             self::SituationRoomAdmin => [
@@ -167,11 +170,13 @@ enum UserRole: string
                 'candidates.view',
             ],
             self::SuperAgent => [
-                'submissions.view',
+                'submissions.view', 'submissions.verify',
                 'evidence.view',
                 'results.view',
                 'ward_summary.view', 'ward_summary.upload_ec8b',
                 'polling_unit_results.upload_ec8a',
+                'situation_room.access',
+                'discrepancies.view', 'discrepancies.manage',
                 'candidates.view',
             ],
             self::Agent => [

@@ -135,7 +135,7 @@ export default function DiscrepancyIndex({ reports, statuses, resolutions, filte
           <select
             value={filters.status}
             onChange={(e) => handleFilterChange('status', e.target.value)}
-            className="rounded-xl border border-border bg-card px-3 py-2 text-sm text-foreground outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/25"
+            className="glass-card rounded-3xl px-3 py-2 text-sm text-foreground outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/25"
           >
             <option value="">All Statuses</option>
             {statuses.map((s) => (
@@ -149,7 +149,7 @@ export default function DiscrepancyIndex({ reports, statuses, resolutions, filte
           <select
             value={filters.resolution}
             onChange={(e) => handleFilterChange('resolution', e.target.value)}
-            className="rounded-xl border border-border bg-card px-3 py-2 text-sm text-foreground outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/25"
+            className="glass-card rounded-3xl px-3 py-2 text-sm text-foreground outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/25"
           >
             <option value="">All Resolutions</option>
             {resolutions.map((s) => (

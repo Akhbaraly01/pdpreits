@@ -8,11 +8,25 @@ interface Props {
     denied: string[];
     busy: boolean;
     canManageCore?: boolean;
+    highlightQuery?: string;
     onManage: () => void;
     onDelete: () => void;
     onRestore: () => void;
     onRestorePermission: (permission: string) => void;
 }
+
+const AVATAR_CLASSES: Record<string, string> = {
+    super_admin: 'bg-danger/15 text-danger',
+    admin: 'bg-primary/15 text-primary',
+    party_admin: 'bg-rose-500/15 text-rose-600 dark:text-rose-300',
+    analyst_admin: 'bg-sky-500/15 text-sky-600 dark:text-sky-300',
+    state_admin: 'bg-indigo-500/15 text-indigo-600 dark:text-indigo-300',
+    lga_admin: 'bg-cyan-500/15 text-cyan-600 dark:text-cyan-300',
+    situation_room_admin: 'bg-amber-500/15 text-amber-600 dark:text-amber-300',
+    super_agent: 'bg-orange-500/15 text-orange-600 dark:text-orange-300',
+    agent: 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-300',
+    viewer: 'bg-muted text-muted-foreground',
+};
 
 const VISIBLE_GRANTED = 6;
 const VISIBLE_DENIED = 3;
@@ -22,6 +36,7 @@ export function RoleCard({
     denied,
     busy,
     canManageCore = false,
+    highlightQuery = '',
     onManage,
     onDelete,
     onRestore,
@@ -36,14 +51,16 @@ export function RoleCard({
     const isCustom = row.is_custom === true;
     const isRetired = row.is_retired === true;
     const userCount = row.user_count ?? 0;
+    const query = highlightQuery.trim().toLowerCase();
+    const avatarClassName = AVATAR_CLASSES[row.role] ?? 'bg-violet-500/15 text-violet-600 dark:text-violet-300';
 
     return (
-        <div className="flex h-full flex-col gap-3 rounded-2xl border border-border bg-card p-4">
+        <div className="glass-card lift-3d flex h-full flex-col gap-3 rounded-3xl p-4">
             <div className="flex items-start justify-between gap-2">
                 <div className="flex min-w-0 items-center gap-3">
                     <span
                         aria-hidden="true"
-                        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-sm font-bold uppercase text-primary"
+                        className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl text-sm font-bold uppercase ${avatarClassName}`}
                     >
                         {label.slice(0, 1)}
                     </span>
@@ -77,7 +94,11 @@ export function RoleCard({
                 ) : (
                     <>
                         {visibleGranted.map((permission) => (
-                            <PermissionChip key={permission} permission={permission} />
+                            <PermissionChip
+                                key={permission}
+                                permission={permission}
+                                highlighted={query !== '' && permission.toLowerCase().includes(query)}
+                            />
                         ))}
                         {hiddenGranted > 0 ? (
                             <button

@@ -6,13 +6,23 @@ use App\Models\Election;
 use App\Models\ElectionCandidate;
 use App\Models\PollingUnit;
 use App\Models\ResultSubmission;
+use App\Support\AgentScope;
 use Illuminate\Foundation\Http\FormRequest;
 
 class StoreResultSubmissionRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return $this->user()?->canAccessSituationRoom() ?? false;
+        $user = $this->user();
+
+        if ($user === null) {
+            return false;
+        }
+
+        // Situation-room officers, or any assigned field agent who may create
+        // submissions (placement itself is enforced in withValidator()).
+        return $user->canAccessSituationRoom()
+            || $user->hasPermission(\App\Enums\Permission::SubmissionsCreate);
     }
 
     /**
@@ -120,6 +130,16 @@ class StoreResultSubmissionRequest extends FormRequest
                 $validator->errors()->add(
                     'polling_unit_code',
                     'The selected polling unit is not in the state for this election.'
+                );
+
+                return;
+            }
+
+            $user = $this->user();
+            if ($user !== null && ! AgentScope::canSubmitForPollingUnit($user, $pu)) {
+                $validator->errors()->add(
+                    'polling_unit_code',
+                    AgentScope::rejectionMessage($user)
                 );
 
                 return;

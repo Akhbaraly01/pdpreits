@@ -58,6 +58,8 @@ class HandleInertiaRequests extends Middleware
             ];
         }
 
+        $notifications = $user !== null ? $this->notificationsFor($user) : [];
+
         $brand = config('transparency.brand');
 
         return [
@@ -74,7 +76,7 @@ class HandleInertiaRequests extends Middleware
                 'logo' => $brand['logo'] ?? '/prp-logo.svg',
             ],
             'demoMode' => (bool) config('transparency.demo_mode', false),
-            'supportEmail' => config('transparency.support_email'),
+            'supportEmail' => \App\Models\Setting::get('support_email', config('transparency.support_email')),
             'auth' => [
                 'user' => $user === null ? null : $this->userPayload($user, $permissions),
             ],
@@ -82,7 +84,66 @@ class HandleInertiaRequests extends Middleware
                 'success' => fn () => $request->session()->get('success'),
                 'error' => fn () => $request->session()->get('error'),
             ],
+            'notifications' => $notifications,
         ];
+    }
+
+    /**
+     * Real, permission-gated work-queue alerts for the notification bell.
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    private function notificationsFor(\App\Models\User $user): array
+    {
+        $items = [];
+
+        if ($user->hasPermission(Permission::SubmissionsView)) {
+            $submissions = \App\Support\AgentScope::scopeSubmissions(\App\Models\ResultSubmission::query(), $user)
+                ->with(['pollingUnit:id,code,name', 'election:id,name'])
+                ->whereIn('status', ['pending', 'under_review'])
+                ->latest('reported_at')
+                ->limit(4)
+                ->get();
+
+            foreach ($submissions as $submission) {
+                $items[] = [
+                    'id' => 'submission-'.$submission->id,
+                    'title' => $submission->status->value === 'pending'
+                        ? 'New submission pending review'
+                        : 'Submission under review',
+                    'description' => trim(($submission->pollingUnit?->code ?? 'Polling unit').' · '.($submission->election?->name ?? '')),
+                    'time' => $submission->reported_at?->toIso8601String() ?? $submission->created_at?->toIso8601String(),
+                    'href' => '/admin/submissions',
+                    'type' => $submission->status->value === 'pending' ? 'warning' : 'info',
+                ];
+            }
+        }
+
+        if ($user->hasPermission(Permission::DiscrepanciesView)) {
+            $reports = \App\Models\DiscrepancyReport::query()
+                ->with(['pollingUnit:id,code,name'])
+                ->whereIn('status', ['pending', 'under_review'])
+                ->latest()
+                ->limit(2)
+                ->get();
+
+            foreach ($reports as $report) {
+                $items[] = [
+                    'id' => 'discrepancy-'.$report->id,
+                    'title' => 'Open discrepancy',
+                    'description' => trim($report->reference.' · '.($report->pollingUnit?->code ?? 'Polling unit')),
+                    'time' => $report->created_at?->toIso8601String(),
+                    'href' => '/discrepancies',
+                    'type' => 'warning',
+                ];
+            }
+        }
+
+        return collect($items)
+            ->sortByDesc('time')
+            ->take(6)
+            ->values()
+            ->all();
     }
 
     /**
