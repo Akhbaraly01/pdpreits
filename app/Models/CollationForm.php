@@ -9,7 +9,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 #[Fillable([
     'election_id', 'level', 'ec8_type', 'state_id', 'lga_id', 'ward_id',
-    'polling_unit_id', 'scope_name', 'uploaded_by', 'disk', 'file_path',
+    'polling_unit_id', 'scope_name', 'total_units', 'units_reported',
+    'uploaded_by', 'disk', 'file_path',
     'original_name', 'mime_type', 'size_bytes', 'sha256', 'notes',
     'reported_at', 'is_demo',
 ])]
@@ -21,6 +22,8 @@ class CollationForm extends Model
     {
         return [
             'size_bytes' => 'integer',
+            'total_units' => 'integer',
+            'units_reported' => 'integer',
             'reported_at' => 'datetime',
             'is_demo' => 'bool',
         ];

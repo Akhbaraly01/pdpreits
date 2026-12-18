@@ -126,7 +126,7 @@ class EnrollmentController extends Controller
                 'enrollment_status' => $request->input('enrollment_status', ''),
             ],
             'scopeLabel' => $scope->label(),
-            'canManage' => $actor->hasPermission('users.manage'),
+            'canManage' => $actor->hasAnyPermission(['users.manage', 'users.team.manage']),
         ]);
     }
 
@@ -152,6 +152,27 @@ class EnrollmentController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $validated = $this->validateEnrollment($request);
+
+        abort_if(
+            ! $request->user()->hasAnyPermission(['users.users.manage', 'users.manage', 'users.team.manage']),
+            403,
+            'Not allowed.',
+        );
+
+        // A scoped team manager (state/LGA/ward head) may only enroll people
+        // inside their own placement subtree.
+        $actor = $request->user();
+        if (! $actor->hierarchy()->isNational()) {
+            $scope = $actor->hierarchy();
+            $outside = false;
+            $outside = $outside || ($actor->state_id !== null && ! empty($validated['state_id']) && (int) $validated['state_id'] !== (int) $actor->state_id);
+            $outside = $outside || ($actor->lga_id !== null && ! empty($validated['lga_id']) && (int) $validated['lga_id'] !== (int) $actor->lga_id);
+            $outside = $outside || ($actor->ward_id !== null && ! empty($validated['ward_id']) && (int) $validated['ward_id'] !== (int) $actor->ward_id);
+            $outside = $outside || ($actor->state_id !== null && empty($validated['state_id']) && ! empty($validated['lga_id']));
+            $outside = $outside || ($actor->lga_id !== null && empty($validated['lga_id']) && ! empty($validated['ward_id']));
+
+            abort_if($outside, 422, 'This placement is outside your area of responsibility.');
+        }
 
         $password = $validated['password'] ?? Str::password(10, symbols: false);
 
@@ -390,10 +411,14 @@ class EnrollmentController extends Controller
     {
         $actor = $request->user();
 
-        abort_if($actor === null || ! $actor->hasPermission('users.manage'), 403, 'Not allowed.');
+        abort_if(
+            $actor === null || ! $actor->hasAnyPermission(['users.users.manage', 'users.manage', 'users.team.manage']),
+            403,
+            'Not allowed.',
+        );
 
         abort_if(
-            ! $actor->hierarchy()->canSee($target),
+            ! $actor->hierarchy()->canManage($target),
             403,
             'This account is outside your area of responsibility.',
         );

@@ -83,6 +83,11 @@ enum Permission: string
     case ContentView = 'content.content.view';
     case ContentManage = 'content.content.manage';
 
+    // Scoped team management: manage only subordinates inside your own
+    // State/LGA/Ward/Polling Unit placement. May be granted temporarily.
+    case TeamView = 'users.team.view';
+    case TeamManage = 'users.team.manage';
+
     /**
      * Human-readable label for the permission picker.
      */
@@ -131,6 +136,8 @@ enum Permission: string
             self::ContactManage => 'Manage contact messages',
             self::ContentView => 'View public content',
             self::ContentManage => 'Manage public content (FAQ & media)',
+            self::TeamView => 'View team under you',
+            self::TeamManage => 'Manage team under you',
         };
     }
 

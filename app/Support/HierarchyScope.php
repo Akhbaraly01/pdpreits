@@ -209,6 +209,35 @@ class HierarchyScope
     }
 
     /**
+     * Can this user manage (edit/suspend/delete) another user? Placement
+     * visibility alone is not enough: a ward head shares a ward with the
+     * LGA admin above them, so rank must also be strictly below the actor.
+     */
+    public function canManage(User $other): bool
+    {
+        if ($other->id === $this->user->id) {
+            return false;
+        }
+
+        if (! $this->canSee($other)) {
+            return false;
+        }
+
+        if ($this->isNational()) {
+            return true;
+        }
+
+        $actorRank = $this->rankOf($this->user->role);
+        $targetRank = $this->rankOf($other->role);
+
+        if ($actorRank === null || $targetRank === null) {
+            return false;
+        }
+
+        return $targetRank > $actorRank;
+    }
+
+    /**
      * The head of this user's immediate parent level, for the "call my head"
      * card on every dashboard.
      *

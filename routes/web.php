@@ -148,21 +148,25 @@ Route::middleware(['auth', 'active'])->group(function (): void {
         Route::get('hierarchy/tree', [HierarchyController::class, 'tree'])->name('hierarchy.tree');
         Route::get('hierarchy/oversight', [HierarchyController::class, 'oversight'])->name('hierarchy.oversight');
 
-        // Users — super_admin + admin.
+        // Users — super_admin + admin. Enrollment is also opened to scoped
+        // team managers (state/LGA/ward heads) via users.team.* permissions;
+        // the controller still enforces placement visibility on every action.
         Route::middleware('role:super_admin,admin')->group(function (): void {
             Route::get('users', [AdminController::class, 'users'])->name('users');
             Route::post('users', [AdminController::class, 'storeUser'])->name('users.store');
             Route::put('users/{user}', [AdminController::class, 'updateUser'])->name('users.update');
             Route::delete('users/{user}', [AdminController::class, 'destroyUser'])->name('users.destroy');
+        });
 
+        Route::middleware([])->group(function (): void {
             // Enrollment console — full agent/officer onboarding.
-            Route::get('enrollment', [EnrollmentController::class, 'index'])->name('enrollment');
-            Route::post('enrollment', [EnrollmentController::class, 'store'])->name('enrollment.store');
-            Route::put('enrollment/{user}', [EnrollmentController::class, 'update'])->name('enrollment.update');
-            Route::post('enrollment/{user}/credentials', [EnrollmentController::class, 'reissueCredentials'])->name('enrollment.credentials');
-            Route::post('enrollment/{user}/status', [EnrollmentController::class, 'toggleStatus'])->name('enrollment.status');
-            Route::delete('enrollment/{user}', [EnrollmentController::class, 'destroy'])->name('enrollment.destroy');
-            Route::get('geography', [EnrollmentController::class, 'geographyData'])->name('geography');
+            Route::get('enrollment', [EnrollmentController::class, 'index'])->middleware('role-permission:super_admin,admin|users.users.view|users.team.view|users.team.manage')->name('enrollment');
+            Route::post('enrollment', [EnrollmentController::class, 'store'])->middleware('role-permission:super_admin,admin|users.users.manage|users.team.manage')->name('enrollment.store');
+            Route::put('enrollment/{user}', [EnrollmentController::class, 'update'])->middleware('role-permission:super_admin,admin|users.users.manage|users.team.manage')->name('enrollment.update');
+            Route::post('enrollment/{user}/credentials', [EnrollmentController::class, 'reissueCredentials'])->middleware('role-permission:super_admin,admin|users.users.manage|users.team.manage')->name('enrollment.credentials');
+            Route::post('enrollment/{user}/status', [EnrollmentController::class, 'toggleStatus'])->middleware('role-permission:super_admin,admin|users.users.manage|users.team.manage')->name('enrollment.status');
+            Route::delete('enrollment/{user}', [EnrollmentController::class, 'destroy'])->middleware('role-permission:super_admin,admin|users.users.manage|users.team.manage')->name('enrollment.destroy');
+            Route::get('geography', [EnrollmentController::class, 'geographyData'])->middleware('role-permission:super_admin,admin|users.users.view|users.team.view|users.team.manage')->name('geography');
         });
 
         // RBAC — permission-gated so temporary grants and custom roles work.

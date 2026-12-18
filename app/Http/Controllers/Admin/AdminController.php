@@ -1224,6 +1224,43 @@ class AdminController extends Controller
         ];
     }
 
+    /**
+     * Polling-unit options for the EC8A picker. Assigned agents only need
+     * their own area (the Geo API cascade supplies the rest); national
+     * users get a capped, ordered list instead of the full register.
+     *
+     * @return array<int, array{id: int, name: string, code: string, ward_id: int, ward_name: string|null, lga_name: string|null, state_name: string|null}>
+     */
+    private function ec8PollingUnitOptions(User $user): array
+    {
+        $query = \App\Models\PollingUnit::query()
+            ->with('ward.lga.state')
+            ->orderBy('name');
+
+        $level = AgentScope::levelFor($user);
+
+        if (! AgentScope::isNational($user)) {
+            $query->when($level === 'polling_unit', fn ($q) => $q->whereKey($user->polling_unit_id))
+                ->when($level === 'ward', fn ($q) => $q->where('ward_id', $user->ward_id))
+                ->when($level === 'lga', fn ($q) => $q->whereHas('ward', fn ($w) => $w->where('lga_id', $user->lga_id)))
+                ->when($level === 'state', fn ($q) => $q->whereHas('ward.lga', fn ($l) => $l->where('state_id', $user->state_id)))
+                ->when($level === null, fn ($q) => $q->whereRaw('1 = 0'));
+        }
+
+        return $query->limit(2000)
+            ->get(['id', 'name', 'code', 'ward_id'])
+            ->map(fn ($pu) => [
+                'id' => $pu->id,
+                'name' => $pu->name,
+                'code' => $pu->code,
+                'ward_id' => $pu->ward_id,
+                'ward_name' => $pu->ward?->name,
+                'lga_name' => $pu->ward?->lga?->name,
+                'state_name' => $pu->ward?->lga?->state?->name,
+            ])
+            ->all();
+    }
+
     public function ec8a(Request $request): Response
     {
         return Inertia::render('admin/ec8a', [
@@ -1236,20 +1273,7 @@ class AdminController extends Controller
                 ->get(['id', 'name', 'code'])
                 ->all(),
             'assignment' => $this->ec8Assignment($request->user()),
-            'pollingUnits' => \App\Models\PollingUnit::query()
-                ->with('ward.lga.state')
-                ->orderBy('name')
-                ->get(['id', 'name', 'code', 'ward_id'])
-                ->map(fn ($pu) => [
-                    'id' => $pu->id,
-                    'name' => $pu->name,
-                    'code' => $pu->code,
-                    'ward_id' => $pu->ward_id,
-                    'ward_name' => $pu->ward?->name,
-                    'lga_name' => $pu->ward?->lga?->name,
-                    'state_name' => $pu->ward?->lga?->state?->name,
-                ])
-                ->all(),
+            'pollingUnits' => $this->ec8PollingUnitOptions($request->user()),
         ]);
     }
 
@@ -1259,6 +1283,7 @@ class AdminController extends Controller
             'election_id' => 'required|integer|exists:elections,id',
             'polling_unit_id' => 'required|integer|exists:polling_units,id',
             'evidence_file' => 'required|file|mimes:pdf,jpg,jpeg,png,webp|max:10240',
+            'notes' => 'nullable|string|max:5000',
         ]);
 
         $pollingUnit = \App\Models\PollingUnit::find($request->polling_unit_id);
@@ -1280,6 +1305,7 @@ class AdminController extends Controller
             'lga_id' => $lga->id,
             'ward_id' => $ward->id,
             'polling_unit_id' => $request->polling_unit_id,
+            'notes' => $request->notes,
             'file_path' => $request->file('evidence_file')->store('ec8a', 'public'),
             'original_name' => $request->file('evidence_file')->getClientOriginalName(),
             'mime_type' => $request->file('evidence_file')->getMimeType(),
@@ -1326,6 +1352,7 @@ class AdminController extends Controller
             'total_polling_units' => 'required|integer|min:0|max:100000',
             'polling_units_reported' => 'required|integer|min:0|max:100000|lte:total_polling_units',
             'evidence_file' => 'required|file|mimes:pdf,jpg,jpeg,png,webp|max:10240',
+            'notes' => 'nullable|string|max:5000',
         ]);
 
         $wardForUpload = \App\Models\Ward::find($request->ward_id);
@@ -1348,6 +1375,9 @@ class AdminController extends Controller
             'state_id' => \App\Models\Lga::find($request->lga_id)->state_id,
             'lga_id' => $request->lga_id,
             'ward_id' => $request->ward_id,
+            'total_units' => $request->total_polling_units,
+            'units_reported' => $request->polling_units_reported,
+            'notes' => $request->notes,
             'file_path' => $request->file('evidence_file')->store('ec8b', 'public'),
             'original_name' => $request->file('evidence_file')->getClientOriginalName(),
             'mime_type' => $request->file('evidence_file')->getMimeType(),
@@ -1394,6 +1424,7 @@ class AdminController extends Controller
             'total_wards' => 'required|integer|min:0|max:100000',
             'wards_reported' => 'required|integer|min:0|max:100000|lte:total_wards',
             'evidence_file' => 'required|file|mimes:pdf,jpg,jpeg,png,webp|max:10240',
+            'notes' => 'nullable|string|max:5000',
         ]);
 
         $lgaForUpload = \App\Models\Lga::find($request->lga_id);
@@ -1409,6 +1440,9 @@ class AdminController extends Controller
             'ec8_type' => 'EC8C',
             'state_id' => \App\Models\Lga::find($request->lga_id)->state_id,
             'lga_id' => $request->lga_id,
+            'total_units' => $request->total_wards,
+            'units_reported' => $request->wards_reported,
+            'notes' => $request->notes,
             'file_path' => $request->file('evidence_file')->store('ec8c', 'public'),
             'original_name' => $request->file('evidence_file')->getClientOriginalName(),
             'mime_type' => $request->file('evidence_file')->getMimeType(),
@@ -1449,6 +1483,7 @@ class AdminController extends Controller
             'total_lgas' => 'required|integer|min:0|max:100000',
             'lgas_reported' => 'required|integer|min:0|max:100000|lte:total_lgas',
             'evidence_file' => 'required|file|mimes:pdf,jpg,jpeg,png,webp|max:10240',
+            'notes' => 'nullable|string|max:5000',
         ]);
 
         if (! AgentScope::canAccessState($request->user(), (int) $request->state_id)) {
@@ -1462,6 +1497,9 @@ class AdminController extends Controller
             'level' => 'state',
             'ec8_type' => 'EC8D',
             'state_id' => $request->state_id,
+            'total_units' => $request->total_lgas,
+            'units_reported' => $request->lgas_reported,
+            'notes' => $request->notes,
             'file_path' => $request->file('evidence_file')->store('ec8d', 'public'),
             'original_name' => $request->file('evidence_file')->getClientOriginalName(),
             'mime_type' => $request->file('evidence_file')->getMimeType(),

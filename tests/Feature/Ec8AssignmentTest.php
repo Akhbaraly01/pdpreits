@@ -47,6 +47,19 @@ class Ec8AssignmentTest extends TestCase
         ]);
     }
 
+    private function wardAgentAt(Ward $ward): User
+    {
+        $lga = $ward->lga;
+
+        return User::factory()->create([
+            'role' => UserRole::SuperAgent->value,
+            'status' => 'active',
+            'state_id' => $lga->state_id,
+            'lga_id' => $lga->id,
+            'ward_id' => $ward->id,
+        ]);
+    }
+
     public function test_ec8a_page_prefills_and_locks_assigned_polling_unit(): void
     {
         [, , , $unit] = $this->geography();
@@ -122,6 +135,34 @@ class Ec8AssignmentTest extends TestCase
             'polling_units_reported' => 9,
             'evidence_file' => UploadedFile::fake()->image('ec8b.jpg'),
         ])->assertSessionHasErrors('polling_units_reported');
+    }
+
+    public function test_ec8b_persists_totals_notes_and_file_metadata(): void
+    {
+        [$state, $lga, $ward, $unit] = $this->geography();
+        $election = Election::factory()->create();
+        $agent = $this->wardAgentAt($ward);
+
+        $this->actingAs($agent)->post('/admin/ec8b', [
+            'election_id' => $election->id,
+            'lga_id' => $lga->id,
+            'ward_id' => $ward->id,
+            'total_polling_units' => 12,
+            'polling_units_reported' => 10,
+            'notes' => 'Two units unreachable.',
+            'evidence_file' => UploadedFile::fake()->image('ec8b.jpg'),
+        ])->assertRedirect();
+
+        $this->assertDatabaseHas('collation_forms', [
+            'election_id' => $election->id,
+            'level' => 'ward',
+            'ec8_type' => 'EC8B',
+            'ward_id' => $ward->id,
+            'total_units' => 12,
+            'units_reported' => 10,
+            'notes' => 'Two units unreachable.',
+            'uploaded_by' => $agent->id,
+        ]);
     }
 
     public function test_ec8c_and_ec8d_counts_cannot_exceed_totals(): void

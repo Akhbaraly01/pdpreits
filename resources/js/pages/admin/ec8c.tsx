@@ -35,6 +35,7 @@ export default function AdminEc8c({ elections, states, lgas, assignment }: Props
     const canView = (permission: string) => permissions.includes(permission) || (auth?.is_super_admin ?? false);
 
     const [uploading, setUploading] = useState(false);
+    const [notes, setNotes] = useState('');
     const [uploadError, setUploadError] = useState('');
     const [selectedFile, setSelectedFile] = useState<File | null>(null);
     const [fileName, setFileName] = useState('');
@@ -132,6 +133,7 @@ export default function AdminEc8c({ elections, states, lgas, assignment }: Props
         data.append('total_wards', totalWards);
         data.append('wards_reported', wardsReported);
         data.append('evidence_file', selectedFile as File);
+        if (notes.trim()) data.append('notes', notes.trim());
 
         router.post('/admin/ec8c', data, {
             forceFormData: true,
@@ -139,6 +141,7 @@ export default function AdminEc8c({ elections, states, lgas, assignment }: Props
             onFinish: () => setUploading(false),
             onSuccess: () => {
                 setSelectedFile(null);
+                setNotes('');
                 setFileName('');
                 setElectionId('');
                 setTotalWards('');
@@ -236,7 +239,20 @@ export default function AdminEc8c({ elections, states, lgas, assignment }: Props
                             <p className="mt-1 text-xs text-muted-foreground">PDF, JPG, PNG, or WEBP — maximum 10 MB.</p>
                         </div>
 
-                        <Button type="submit" disabled={!ready || uploading} className="btn-3d w-full rounded-full">
+                                                <div>
+                            <label className="mb-1 block text-sm font-medium" htmlFor="notes">Notes (optional)</label>
+                            <textarea
+                                id="notes"
+                                rows={3}
+                                maxLength={5000}
+                                value={notes}
+                                onChange={(e) => setNotes(e.target.value)}
+                                disabled={uploading}
+                                className="w-full rounded-2xl border border-border bg-input/80 px-4 py-3 text-sm text-foreground shadow-sm outline-none backdrop-blur-md focus:border-primary focus:ring-2 focus:ring-primary/25 disabled:opacity-60"
+                                placeholder="Anything unusual at this unit? (optional)"
+                            />
+                        </div>
+<Button type="submit" disabled={!ready || uploading} className="btn-3d w-full rounded-full">
                             <Building2 className="h-4 w-4" /> {uploading ? 'Uploading…' : 'Upload EC8C Form'}
                         </Button>
                     </div>
