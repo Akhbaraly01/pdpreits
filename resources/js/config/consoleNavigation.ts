@@ -70,7 +70,6 @@ export const adminNavigation: ConsoleNavItem[] = [
     { label: 'Dashboard', href: '/admin/dashboard', icon: ShieldCheck, group: 'Command' },
     { label: 'Hierarchy', href: '/admin/hierarchy', icon: Network, group: 'Command' },
     { label: 'Analytics', href: '/admin/analytics', icon: BarChart3, group: 'Command', permission: 'analytics.analytics.view' },
-    { label: 'Reports', href: '/admin/reports', icon: FileText, group: 'Command', permission: 'results.results.view' },
 
     // People
     { label: 'Enrollment', href: '/admin/enrollment', icon: UserPlus, group: 'People', permission: 'users.users.manage' },
@@ -101,6 +100,11 @@ export const adminNavigation: ConsoleNavItem[] = [
     // Security
     { label: 'Audit Logs', href: '/admin/audit-logs', icon: ShieldCheck, group: 'Security', permission: 'audit_logs.audit_logs.view' },
     { label: 'Settings', href: '/admin/settings', icon: Settings, group: 'Security', permission: 'settings.settings.manage' },
+
+    // Civic engagement & public content
+    { label: 'Volunteers', href: '/admin/volunteers', icon: HeartHandshake, group: 'Civic', permission: 'volunteers.volunteers.view' },
+    { label: 'Contact Messages', href: '/admin/contacts', icon: Mail, group: 'Civic', permission: 'contact.contact.view' },
+    { label: 'Public Content', href: '/admin/content', icon: FileText, group: 'Civic', permission: 'content.content.view' },
 ];
 
 /**
@@ -118,6 +122,7 @@ export function matchesNavPath(href: string, currentPath: string): boolean {
  * UX-only check for the console's "Access denied" fallback.
  */
 export function canViewAdminPath(currentPath: string, hrefs: string[] | null): boolean {
+    if (currentPath === '/profile') return true;
     if (hrefs === null) return true;
 
     return hrefs.some((href) => matchesNavPath(href, currentPath));

@@ -31,19 +31,19 @@ class StoreResultSubmissionRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'election_slug' => ['required', 'string', function ($attribute, $value, $fail) {
+            'election_slug' => ['required', 'string', 'max:120', function ($attribute, $value, $fail) {
                 $election = Election::query()->visible()->where('slug', $value)->first();
                 if (! $election) {
                     $fail('The selected election is invalid or not available.');
                 }
             }],
-            'polling_unit_code' => ['required', 'string', function ($attribute, $value, $fail) {
+            'polling_unit_code' => ['required', 'string', 'max:60', function ($attribute, $value, $fail) {
                 $pu = PollingUnit::query()->where('code', $value)->first();
                 if (! $pu) {
                     $fail('The selected polling unit is invalid.');
                 }
             }],
-            'box_number' => ['nullable', 'string', 'regex:/^[0-9]{1,2}$/'],
+            'box_number' => ['nullable', 'string', 'max:2', 'regex:/^[0-9]{1,2}$/'],
             'registered_voters' => ['nullable', 'integer', 'min:0'],
             'accredited_voters' => ['required', 'integer', 'min:0'],
             'ballot_papers_issued' => ['required', 'integer', 'min:0'],

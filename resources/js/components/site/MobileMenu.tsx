@@ -139,6 +139,24 @@ export function MobileMenu({ user }: { user: AuthUser | null }) {
                             >
                                 Discrepancies
                             </Link>
+                            <Link
+                                href="/volunteer"
+                                className="rounded-xl px-3 py-3 text-base font-medium hover:bg-foreground/5"
+                            >
+                                Volunteer
+                            </Link>
+                            <Link
+                                href="/faq"
+                                className="rounded-xl px-3 py-3 text-base font-medium hover:bg-foreground/5"
+                            >
+                                FAQ
+                            </Link>
+                            <Link
+                                href="/contact"
+                                className="rounded-xl px-3 py-3 text-base font-medium hover:bg-foreground/5"
+                            >
+                                Contact
+                            </Link>
                             {user?.can_access_situation_room && (
                                 <Link
                                     href="/situation-room"

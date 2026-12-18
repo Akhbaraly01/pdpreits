@@ -23,7 +23,7 @@ class StoreElectionRequest extends FormRequest
             'type' => ['required', 'string', 'in:presidential,governorship,senatorial,house_of_representatives,state_assembly,local_government'],
             'election_date' => ['required', 'date'],
             'status' => ['required', 'string', 'in:upcoming,live,collation,declared,archived'],
-            'description' => ['nullable', 'string'],
+            'description' => ['nullable', 'string', 'max:5000'],
             'is_demo' => ['boolean'],
         ];
     }

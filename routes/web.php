@@ -2,10 +2,13 @@
 
 use App\Http\Controllers\Admin\AdminController;
 use App\Http\Controllers\Admin\AdminRbacController;
+use App\Http\Controllers\Admin\CivicAdminController;
 use App\Http\Controllers\Admin\EnrollmentController;
 use App\Http\Controllers\Admin\HierarchyController;
 use App\Http\Controllers\Assignment\AgentAssignmentController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
+use App\Http\Controllers\Auth\ProfileController;
+use App\Http\Controllers\ContactController;
 use App\Http\Controllers\Discrepancy\DiscrepancyReportController;
 use App\Http\Controllers\ElectionController;
 use App\Http\Controllers\ElectionResultsController;
@@ -14,10 +17,12 @@ use App\Http\Controllers\HealthController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\LgaController;
 use App\Http\Controllers\PollingUnitController;
+use App\Http\Controllers\PublicContentController;
 use App\Http\Controllers\SituationRoomController;
 use App\Http\Controllers\StateController;
 use App\Http\Controllers\Submission\SubmitController;
 use App\Http\Controllers\SubmissionReviewController;
+use App\Http\Controllers\VolunteerController;
 use App\Http\Controllers\WardController;
 use Illuminate\Support\Facades\Route;
 
@@ -36,6 +41,12 @@ Route::get('states/{state}', [StateController::class, 'show'])->name('states.sho
 Route::get('lgas/{lga}', [LgaController::class, 'show'])->name('lgas.show');
 Route::get('wards/{ward}', [WardController::class, 'show'])->name('wards.show');
 Route::get('polling-units/{polling_unit}', [PollingUnitController::class, 'show'])->name('polling-units.show');
+
+Route::get('volunteer', [VolunteerController::class, 'create'])->name('volunteer.create');
+Route::post('volunteer', [VolunteerController::class, 'store'])->middleware('throttle:6,1')->name('volunteer.store');
+Route::get('contact', [ContactController::class, 'create'])->name('contact.create');
+Route::post('contact', [ContactController::class, 'store'])->middleware('throttle:6,1')->name('contact.store');
+Route::get('faq', [PublicContentController::class, 'faq'])->name('faq');
 
 Route::middleware('guest')->group(function (): void {
     Route::get('login', [AuthenticatedSessionController::class, 'create'])->name('login');
@@ -64,6 +75,10 @@ Route::middleware(['auth', 'active'])->group(function (): void {
 
     Route::post('logout', [AuthenticatedSessionController::class, 'destroy'])->name('logout');
 
+    Route::get('profile', [ProfileController::class, 'show'])->name('profile');
+    Route::put('profile', [ProfileController::class, 'update'])->name('profile.update');
+    Route::put('profile/password', [ProfileController::class, 'updatePassword'])->name('profile.password');
+
     Route::get('situation-room', [SituationRoomController::class, 'index'])
         ->middleware('situation-room.access')
         ->name('situation-room');
@@ -88,6 +103,18 @@ Route::middleware(['auth', 'active'])->group(function (): void {
         Route::post('rbac/roles/{role}/reset', [AdminRbacController::class, 'resetRole'])->name('rbac.roles.reset');
         Route::delete('rbac/roles/{role}', [AdminRbacController::class, 'deleteRole'])->name('rbac.roles.destroy');
         Route::get('users', [AdminRbacController::class, 'users'])->name('rbac.users');
+        Route::get('civic/volunteers', [CivicAdminController::class, 'volunteers'])->middleware('permission:volunteers.volunteers.view')->name('civic.volunteers.index');
+        Route::put('civic/volunteers/{application}', [CivicAdminController::class, 'updateVolunteer'])->middleware('permission:volunteers.volunteers.manage')->name('civic.volunteers.update');
+        Route::get('civic/contacts', [CivicAdminController::class, 'contacts'])->middleware('permission:contact.contact.view')->name('civic.contacts.index');
+        Route::put('civic/contacts/{message}', [CivicAdminController::class, 'updateContact'])->middleware('permission:contact.contact.manage')->name('civic.contacts.update');
+        Route::delete('civic/contacts/{message}', [CivicAdminController::class, 'destroyContact'])->middleware('permission:contact.contact.manage')->name('civic.contacts.destroy');
+        Route::get('civic/content', [CivicAdminController::class, 'content'])->middleware('permission:content.content.view')->name('civic.content.index');
+        Route::post('civic/faqs', [CivicAdminController::class, 'storeFaq'])->middleware('permission:content.content.manage')->name('civic.faqs.store');
+        Route::put('civic/faqs/{faq}', [CivicAdminController::class, 'updateFaq'])->middleware('permission:content.content.manage')->name('civic.faqs.update');
+        Route::delete('civic/faqs/{faq}', [CivicAdminController::class, 'destroyFaq'])->middleware('permission:content.content.manage')->name('civic.faqs.destroy');
+        Route::post('civic/media', [CivicAdminController::class, 'storeMedia'])->middleware('permission:content.content.manage')->name('civic.media.store');
+        Route::put('civic/media/{media}', [CivicAdminController::class, 'updateMedia'])->middleware('permission:content.content.manage')->name('civic.media.update');
+        Route::delete('civic/media/{media}', [CivicAdminController::class, 'destroyMedia'])->middleware('permission:content.content.manage')->name('civic.media.destroy');
         Route::get('users/{user}/permissions', [AdminRbacController::class, 'userPermissions'])->name('users.permissions');
         Route::post('users/{user}/permissions', [AdminRbacController::class, 'updateUserPermissions'])->name('users.permissions.update');
         Route::post('users/{user}/permissions/grant', [AdminRbacController::class, 'grantUserPermission'])->name('users.permissions.grant');
@@ -141,6 +168,12 @@ Route::middleware(['auth', 'active'])->group(function (): void {
         // RBAC — permission-gated so temporary grants and custom roles work.
         Route::middleware('permission:roles.permissions.manage')->group(function (): void {
             Route::get('rbac', [AdminController::class, 'rbac'])->name('rbac');
+        });
+
+        Route::middleware([])->group(function (): void {
+            Route::get('volunteers', [CivicAdminController::class, 'volunteers'])->middleware('role-permission:super_admin,admin|volunteers.volunteers.view')->name('volunteers');
+            Route::get('contacts', [CivicAdminController::class, 'contacts'])->middleware('role-permission:super_admin,admin|contact.contact.view')->name('contacts');
+            Route::get('content', [CivicAdminController::class, 'content'])->middleware('role-permission:super_admin,admin|content.content.view')->name('content');
         });
 
         // Parties.

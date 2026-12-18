@@ -15,6 +15,9 @@ type StateRow = {
     name: string;
     code: string;
     lgas_count: number;
+    wards_count: number;
+    polling_units_count: number;
+    registered_voters: number;
 };
 
 type Props = {
@@ -54,6 +57,7 @@ export default function AdminStates({ states }: Props) {
                                 <th className="px-4 py-3 text-left">LGAs</th>
                                 <th className="px-4 py-3 text-left">Wards</th>
                                 <th className="px-4 py-3 text-left">Polling Units</th>
+                                <th className="px-4 py-3 text-left">Registered Voters</th>
                             </tr>
                         </thead>
                         <tbody className="divide-y divide-border">
@@ -74,10 +78,13 @@ export default function AdminStates({ states }: Props) {
                                         {s.lgas_count}
                                     </td>
                                     <td className="px-4 py-3 text-sm text-muted-foreground tabular-nums">
-                                        —
+                                        {s.wards_count}
                                     </td>
                                     <td className="px-4 py-3 text-sm text-muted-foreground tabular-nums">
-                                        —
+                                        {s.polling_units_count}
+                                    </td>
+                                    <td className="px-4 py-3 text-sm text-muted-foreground tabular-nums">
+                                        {new Intl.NumberFormat('en-NG').format(s.registered_voters)}
                                     </td>
                                 </tr>
                             ))}

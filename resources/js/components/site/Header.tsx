@@ -44,6 +44,24 @@ export function Header() {
                     >
                         Discrepancies
                     </Link>
+                    <Link
+                        href="/volunteer"
+                        className="whitespace-nowrap rounded-full px-3 py-2 text-sm font-medium text-muted transition duration-200 hover:bg-white/40 hover:text-foreground hover:shadow-[0_1px_0_rgb(255_255_255/0.35)_inset,0_8px_20px_-10px_rgb(0_0_0/0.35)] active:scale-95 dark:hover:bg-white/10"
+                    >
+                        Volunteer
+                    </Link>
+                    <Link
+                        href="/faq"
+                        className="whitespace-nowrap rounded-full px-3 py-2 text-sm font-medium text-muted transition duration-200 hover:bg-white/40 hover:text-foreground hover:shadow-[0_1px_0_rgb(255_255_255/0.35)_inset,0_8px_20px_-10px_rgb(0_0_0/0.35)] active:scale-95 dark:hover:bg-white/10"
+                    >
+                        FAQ
+                    </Link>
+                    <Link
+                        href="/contact"
+                        className="whitespace-nowrap rounded-full px-3 py-2 text-sm font-medium text-muted transition duration-200 hover:bg-white/40 hover:text-foreground hover:shadow-[0_1px_0_rgb(255_255_255/0.35)_inset,0_8px_20px_-10px_rgb(0_0_0/0.35)] active:scale-95 dark:hover:bg-white/10"
+                    >
+                        Contact
+                    </Link>
                     {user?.can_access_situation_room && (
                         <>
                             <Link

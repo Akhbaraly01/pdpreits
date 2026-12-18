@@ -73,6 +73,16 @@ enum Permission: string
     case GeographyView = 'geography.geography.view';
     case GeographyManage = 'geography.geography.manage';
 
+    // Civic engagement (public forms + admin inbox)
+    case VolunteersView = 'volunteers.volunteers.view';
+    case VolunteersManage = 'volunteers.volunteers.manage';
+    case ContactView = 'contact.contact.view';
+    case ContactManage = 'contact.contact.manage';
+
+    // Public content (FAQ + media citations shown on the site)
+    case ContentView = 'content.content.view';
+    case ContentManage = 'content.content.manage';
+
     /**
      * Human-readable label for the permission picker.
      */
@@ -115,6 +125,12 @@ enum Permission: string
             self::PollingUnitResultsUploadEc8a => 'Upload EC8A form',
             self::GeographyView => 'View geography',
             self::GeographyManage => 'Manage geography',
+            self::VolunteersView => 'View volunteer applications',
+            self::VolunteersManage => 'Manage volunteer applications',
+            self::ContactView => 'View contact messages',
+            self::ContactManage => 'Manage contact messages',
+            self::ContentView => 'View public content',
+            self::ContentManage => 'Manage public content (FAQ & media)',
         };
     }
 

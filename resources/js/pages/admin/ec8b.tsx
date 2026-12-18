@@ -1,112 +1,169 @@
-import { Head, usePage } from '@inertiajs/react';
-import { useState, useEffect } from 'react';
+import { Head, router, usePage } from '@inertiajs/react';
 import AdminLayout from '@/layouts/AdminLayout';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
-import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from '@/components/ui/Select';
 import { Badge } from '@/components/ui/Badge';
+import { Ec8AssignmentNotice, type Ec8Assignment } from '@/components/admin/ec8/Ec8AssignmentNotice';
+import { api } from '@/lib/api';
 import { Upload, Map } from 'lucide-react';
-import { router } from '@inertiajs/react';
+import { useEffect, useState, type FormEvent } from 'react';
 import type { SharedProps } from '@/types';
 
 type Election = { id: number; name: string };
 type State = { id: number; name: string; code: string };
 type Lga = { id: number; name: string; state_id: number };
+type GeoOption = { code: string; name: string };
 
 type Props = {
     elections: Election[];
     states: State[];
     lgas: Lga[];
+    assignment: Ec8Assignment;
 };
 
 const EC8_LABEL = 'EC8B — Ward Summary';
 const EC8_PERMISSION = 'ward_summary.ward_summary.upload_ec8b';
+const MAX_FILE_BYTES = 10 * 1024 * 1024;
+const ALLOWED_TYPES = ['application/pdf', 'image/jpeg', 'image/png', 'image/webp'];
 
-export default function AdminEc8b({ elections, states, lgas }: Props) {
+const SELECT_CLASS =
+    'h-11 w-full rounded-full border border-border bg-input/80 px-3 text-sm text-foreground shadow-sm outline-none backdrop-blur-md focus:border-primary focus:ring-2 focus:ring-primary/25 disabled:opacity-60';
+
+export default function AdminEc8b({ elections, states, lgas, assignment }: Props) {
     const { props } = usePage<SharedProps>();
     const auth = props.auth?.user;
     const permissions = auth?.permissions ?? [];
     const canView = (permission: string) => permissions.includes(permission) || (auth?.is_super_admin ?? false);
+
     const [uploading, setUploading] = useState(false);
     const [uploadError, setUploadError] = useState('');
     const [selectedFile, setSelectedFile] = useState<File | null>(null);
     const [fileName, setFileName] = useState('');
-    const [selectedStateId, setSelectedStateId] = useState<string>('');
+    const [electionId, setElectionId] = useState('');
+    const [stateId, setStateId] = useState('');
+    const [lgaId, setLgaId] = useState('');
+    const [wardCode, setWardCode] = useState('');
+    const [totalUnits, setTotalUnits] = useState('');
+    const [unitsReported, setUnitsReported] = useState('');
+    const [wards, setWards] = useState<GeoOption[]>([]);
+
+    const locked = assignment.locked && assignment.level !== null;
+    const lockState = locked;
+    const lockLga = locked && (assignment.level === 'lga' || assignment.level === 'ward');
+    const lockWard = locked && assignment.level === 'ward';
+
+    useEffect(() => {
+        if (!locked) return;
+        if (assignment.state_id) setStateId(String(assignment.state_id));
+        if (assignment.lga_id) setLgaId(String(assignment.lga_id));
+    }, [locked, assignment.state_id, assignment.lga_id]);
+
+    const lgaOptions = lgas.filter((l) => !stateId || String(l.state_id) === stateId);
+
+    useEffect(() => {
+        setWards([]);
+        if (!locked) setWardCode('');
+        if (!lgaId) return;
+        let active = true;
+        const lga = lgas.find((l) => String(l.id) === lgaId);
+        if (!lga) return;
+        // Geo API keys wards by LGA code; resolve the code via /api/lgas.
+        const state = states.find((s) => String(s.id) === String(lga.state_id));
+        if (!state) return;
+        api.get<GeoOption[]>(`/api/lgas?state=${encodeURIComponent(state.code)}`)
+            .then(async (all) => {
+                if (!active) return;
+                const match = all.find((o) => o.name === lga.name);
+                if (!match) return;
+                const wardList = await api.get<GeoOption[]>(`/api/wards?lga=${encodeURIComponent(match.code)}`).catch(() => []);
+                if (active) setWards(wardList);
+            })
+            .catch(() => undefined);
+        return () => {
+            active = false;
+        };
+    }, [lgaId, lgas, states, locked, assignment.ward_name]);
+
+    useEffect(() => {
+        if (!locked || !assignment.ward_name) return;
+        const match = wards.find((w) => w.name === assignment.ward_name);
+        if (match) setWardCode(match.code);
+    }, [locked, assignment.ward_name, wards]);
 
     if (!canView(EC8_PERMISSION)) {
         return (
             <AdminLayout title={EC8_LABEL}>
-            <Head title={EC8_LABEL} />
-
-            {uploadError && (
-                <div className="mb-4 rounded-xl border border-danger/30 bg-danger/10 px-4 py-3 text-sm text-danger">{uploadError}</div>
-            )}
+                <Head title={EC8_LABEL} />
                 <div className="glass-card rounded-3xl p-8 shadow-sm">
                     <h2 className="text-xl font-semibold">{EC8_LABEL}</h2>
-                    <p className="mt-2 text-muted-foreground">
-                        You do not have permission to upload EC8B forms.
-                    </p>
+                    <p className="mt-2 text-muted-foreground">You do not have permission to upload EC8B forms.</p>
                 </div>
             </AdminLayout>
         );
     }
 
-    const lgasForState = (stateId: string) => lgas.filter((l) => String(l.state_id) === stateId);
-
     const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0] ?? null;
+        setUploadError('');
+        if (file) {
+            if (!ALLOWED_TYPES.includes(file.type)) {
+                setUploadError('Only PDF, JPG, PNG, or WEBP files are accepted.');
+                e.target.value = '';
+                return;
+            }
+            if (file.size > MAX_FILE_BYTES) {
+                setUploadError('File is too large. Maximum size is 10 MB.');
+                e.target.value = '';
+                return;
+            }
+        }
         setSelectedFile(file);
-        setFileName(file ? file.name : '');
+        setFileName(file ? `${file.name} (${(file.size / 1024 / 1024).toFixed(2)} MB)` : '');
     };
 
-    const handleSubmit = async (e: React.FormEvent) => {
+    const countsValid =
+        totalUnits.trim() !== '' &&
+        unitsReported.trim() !== '' &&
+        Number.isInteger(Number(totalUnits)) &&
+        Number.isInteger(Number(unitsReported)) &&
+        Number(totalUnits) >= 0 &&
+        Number(unitsReported) >= 0 &&
+        Number(unitsReported) <= Number(totalUnits);
+
+    const ready = Boolean(electionId && lgaId && wardCode && selectedFile && countsValid);
+
+    const handleSubmit = (e: FormEvent) => {
         e.preventDefault();
-        const form = e.target as HTMLFormElement;
-        const electionId = form.elements.namedItem('election_id') as HTMLSelectElement;
-        const lgaId = form.elements.namedItem('lga_id') as HTMLSelectElement;
-        const wardId = form.elements.namedItem('ward_id') as HTMLSelectElement;
-
-        if (!electionId.value || !lgaId.value || !wardId.value || !selectedFile) return;
-
+        if (!ready || uploading) return;
         setUploading(true);
         setUploadError('');
-        try {
-            const data = new FormData();
-            data.append('election_id', electionId.value);
-            data.append('lga_id', lgaId.value);
-            data.append('ward_id', wardId.value);
-            data.append('evidence_file', selectedFile);
 
-            const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') ?? '';
+        const data = new FormData();
+        data.append('election_id', electionId);
+        data.append('lga_id', lgaId);
+        data.append('ward_id', wardCode);
+        data.append('total_polling_units', totalUnits);
+        data.append('polling_units_reported', unitsReported);
+        data.append('evidence_file', selectedFile as File);
 
-            const res = await fetch(route('admin.ec8b.store'), {
-                method: 'POST',
-                headers: {
-                    'X-Requested-With': 'XMLHttpRequest',
-                    'X-CSRF-TOKEN': csrfToken,
-                    'Accept': 'application/json',
-                },
-                body: data,
-            });
-
-            const json = await res.json().catch(() => ({}));
-
-            if (res.ok) {
+        router.post('/admin/ec8b', data, {
+            forceFormData: true,
+            preserveScroll: true,
+            onFinish: () => setUploading(false),
+            onSuccess: () => {
                 setSelectedFile(null);
                 setFileName('');
-                (form.elements.namedItem('election_id') as HTMLSelectElement).value = '';
-                (form.elements.namedItem('lga_id') as HTMLSelectElement).value = '';
-                (form.elements.namedItem('ward_id') as HTMLSelectElement).value = '';
-                setSelectedStateId('');
-                await router.get(route('admin.ec8b'), { preserveScroll: true });
-            } else {
-                setUploadError(json.message || 'Upload failed. Please try again.');
-            }
-        } catch {
-            setUploadError('Upload failed. Please try again.');
-        } finally {
-            setUploading(false);
-        }
+                setElectionId('');
+                setTotalUnits('');
+                setUnitsReported('');
+                if (!assignment.locked) {
+                    setWardCode('');
+                }
+            },
+            onError: (errors) => {
+                setUploadError(errors.ward_id ?? errors.lga_id ?? errors.evidence_file ?? errors.total_polling_units ?? errors.polling_units_reported ?? 'Upload failed. Please try again.');
+            },
+        });
     };
 
     return (
@@ -114,76 +171,101 @@ export default function AdminEc8b({ elections, states, lgas }: Props) {
             <Head title={EC8_LABEL} />
 
             <div className="mb-6">
-                <p className="text-sm font-medium uppercase tracking-[0.2em] text-muted-foreground">
-                    Collation
-                </p>
-                <h1 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">
-                    {EC8_LABEL}
-                </h1>
+                <p className="text-sm font-medium uppercase tracking-[0.2em] text-muted-foreground">Collation</p>
+                <h1 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">{EC8_LABEL}</h1>
                 <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground">
                     Upload the EC8B Ward Summary form. Evidence is stored privately.
                 </p>
             </div>
 
             <div className="max-w-2xl glass-card rounded-3xl p-6 shadow-sm ring-1 ring-transparent">
+                <Ec8AssignmentNotice assignment={assignment} />
+
+                {uploadError && (
+                    <div className="mb-4 rounded-xl border border-danger/30 bg-danger/10 px-4 py-3 text-sm text-danger" role="alert">{uploadError}</div>
+                )}
+
                 <form onSubmit={handleSubmit}>
                     <div className="space-y-4">
                         <div>
-                            <label className="block text-sm font-medium mb-1">Election</label>
-                            <select name="election_id" className="w-full h-11 rounded-xl border border-border bg-input px-3 py-2 text-sm text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-primary/25">
+                            <label className="mb-1 block text-sm font-medium" htmlFor="ec8b-election">Election</label>
+                            <select id="ec8b-election" value={electionId} onChange={(e) => setElectionId(e.target.value)} className={SELECT_CLASS} disabled={uploading}>
                                 <option value="">Select election</option>
                                 {elections.map((el) => (
-                                    <option key={el.id} value={String(el.id)}>
-                                        {el.name}
-                                    </option>
+                                    <option key={el.id} value={String(el.id)}>{el.name}</option>
                                 ))}
                             </select>
                         </div>
 
                         <div>
-                            <label className="block text-sm font-medium mb-1">State</label>
-                            <select name="state_id" onChange={(e) => setSelectedStateId(e.target.value)} className="w-full h-11 rounded-xl border border-border bg-input px-3 py-2 text-sm text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-primary/25">
+                            <label className="mb-1 block text-sm font-medium" htmlFor="ec8b-state">
+                                State {lockState && <Badge tone="neutral" size="sm" className="ml-1">Assigned</Badge>}
+                            </label>
+                            <select id="ec8b-state" value={stateId} onChange={(e) => { setStateId(e.target.value); setLgaId(''); setWardCode(''); }} className={SELECT_CLASS} disabled={uploading || lockState}>
                                 <option value="">Select state</option>
                                 {states.map((s) => (
-                                    <option key={s.id} value={String(s.id)}>
-                                        {s.name} ({s.code})
-                                    </option>
+                                    <option key={s.id} value={String(s.id)}>{s.name} ({s.code})</option>
                                 ))}
                             </select>
                         </div>
 
                         <div>
-                            <label className="block text-sm font-medium mb-1">LGA</label>
-                            <select name="lga_id" disabled={!selectedStateId} className="w-full h-11 rounded-xl border border-border bg-input px-3 py-2 text-sm text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-primary/25">
-                                <option value="">Select LGA</option>
-                                {lgasForState(selectedStateId).map((l) => (
-                                    <option key={l.id} value={String(l.id)}>
-                                        {l.name}
-                                    </option>
+                            <label className="mb-1 block text-sm font-medium" htmlFor="ec8b-lga">
+                                LGA {lockLga && <Badge tone="neutral" size="sm" className="ml-1">Assigned</Badge>}
+                            </label>
+                            <select id="ec8b-lga" value={lgaId} onChange={(e) => { setLgaId(e.target.value); setWardCode(''); }} className={SELECT_CLASS} disabled={uploading || !stateId || lockLga}>
+                                <option value="">{stateId ? 'Select LGA' : 'Select a state first'}</option>
+                                {lgaOptions.map((l) => (
+                                    <option key={l.id} value={String(l.id)}>{l.name}</option>
                                 ))}
                             </select>
                         </div>
 
                         <div>
-                            <label className="block text-sm font-medium mb-1">Ward</label>
-                            <select name="ward_id" disabled={!selectedStateId} className="w-full h-11 rounded-xl border border-border bg-input px-3 py-2 text-sm text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-primary/25">
-                                <option value="">Select ward</option>
+                            <label className="mb-1 block text-sm font-medium" htmlFor="ec8b-ward">
+                                Ward {lockWard && <Badge tone="neutral" size="sm" className="ml-1">Assigned</Badge>}
+                            </label>
+                            <select id="ec8b-ward" value={wardCode} onChange={(e) => setWardCode(e.target.value)} className={SELECT_CLASS} disabled={uploading || !lgaId || lockWard}>
+                                <option value="">{lgaId ? 'Select ward' : 'Select an LGA first'}</option>
+                                {wards.map((w) => (
+                                    <option key={w.code} value={w.code}>{w.name} ({w.code})</option>
+                                ))}
                             </select>
                         </div>
 
-                        <div>
-                            <label className="block text-sm font-medium mb-1">EC8B Evidence File</label>
-                            <div className="flex items-center gap-3 rounded-xl border border-border bg-input px-3 py-2">
-                                <Upload className="h-4 w-4 text-muted-foreground" />
-                                <Input type="file" accept=".pdf,.png,.jpg,.jpeg,.webp" onChange={handleFileChange} className="block w-full text-sm text-foreground file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-semibold file:bg-primary file:text-primary-foreground hover:file:bg-primary/90" />
+                        <div className="grid gap-3 sm:grid-cols-2">
+                            <div>
+                                <label className="mb-1 block text-sm font-medium" htmlFor="ec8b-total">Total polling units in ward</label>
+                                <Input id="ec8b-total" type="number" min={0} max={100000} inputMode="numeric" value={totalUnits} onChange={(e) => setTotalUnits(e.target.value)} disabled={uploading} placeholder="0" />
                             </div>
-                            {fileName && (
-                                <p className="mt-1 text-xs text-muted-foreground">{fileName}</p>
-                            )}
+                            <div>
+                                <label className="mb-1 block text-sm font-medium" htmlFor="ec8b-reported">Polling units reported</label>
+                                <Input id="ec8b-reported" type="number" min={0} max={100000} inputMode="numeric" value={unitsReported} onChange={(e) => setUnitsReported(e.target.value)} disabled={uploading} placeholder="0" />
+                            </div>
+                        </div>
+                        {totalUnits && unitsReported && Number(unitsReported) > Number(totalUnits) && (
+                            <p className="text-xs text-danger">Polling units reported cannot exceed the ward total.</p>
+                        )}
+
+                        <div>
+                            <label className="mb-1 block text-sm font-medium" htmlFor="ec8b-file">EC8B Evidence File</label>
+                            <div className="flex items-center gap-3 rounded-2xl border border-border bg-input px-3 py-2">
+                                <Upload className="h-4 w-4 shrink-0 text-muted-foreground" />
+                                <Input
+                                    id="ec8b-file"
+                                    type="file"
+                                    accept=".pdf,.png,.jpg,.jpeg,.webp"
+                                    onChange={handleFileChange}
+                                    disabled={uploading}
+                                    className="block w-full text-sm text-foreground file:mr-4 file:rounded-full file:border-0 file:bg-primary file:px-4 file:py-2 file:text-sm file:font-semibold file:text-primary-foreground hover:file:bg-primary/90"
+                                />
+                            </div>
+                            {fileName && <p className="mt-1 text-xs text-muted-foreground">{fileName}</p>}
+                            <p className="mt-1 text-xs text-muted-foreground">PDF, JPG, PNG, or WEBP — maximum 10 MB.</p>
                         </div>
 
-                        <Button type="submit" disabled={uploading} className="w-full bg-primary hover:bg-primary/90 text-primary-foreground px-4 py-2 rounded-xl font-semibold">
-                            {uploading ? 'Uploading...' : 'Upload EC8B Form'}
+                        <Button type="submit" disabled={!ready || uploading} className="btn-3d w-full rounded-full">
+                            <Map className="h-4 w-4" /> {uploading ? 'Uploading…' : 'Upload EC8B Form'}
                         </Button>
                     </div>
                 </form>

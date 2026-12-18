@@ -350,6 +350,9 @@ export default function ConsoleLayout({
  * UX-only check for the console's "Access denied" fallback.
  */
 function canViewAdminPath(currentPath: string, hrefs: string[] | null): boolean {
+    // Shared account pages rendered inside the console shell are not
+    // /admin/* routes, so they never appear in workspace.adminHrefs.
+    if (currentPath === '/profile') return true;
     if (hrefs === null) return true;
     return hrefs.some((href) => matchesNavPath(href, currentPath));
 }

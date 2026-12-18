@@ -272,7 +272,7 @@ class AdminController extends Controller
         $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'max:255', 'unique:users'],
-            'password' => ['required', 'string', 'min:8', 'confirmed'],
+            'password' => ['required', 'string', 'min:8', 'max:255', 'confirmed'],
             'role' => ['required', 'string', 'max:60', 'regex:/^[a-z][a-z0-9_]{2,39}$/'],
             'status' => ['required', Rule::in(array_column(UserStatus::cases(), 'value'))],
             'party_id' => ['nullable', 'exists:parties,id'],
@@ -317,7 +317,7 @@ class AdminController extends Controller
         $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'max:255', 'unique:users,email,'.$user->id],
-            'password' => ['nullable', 'string', 'min:8', 'confirmed'],
+            'password' => ['nullable', 'string', 'min:8', 'max:255', 'confirmed'],
             'role' => ['required', 'string', 'max:60', 'regex:/^[a-z][a-z0-9_]{2,39}$/'],
             'status' => ['required', Rule::in(array_column(UserStatus::cases(), 'value'))],
             'party_id' => ['nullable', 'exists:parties,id'],
@@ -431,7 +431,17 @@ class AdminController extends Controller
 
     public function parties(Request $request): Response
     {
-        $parties = Party::query()->orderBy('name')->paginate(15)->through(fn ($p) => [
+        $query = Party::query()->orderBy('name');
+
+        if ($request->filled('search')) {
+            $search = $request->input('search');
+            $query->where(function ($q) use ($search) {
+                $q->where('name', 'like', "%{$search}%")
+                    ->orWhere('acronym', 'like', "%{$search}%");
+            });
+        }
+
+        $parties = $query->paginate(15)->through(fn ($p) => [
             'id' => $p->id,
             'name' => $p->name,
             'acronym' => $p->acronym,
@@ -446,6 +456,9 @@ class AdminController extends Controller
 
         return Inertia::render('admin/parties', [
             'parties' => $parties,
+            'filters' => [
+                'search' => $request->input('search', ''),
+            ],
         ]);
     }
 
@@ -606,7 +619,7 @@ class AdminController extends Controller
             'type' => ['required', Rule::in(array_column(\App\Enums\ElectionType::cases(), 'value'))],
             'election_date' => ['required', 'date'],
             'status' => ['required', Rule::in(array_column(\App\Enums\ElectionStatus::cases(), 'value'))],
-            'description' => ['nullable', 'string'],
+            'description' => ['nullable', 'string', 'max:5000'],
             'is_demo' => ['boolean'],
         ]);
 
@@ -639,7 +652,7 @@ class AdminController extends Controller
             'type' => ['required', Rule::in(array_column(\App\Enums\ElectionType::cases(), 'value'))],
             'election_date' => ['required', 'date'],
             'status' => ['required', Rule::in(array_column(\App\Enums\ElectionStatus::cases(), 'value'))],
-            'description' => ['nullable', 'string'],
+            'description' => ['nullable', 'string', 'max:5000'],
             'is_demo' => ['boolean'],
         ]);
 
@@ -942,7 +955,15 @@ class AdminController extends Controller
     {
         return Inertia::render('admin/states', [
             'states' => \App\Models\State::query()
-                ->withCount('lgas')
+                ->withCount(['lgas', 'wards'])
+                ->withSum('wards', 'registered_voters')
+                ->addSelect([
+                    'polling_units_count' => \App\Models\PollingUnit::query()
+                        ->selectRaw('count(*)')
+                        ->join('wards', 'wards.id', '=', 'polling_units.ward_id')
+                        ->join('lgas', 'lgas.id', '=', 'wards.lga_id')
+                        ->whereColumn('lgas.state_id', 'states.id'),
+                ])
                 ->orderBy('name')
                 ->get()
                 ->map(fn ($s) => [
@@ -950,6 +971,9 @@ class AdminController extends Controller
                     'name' => $s->name,
                     'code' => $s->code,
                     'lgas_count' => $s->lgas_count,
+                    'wards_count' => $s->wards_count,
+                    'polling_units_count' => (int) ($s->polling_units_count ?? 0),
+                    'registered_voters' => (int) ($s->wards_sum_registered_voters ?? 0),
                 ]),
         ]);
     }
@@ -1176,6 +1200,30 @@ class AdminController extends Controller
     // EC8 Collation Upload Pages
     // ========================================================================
 
+    private function ec8Assignment(User $user): array
+    {
+        $level = AgentScope::levelFor($user);
+
+        $state = $user->state_id !== null ? \App\Models\State::find($user->state_id) : null;
+        $lga = $user->lga_id !== null ? \App\Models\Lga::find($user->lga_id) : null;
+        $ward = $user->ward_id !== null ? \App\Models\Ward::find($user->ward_id) : null;
+        $unit = $user->polling_unit_id !== null ? \App\Models\PollingUnit::find($user->polling_unit_id) : null;
+
+        return [
+            'level' => $level,
+            'locked' => $level !== null && ! AgentScope::isNational($user),
+            'state_name' => $state?->name,
+            'lga_name' => $lga?->name,
+            'ward_name' => $ward?->name,
+            'polling_unit_name' => $unit?->name,
+            'polling_unit_code' => $unit?->code,
+            'state_id' => $user->state_id,
+            'lga_id' => $user->lga_id,
+            'ward_id' => $user->ward_id,
+            'polling_unit_id' => $user->polling_unit_id,
+        ];
+    }
+
     public function ec8a(Request $request): Response
     {
         return Inertia::render('admin/ec8a', [
@@ -1187,15 +1235,30 @@ class AdminController extends Controller
                 ->orderBy('name')
                 ->get(['id', 'name', 'code'])
                 ->all(),
+            'assignment' => $this->ec8Assignment($request->user()),
+            'pollingUnits' => \App\Models\PollingUnit::query()
+                ->with('ward.lga.state')
+                ->orderBy('name')
+                ->get(['id', 'name', 'code', 'ward_id'])
+                ->map(fn ($pu) => [
+                    'id' => $pu->id,
+                    'name' => $pu->name,
+                    'code' => $pu->code,
+                    'ward_id' => $pu->ward_id,
+                    'ward_name' => $pu->ward?->name,
+                    'lga_name' => $pu->ward?->lga?->name,
+                    'state_name' => $pu->ward?->lga?->state?->name,
+                ])
+                ->all(),
         ]);
     }
 
     public function storeEc8a(Request $request)
     {
         $request->validate([
-            'election_id' => 'required|exists:elections,id',
-            'polling_unit_id' => 'required|exists:polling_units,id',
-            'evidence_file' => 'required|file|max:10240',
+            'election_id' => 'required|integer|exists:elections,id',
+            'polling_unit_id' => 'required|integer|exists:polling_units,id',
+            'evidence_file' => 'required|file|mimes:pdf,jpg,jpeg,png,webp|max:10240',
         ]);
 
         $pollingUnit = \App\Models\PollingUnit::find($request->polling_unit_id);
@@ -1250,21 +1313,28 @@ class AdminController extends Controller
                 ->orderBy('name')
                 ->get(['id', 'name', 'state_id'])
                 ->all(),
+            'assignment' => $this->ec8Assignment($request->user()),
         ]);
     }
 
     public function storeEc8b(Request $request)
     {
         $request->validate([
-            'election_id' => 'required|exists:elections,id',
-            'lga_id' => 'required|exists:lgas,id',
-            'ward_id' => 'required|exists:wards,id',
-            'total_polling_units' => 'required|integer|min:0',
-            'polling_units_reported' => 'required|integer|min:0',
-            'evidence_file' => 'required|file|max:10240',
+            'election_id' => 'required|integer|exists:elections,id',
+            'lga_id' => 'required|integer|exists:lgas,id',
+            'ward_id' => 'required|integer|exists:wards,id',
+            'total_polling_units' => 'required|integer|min:0|max:100000',
+            'polling_units_reported' => 'required|integer|min:0|max:100000|lte:total_polling_units',
+            'evidence_file' => 'required|file|mimes:pdf,jpg,jpeg,png,webp|max:10240',
         ]);
 
         $wardForUpload = \App\Models\Ward::find($request->ward_id);
+        if ((int) $wardForUpload->lga_id !== (int) $request->lga_id) {
+            throw \Illuminate\Validation\ValidationException::withMessages([
+                'ward_id' => 'The selected ward does not belong to the selected LGA.',
+            ]);
+        }
+
         if (! AgentScope::canAccessWard($request->user(), $wardForUpload)) {
             throw \Illuminate\Validation\ValidationException::withMessages([
                 'ward_id' => 'This ward is outside your assigned area. Ward agents can only upload EC8B forms for their assigned ward.',
@@ -1307,17 +1377,23 @@ class AdminController extends Controller
                 ->orderBy('name')
                 ->get(['id', 'name', 'code'])
                 ->all(),
+            'lgas' => \App\Models\Lga::query()
+                ->with('state')
+                ->orderBy('name')
+                ->get(['id', 'name', 'state_id'])
+                ->all(),
+            'assignment' => $this->ec8Assignment($request->user()),
         ]);
     }
 
     public function storeEc8c(Request $request)
     {
         $request->validate([
-            'election_id' => 'required|exists:elections,id',
-            'lga_id' => 'required|exists:lgas,id',
-            'total_wards' => 'required|integer|min:0',
-            'wards_reported' => 'required|integer|min:0',
-            'evidence_file' => 'required|file|max:10240',
+            'election_id' => 'required|integer|exists:elections,id',
+            'lga_id' => 'required|integer|exists:lgas,id',
+            'total_wards' => 'required|integer|min:0|max:100000',
+            'wards_reported' => 'required|integer|min:0|max:100000|lte:total_wards',
+            'evidence_file' => 'required|file|mimes:pdf,jpg,jpeg,png,webp|max:10240',
         ]);
 
         $lgaForUpload = \App\Models\Lga::find($request->lga_id);
@@ -1361,17 +1437,18 @@ class AdminController extends Controller
                 ->orderBy('name')
                 ->get(['id', 'name', 'code'])
                 ->all(),
+            'assignment' => $this->ec8Assignment($request->user()),
         ]);
     }
 
     public function storeEc8d(Request $request)
     {
         $request->validate([
-            'election_id' => 'required|exists:elections,id',
-            'state_id' => 'required|exists:states,id',
-            'total_lgas' => 'required|integer|min:0',
-            'lgas_reported' => 'required|integer|min:0',
-            'evidence_file' => 'required|file|max:10240',
+            'election_id' => 'required|integer|exists:elections,id',
+            'state_id' => 'required|integer|exists:states,id',
+            'total_lgas' => 'required|integer|min:0|max:100000',
+            'lgas_reported' => 'required|integer|min:0|max:100000|lte:total_lgas',
+            'evidence_file' => 'required|file|mimes:pdf,jpg,jpeg,png,webp|max:10240',
         ]);
 
         if (! AgentScope::canAccessState($request->user(), (int) $request->state_id)) {

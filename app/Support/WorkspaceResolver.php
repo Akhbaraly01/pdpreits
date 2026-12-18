@@ -57,15 +57,18 @@ class WorkspaceResolver
 
     /**
      * Admin hrefs visible in the sidebar: every non-parameterized /admin/* URI
-     * whose role: middleware names the user's role.
+     * the user can actually open — matching their role, a role-permission
+     * role list, a granted permission (permission:/role-permission:
+     * middleware), or super admin. '/situation-room' is appended for users
+     * whose role/defaults grant situation-room access.
      */
     public function adminHrefs(\App\Models\User $user): array
     {
         $hrefs = [];
+        $roleValue = $user->activeRole()?->value;
 
         foreach (app('router')->getRoutes() as $route) {
             $uri = $route->uri();
-            $name = $route->getName();
 
             if (! Str::startsWith($uri, 'admin')) {
                 continue;
@@ -76,22 +79,48 @@ class WorkspaceResolver
             }
 
             $middleware = $route->gatherMiddleware();
-            $hasRoleGate = false;
+            $gated = false;
+            $allowed = false;
 
             foreach ($middleware as $m) {
-                if (is_string($m) && Str::startsWith($m, 'role:')) {
-                    $hasRoleGate = true;
+                if (! is_string($m)) {
+                    continue;
+                }
+
+                if (Str::startsWith($m, 'role-permission:')) {
+                    $gated = true;
+                    [$rolesPart, $permissionsPart] = array_pad(explode('|', substr($m, strlen('role-permission:')), 2), 2, '');
+                    $roles = array_map('trim', explode(',', $rolesPart));
+                    $permissions = array_values(array_filter(array_map('trim', explode('|', $permissionsPart))));
+
+                    if (in_array($roleValue, $roles, true)
+                        || ($permissions !== [] && $user->hasAnyPermission($permissions))) {
+                        $allowed = true;
+                    }
+                } elseif (Str::startsWith($m, 'role:')) {
+                    $gated = true;
                     $roles = array_map('trim', explode(',', substr($m, 5)));
 
-                    if (in_array($user->activeRole()?->value, $roles, true)) {
-                        $hrefs[] = '/'.$uri;
+                    if (in_array($roleValue, $roles, true)) {
+                        $allowed = true;
+                    }
+                } elseif (Str::startsWith($m, 'permission:')) {
+                    $gated = true;
+                    $permissions = array_values(array_filter(array_map('trim', explode(',', str_replace('|', ',', substr($m, strlen('permission:')))))));
+
+                    if ($permissions !== [] && $user->hasAnyPermission($permissions)) {
+                        $allowed = true;
                     }
                 }
             }
 
-            if (! $hasRoleGate && $user->isSuperAdmin()) {
+            if ($allowed || (! $gated && $user->isSuperAdmin())) {
                 $hrefs[] = '/'.$uri;
             }
+        }
+
+        if ($user->canAccessSituationRoom()) {
+            $hrefs[] = '/situation-room';
         }
 
         return array_values(array_unique($hrefs));
