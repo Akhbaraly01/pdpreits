@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { Badge } from '@/components/ui/Badge';
 import { Ec8AssignmentNotice, type Ec8Assignment } from '@/components/admin/ec8/Ec8AssignmentNotice';
+import { Ec8TallyFields, appendTally, emptyTally, tallyIsValid, type BallotOption } from '@/components/admin/ec8/Ec8TallyFields';
 import { Upload, Map } from 'lucide-react';
 import { useEffect, useState, type FormEvent } from 'react';
 import type { SharedProps } from '@/types';
@@ -15,6 +16,7 @@ type Props = {
     elections: Election[];
     states: State[];
     assignment: Ec8Assignment;
+    ballotOptions?: Record<string, BallotOption[]>;
 };
 
 const EC8_LABEL = 'EC8D — State Summary';
@@ -25,13 +27,14 @@ const ALLOWED_TYPES = ['application/pdf', 'image/jpeg', 'image/png', 'image/webp
 const SELECT_CLASS =
     'h-11 w-full rounded-full border border-border bg-input/80 px-3 text-sm text-foreground shadow-sm outline-none backdrop-blur-md focus:border-primary focus:ring-2 focus:ring-primary/25 disabled:opacity-60';
 
-export default function AdminEc8d({ elections, states, assignment }: Props) {
+export default function AdminEc8d({ elections, states, assignment, ballotOptions = {} }: Props) {
     const { props } = usePage<SharedProps>();
     const auth = props.auth?.user;
     const permissions = auth?.permissions ?? [];
     const canView = (permission: string) => permissions.includes(permission) || (auth?.is_super_admin ?? false);
 
     const [uploading, setUploading] = useState(false);
+    const [tally, setTally] = useState(emptyTally);
     const [notes, setNotes] = useState('');
     const [uploadError, setUploadError] = useState('');
     const [selectedFile, setSelectedFile] = useState<File | null>(null);
@@ -89,7 +92,8 @@ export default function AdminEc8d({ elections, states, assignment }: Props) {
         Number(lgasReported) >= 0 &&
         Number(lgasReported) <= Number(totalLgas);
 
-    const ready = Boolean(electionId && stateId && selectedFile && countsValid);
+    const ballot = ballotOptions[electionId] ?? [];
+    const ready = Boolean(electionId && stateId && selectedFile && countsValid && tallyIsValid(tally, ballot));
 
     const handleSubmit = (e: FormEvent) => {
         e.preventDefault();
@@ -102,6 +106,7 @@ export default function AdminEc8d({ elections, states, assignment }: Props) {
         data.append('state_id', stateId);
         data.append('total_lgas', totalLgas);
         data.append('lgas_reported', lgasReported);
+        appendTally(data, tally);
         data.append('evidence_file', selectedFile as File);
         if (notes.trim()) data.append('notes', notes.trim());
 
@@ -111,6 +116,7 @@ export default function AdminEc8d({ elections, states, assignment }: Props) {
             onFinish: () => setUploading(false),
             onSuccess: () => {
                 setSelectedFile(null);
+                setTally(emptyTally());
                 setNotes('');
                 setFileName('');
                 setElectionId('');
@@ -179,6 +185,8 @@ export default function AdminEc8d({ elections, states, assignment }: Props) {
                         {totalLgas && lgasReported && Number(lgasReported) > Number(totalLgas) && (
                             <p className="text-xs text-danger">LGAs reported cannot exceed the state total.</p>
                         )}
+
+                        <Ec8TallyFields idPrefix="ec8d" tally={tally} onChange={setTally} ballot={ballot} disabled={uploading} />
 
                         <div>
                             <label className="mb-1 block text-sm font-medium" htmlFor="ec8d-file">EC8D Evidence File</label>

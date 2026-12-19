@@ -1261,19 +1261,197 @@ class AdminController extends Controller
             ->all();
     }
 
+    /**
+     * Shared EC8 tally rules, mirroring the result-submission form: ballot
+     * accounting must balance exactly (issued = unused + valid + rejected
+     * + spoiled) and per-party votes must sum to the declared valid total.
+     */
+    private function ec8TallyRules(): array
+    {
+        return [
+            'accredited_voters' => 'nullable|integer|min:0|max:100000000',
+            'ballot_papers_issued' => 'required|integer|min:0|max:100000000',
+            'unused_ballot_papers' => 'required|integer|min:0|max:100000000',
+            'spoiled_ballot_papers' => 'required|integer|min:0|max:100000000',
+            'rejected_votes' => 'required|integer|min:0|max:100000000',
+            'total_valid_votes' => 'required|integer|min:0|max:100000000',
+            'candidate_votes' => 'required|array|min:1',
+            'candidate_votes.*' => 'required|integer|min:0|max:100000000',
+            'candidate_agents' => 'nullable|array',
+            'candidate_agents.*' => 'nullable|string|max:160',
+            'presiding_officer_name' => 'nullable|string|max:160',
+            'result_announced_at' => 'nullable|date',
+            'gps_latitude' => 'nullable|numeric|between:-90,90',
+            'gps_longitude' => 'nullable|numeric|between:-180,180',
+        ];
+    }
+
+    /**
+     * Validate tally arithmetic + ballot membership and return the persistable
+     * tally attributes for a collation form.
+     *
+     * @return array<string, mixed>
+     */
+    private function validateEc8Tally(Request $request, int $electionId, ?int $stateId): array
+    {
+        $candidateVotes = collect($request->input('candidate_votes', []))
+            ->map(fn ($v) => (int) $v)
+            ->all();
+        $sum = array_sum($candidateVotes);
+        $declared = (int) $request->input('total_valid_votes', 0);
+
+        if ($sum !== $declared) {
+            throw \Illuminate\Validation\ValidationException::withMessages([
+                'total_valid_votes' => 'Total valid votes must equal the sum of candidate votes.',
+            ]);
+        }
+
+        $partyIds = \App\Models\ElectionCandidate::query()
+            ->where('election_id', $electionId)
+            ->when($stateId !== null, function ($q) use ($stateId): void {
+                // State-scoped ballot when present; national ballots (null
+                // state_id) still count, mirroring the submission flow.
+                $q->where(function ($inner) use ($stateId): void {
+                    $inner->whereNull('state_id')->orWhere('state_id', $stateId);
+                });
+            })
+            ->pluck('party_id')
+            ->map(fn ($id) => (int) $id)
+            ->unique()
+            ->all();
+
+        if ($partyIds === []) {
+            throw \Illuminate\Validation\ValidationException::withMessages([
+                'election_id' => 'No candidates have been published for this election yet, so a tally cannot be uploaded.',
+            ]);
+        }
+
+        foreach (array_keys($candidateVotes) as $partyId) {
+            if (! in_array((int) $partyId, $partyIds, true)) {
+                throw \Illuminate\Validation\ValidationException::withMessages([
+                    'candidate_votes' => 'One or more selected parties are not on this ballot.',
+                ]);
+            }
+        }
+
+        $used = $declared + (int) $request->input('rejected_votes', 0) + (int) $request->input('spoiled_ballot_papers', 0);
+
+        if ((int) $request->input('unused_ballot_papers', 0) + $used !== (int) $request->input('ballot_papers_issued', 0)) {
+            throw \Illuminate\Validation\ValidationException::withMessages([
+                'ballot_papers_issued' => 'Ballot papers issued must equal unused ballot papers plus total used ballot papers.',
+            ]);
+        }
+
+        return [
+            'accredited_voters' => $request->input('accredited_voters') !== null ? (int) $request->input('accredited_voters') : null,
+            'ballot_papers_issued' => (int) $request->input('ballot_papers_issued'),
+            'unused_ballot_papers' => (int) $request->input('unused_ballot_papers'),
+            'spoiled_ballot_papers' => (int) $request->input('spoiled_ballot_papers'),
+            'rejected_votes' => (int) $request->input('rejected_votes'),
+            'total_valid_votes' => $declared,
+            'candidate_votes' => $candidateVotes,
+            'candidate_agents' => $request->input('candidate_agents') ?: null,
+            'presiding_officer_name' => $request->input('presiding_officer_name') ?: null,
+            'result_announced_at' => $request->input('result_announced_at') ?: null,
+            'gps_latitude' => $request->input('gps_latitude') !== null ? (float) $request->input('gps_latitude') : null,
+            'gps_longitude' => $request->input('gps_longitude') !== null ? (float) $request->input('gps_longitude') : null,
+        ];
+    }
+
+    /**
+     * Ballot (party) options for an election, optionally scoped to a state.
+     *
+     * @return array<int, array{party_id: int, party_name: string, acronym: string|null, candidate_name: string|null}>
+     */
+    private function ec8BallotOptions(int $electionId, ?int $stateId = null): array
+    {
+        return \App\Models\ElectionCandidate::query()
+            ->where('election_id', $electionId)
+            ->when($stateId !== null, fn ($q) => $q->where('state_id', $stateId))
+            ->with('party:id,name,acronym')
+            ->orderBy('name')
+            ->get(['id', 'party_id', 'name', 'state_id'])
+            ->map(fn ($c) => [
+                'party_id' => $c->party_id,
+                'party_name' => $c->party?->name ?? 'Unknown party',
+                'acronym' => $c->party?->acronym,
+                'candidate_name' => $c->name,
+            ])
+            ->values()
+            ->all();
+    }
+
+    /**
+     * Elections an agent may pick on EC8 forms: only those relevant to their
+     * assignment — state elections in their own state plus national
+     * elections (state_id null). National officers see every election.
+     * Unplaced non-agent accounts also see all (legacy behaviour); unplaced
+     * agents see none until placed.
+     *
+     * @return \Illuminate\Database\Eloquent\Builder<\App\Models\Election>
+     */
+    private function ec8ElectionQuery(User $user)
+    {
+        $query = \App\Models\Election::query()->orderByDesc('election_date');
+
+        if (AgentScope::isNational($user)) {
+            return $query;
+        }
+
+        if ($user->state_id !== null) {
+            return $query->where(function ($q) use ($user): void {
+                $q->whereNull('state_id')->orWhere('state_id', $user->state_id);
+            });
+        }
+
+        return AgentScope::isAgentRole($user) ? $query->whereRaw('1 = 0') : $query;
+    }
+
+    private function assertEc8ElectionInScope(Request $request, int $electionId): void
+    {
+        $user = $request->user();
+        if (AgentScope::isNational($user) || $user->state_id === null) {
+            return;
+        }
+
+        $election = \App\Models\Election::find($electionId);
+        if ($election !== null && $election->state_id !== null && (int) $election->state_id !== (int) $user->state_id) {
+            throw \Illuminate\Validation\ValidationException::withMessages([
+                'election_id' => 'This election is not for your assigned state.',
+            ]);
+        }
+    }
+
+    /**
+     * @return array<int, array{id: int, name: string}>
+     */
+    private function ec8ElectionOptions(User $user): array
+    {
+        return $this->ec8ElectionQuery($user)->get(['id', 'name'])->all();
+    }
+
+    /**
+     * @return array<int|string, array<int, array{party_id: int, party_name: string, acronym: string|null, candidate_name: string|null}>>
+     */
+    private function ec8BallotOptionMap(User $user): array
+    {
+        return $this->ec8ElectionQuery($user)
+            ->get(['id', 'state_id'])
+            ->mapWithKeys(fn ($e) => [$e->id => $this->ec8BallotOptions($e->id, $e->state_id !== null ? (int) $e->state_id : null)])
+            ->all();
+    }
+
     public function ec8a(Request $request): Response
     {
         return Inertia::render('admin/ec8a', [
-            'elections' => \App\Models\Election::query()
-                ->orderByDesc('election_date')
-                ->get(['id', 'name'])
-                ->all(),
+            'elections' => $this->ec8ElectionOptions($request->user()),
             'states' => \App\Models\State::query()
                 ->orderBy('name')
                 ->get(['id', 'name', 'code'])
                 ->all(),
             'assignment' => $this->ec8Assignment($request->user()),
             'pollingUnits' => $this->ec8PollingUnitOptions($request->user()),
+            'ballotOptions' => $this->ec8BallotOptionMap($request->user()),
         ]);
     }
 
@@ -1284,6 +1462,7 @@ class AdminController extends Controller
             'polling_unit_id' => 'required|integer|exists:polling_units,id',
             'evidence_file' => 'required|file|mimes:pdf,jpg,jpeg,png,webp|max:10240',
             'notes' => 'nullable|string|max:5000',
+            ...$this->ec8TallyRules(),
         ]);
 
         $pollingUnit = \App\Models\PollingUnit::find($request->polling_unit_id);
@@ -1296,6 +1475,8 @@ class AdminController extends Controller
 
         $ward = \App\Models\Ward::find($pollingUnit->ward_id);
         $lga = \App\Models\Lga::find($ward->lga_id);
+        $this->assertEc8ElectionInScope($request, (int) $request->election_id);
+        $tally = $this->validateEc8Tally($request, (int) $request->election_id, $lga->state_id);
 
         $form = \App\Models\CollationForm::create([
             'election_id' => $request->election_id,
@@ -1305,6 +1486,7 @@ class AdminController extends Controller
             'lga_id' => $lga->id,
             'ward_id' => $ward->id,
             'polling_unit_id' => $request->polling_unit_id,
+            ...$tally,
             'notes' => $request->notes,
             'file_path' => $request->file('evidence_file')->store('ec8a', 'public'),
             'original_name' => $request->file('evidence_file')->getClientOriginalName(),
@@ -1326,10 +1508,7 @@ class AdminController extends Controller
     public function ec8b(Request $request): Response
     {
         return Inertia::render('admin/ec8b', [
-            'elections' => \App\Models\Election::query()
-                ->orderByDesc('election_date')
-                ->get(['id', 'name'])
-                ->all(),
+            'elections' => $this->ec8ElectionOptions($request->user()),
             'states' => \App\Models\State::query()
                 ->orderBy('name')
                 ->get(['id', 'name', 'code'])
@@ -1340,6 +1519,7 @@ class AdminController extends Controller
                 ->get(['id', 'name', 'state_id'])
                 ->all(),
             'assignment' => $this->ec8Assignment($request->user()),
+            'ballotOptions' => $this->ec8BallotOptionMap($request->user()),
         ]);
     }
 
@@ -1353,6 +1533,7 @@ class AdminController extends Controller
             'polling_units_reported' => 'required|integer|min:0|max:100000|lte:total_polling_units',
             'evidence_file' => 'required|file|mimes:pdf,jpg,jpeg,png,webp|max:10240',
             'notes' => 'nullable|string|max:5000',
+            ...$this->ec8TallyRules(),
         ]);
 
         $wardForUpload = \App\Models\Ward::find($request->ward_id);
@@ -1368,6 +1549,9 @@ class AdminController extends Controller
             ]);
         }
 
+        $this->assertEc8ElectionInScope($request, (int) $request->election_id);
+        $tally = $this->validateEc8Tally($request, (int) $request->election_id, (int) \App\Models\Lga::find($request->lga_id)->state_id);
+
         $form = \App\Models\CollationForm::create([
             'election_id' => $request->election_id,
             'level' => 'ward',
@@ -1377,6 +1561,7 @@ class AdminController extends Controller
             'ward_id' => $request->ward_id,
             'total_units' => $request->total_polling_units,
             'units_reported' => $request->polling_units_reported,
+            ...$tally,
             'notes' => $request->notes,
             'file_path' => $request->file('evidence_file')->store('ec8b', 'public'),
             'original_name' => $request->file('evidence_file')->getClientOriginalName(),
@@ -1399,10 +1584,7 @@ class AdminController extends Controller
     public function ec8c(Request $request): Response
     {
         return Inertia::render('admin/ec8c', [
-            'elections' => \App\Models\Election::query()
-                ->orderByDesc('election_date')
-                ->get(['id', 'name'])
-                ->all(),
+            'elections' => $this->ec8ElectionOptions($request->user()),
             'states' => \App\Models\State::query()
                 ->orderBy('name')
                 ->get(['id', 'name', 'code'])
@@ -1413,6 +1595,7 @@ class AdminController extends Controller
                 ->get(['id', 'name', 'state_id'])
                 ->all(),
             'assignment' => $this->ec8Assignment($request->user()),
+            'ballotOptions' => $this->ec8BallotOptionMap($request->user()),
         ]);
     }
 
@@ -1425,6 +1608,7 @@ class AdminController extends Controller
             'wards_reported' => 'required|integer|min:0|max:100000|lte:total_wards',
             'evidence_file' => 'required|file|mimes:pdf,jpg,jpeg,png,webp|max:10240',
             'notes' => 'nullable|string|max:5000',
+            ...$this->ec8TallyRules(),
         ]);
 
         $lgaForUpload = \App\Models\Lga::find($request->lga_id);
@@ -1434,6 +1618,9 @@ class AdminController extends Controller
             ]);
         }
 
+        $this->assertEc8ElectionInScope($request, (int) $request->election_id);
+        $tally = $this->validateEc8Tally($request, (int) $request->election_id, (int) $lgaForUpload->state_id);
+
         $form = \App\Models\CollationForm::create([
             'election_id' => $request->election_id,
             'level' => 'lga',
@@ -1442,6 +1629,7 @@ class AdminController extends Controller
             'lga_id' => $request->lga_id,
             'total_units' => $request->total_wards,
             'units_reported' => $request->wards_reported,
+            ...$tally,
             'notes' => $request->notes,
             'file_path' => $request->file('evidence_file')->store('ec8c', 'public'),
             'original_name' => $request->file('evidence_file')->getClientOriginalName(),
@@ -1463,15 +1651,13 @@ class AdminController extends Controller
     public function ec8d(Request $request): Response
     {
         return Inertia::render('admin/ec8d', [
-            'elections' => \App\Models\Election::query()
-                ->orderByDesc('election_date')
-                ->get(['id', 'name'])
-                ->all(),
+            'elections' => $this->ec8ElectionOptions($request->user()),
             'states' => \App\Models\State::query()
                 ->orderBy('name')
                 ->get(['id', 'name', 'code'])
                 ->all(),
             'assignment' => $this->ec8Assignment($request->user()),
+            'ballotOptions' => $this->ec8BallotOptionMap($request->user()),
         ]);
     }
 
@@ -1484,6 +1670,7 @@ class AdminController extends Controller
             'lgas_reported' => 'required|integer|min:0|max:100000|lte:total_lgas',
             'evidence_file' => 'required|file|mimes:pdf,jpg,jpeg,png,webp|max:10240',
             'notes' => 'nullable|string|max:5000',
+            ...$this->ec8TallyRules(),
         ]);
 
         if (! AgentScope::canAccessState($request->user(), (int) $request->state_id)) {
@@ -1492,6 +1679,9 @@ class AdminController extends Controller
             ]);
         }
 
+        $this->assertEc8ElectionInScope($request, (int) $request->election_id);
+        $tally = $this->validateEc8Tally($request, (int) $request->election_id, (int) $request->state_id);
+
         $form = \App\Models\CollationForm::create([
             'election_id' => $request->election_id,
             'level' => 'state',
@@ -1499,6 +1689,7 @@ class AdminController extends Controller
             'state_id' => $request->state_id,
             'total_units' => $request->total_lgas,
             'units_reported' => $request->lgas_reported,
+            ...$tally,
             'notes' => $request->notes,
             'file_path' => $request->file('evidence_file')->store('ec8d', 'public'),
             'original_name' => $request->file('evidence_file')->getClientOriginalName(),
@@ -1515,6 +1706,59 @@ class AdminController extends Controller
         ], $request->user()->id);
 
         return back()->with('success', 'EC8D State Summary uploaded successfully.');
+    }
+
+    public function ec8e(Request $request): Response
+    {
+        return Inertia::render('admin/ec8e', [
+            'elections' => $this->ec8ElectionOptions($request->user()),
+            'assignment' => $this->ec8Assignment($request->user()),
+            'ballotOptions' => $this->ec8BallotOptionMap($request->user()),
+        ]);
+    }
+
+    public function storeEc8e(Request $request)
+    {
+        $request->validate([
+            'election_id' => 'required|integer|exists:elections,id',
+            'total_states' => 'required|integer|min:0|max:100000',
+            'states_reported' => 'required|integer|min:0|max:100000|lte:total_states',
+            'evidence_file' => 'required|file|mimes:pdf,jpg,jpeg,png,webp|max:10240',
+            'notes' => 'nullable|string|max:5000',
+            ...$this->ec8TallyRules(),
+        ]);
+
+        abort_unless($request->user()->isSuperAdmin() || $request->user()->hasPermission(Permission::NationalSummaryUploadEc8e->value), 403, 'Only national officers may upload the EC8E national collation form.');
+
+        $tally = $this->validateEc8Tally($request, (int) $request->election_id, null);
+
+        $form = \App\Models\CollationForm::create([
+            'election_id' => $request->election_id,
+            'level' => 'national',
+            'ec8_type' => 'EC8E',
+            'state_id' => null,
+            'lga_id' => null,
+            'ward_id' => null,
+            'total_units' => $request->total_states,
+            'units_reported' => $request->states_reported,
+            ...$tally,
+            'notes' => $request->notes,
+            'file_path' => $request->file('evidence_file')->store('ec8e', 'public'),
+            'original_name' => $request->file('evidence_file')->getClientOriginalName(),
+            'mime_type' => $request->file('evidence_file')->getMimeType(),
+            'size_bytes' => $request->file('evidence_file')->getSize(),
+            'sha256' => hash_file('sha256', $request->file('evidence_file')->getRealPath()),
+            'disk' => 'public',
+            'uploaded_by' => $request->user()->id,
+        ]);
+
+        \App\Support\AuditLogger::record('ec8e_upload', $form, null, [
+            'form_id' => $form->id,
+            'total_states' => $request->total_states,
+            'states_reported' => $request->states_reported,
+        ], $request->user()->id);
+
+        return back()->with('success', 'EC8E National Collation uploaded successfully.');
     }
 
     private function roleExists(string $slug): bool

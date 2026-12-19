@@ -96,6 +96,7 @@ export const adminNavigation: ConsoleNavItem[] = [
     { label: 'EC8B - Ward Summary', href: '/admin/ec8b', icon: Map, group: 'Collation', permission: 'ward_summary.ward_summary.upload_ec8b' },
     { label: 'EC8C - LGA Summary', href: '/admin/ec8c', icon: Building2, group: 'Collation', permission: 'lga_summary.lga_summary.upload_ec8c' },
     { label: 'EC8D - State Summary', href: '/admin/ec8d', icon: Map, group: 'Collation', permission: 'state_summary.state_summary.upload_ec8d' },
+    { label: 'EC8E - National Collation', href: '/admin/ec8e', icon: Flag, group: 'Collation', permission: 'national_summary.national_summary.upload_ec8e' },
 
     // Security
     { label: 'Audit Logs', href: '/admin/audit-logs', icon: ShieldCheck, group: 'Security', permission: 'audit_logs.audit_logs.view' },

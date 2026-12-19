@@ -60,6 +60,33 @@ class Ec8AssignmentTest extends TestCase
         ]);
     }
 
+    /** Balanced EC8 tally; creates a ballot candidate when the election has none. */
+    private function tallyFor(Election $election, int $valid = 410): array
+    {
+        $candidate = \App\Models\ElectionCandidate::query()->where('election_id', $election->id)->first();
+        if ($candidate === null) {
+            $party = \App\Models\Party::factory()->create();
+            $candidate = \App\Models\ElectionCandidate::factory()->create([
+                'election_id' => $election->id,
+                'party_id' => $party->id,
+                'state_id' => $election->state_id,
+            ]);
+        }
+
+        $rejected = 5;
+        $spoiled = 10;
+
+        return [
+            'accredited_voters' => 520,
+            'ballot_papers_issued' => $valid + $rejected + $spoiled + 375,
+            'unused_ballot_papers' => 375,
+            'spoiled_ballot_papers' => $spoiled,
+            'rejected_votes' => $rejected,
+            'total_valid_votes' => $valid,
+            'candidate_votes' => [$candidate->party_id => $valid],
+        ];
+    }
+
     public function test_ec8a_page_prefills_and_locks_assigned_polling_unit(): void
     {
         [, , , $unit] = $this->geography();
@@ -93,6 +120,7 @@ class Ec8AssignmentTest extends TestCase
         $this->actingAs($agent)->post('/admin/ec8a', [
             'election_id' => $election->id,
             'polling_unit_id' => $otherUnit->id,
+            ...$this->tallyFor($election),
             'evidence_file' => UploadedFile::fake()->image('ec8a.jpg'),
         ])->assertSessionHasErrors('polling_unit_id');
     }
@@ -124,6 +152,7 @@ class Ec8AssignmentTest extends TestCase
             'ward_id' => $ward->id,
             'total_polling_units' => 5,
             'polling_units_reported' => 5,
+            ...$this->tallyFor($election),
             'evidence_file' => UploadedFile::fake()->image('ec8b.jpg'),
         ])->assertSessionHasErrors('ward_id');
 
@@ -143,15 +172,18 @@ class Ec8AssignmentTest extends TestCase
         $election = Election::factory()->create();
         $agent = $this->wardAgentAt($ward);
 
-        $this->actingAs($agent)->post('/admin/ec8b', [
+        $response = $this->actingAs($agent)->post('/admin/ec8b', [
             'election_id' => $election->id,
             'lga_id' => $lga->id,
             'ward_id' => $ward->id,
             'total_polling_units' => 12,
             'polling_units_reported' => 10,
             'notes' => 'Two units unreachable.',
+            ...$this->tallyFor($election),
             'evidence_file' => UploadedFile::fake()->image('ec8b.jpg'),
-        ])->assertRedirect();
+        ]);
+        $response->assertSessionHasNoErrors();
+        $response->assertRedirect();
 
         $this->assertDatabaseHas('collation_forms', [
             'election_id' => $election->id,
@@ -160,6 +192,8 @@ class Ec8AssignmentTest extends TestCase
             'ward_id' => $ward->id,
             'total_units' => 12,
             'units_reported' => 10,
+            'total_valid_votes' => 410,
+            'ballot_papers_issued' => 800,
             'notes' => 'Two units unreachable.',
             'uploaded_by' => $agent->id,
         ]);

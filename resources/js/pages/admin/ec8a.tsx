@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { Badge } from '@/components/ui/Badge';
 import { Ec8AssignmentNotice, type Ec8Assignment } from '@/components/admin/ec8/Ec8AssignmentNotice';
+import { Ec8TallyFields, appendTally, emptyTally, tallyIsValid, type BallotOption } from '@/components/admin/ec8/Ec8TallyFields';
 import { api } from '@/lib/api';
 import { Upload, Package } from 'lucide-react';
 import { useEffect, useState, type FormEvent } from 'react';
@@ -17,6 +18,8 @@ type Props = {
     elections: Election[];
     states: State[];
     assignment: Ec8Assignment;
+    pollingUnits?: unknown;
+    ballotOptions?: Record<string, BallotOption[]>;
 };
 
 const EC8_LABEL = 'EC8A — Polling Unit Results';
@@ -27,7 +30,7 @@ const ALLOWED_TYPES = ['application/pdf', 'image/jpeg', 'image/png', 'image/webp
 const SELECT_CLASS =
     'h-11 w-full rounded-full border border-border bg-input/80 px-3 text-sm text-foreground shadow-sm outline-none backdrop-blur-md focus:border-primary focus:ring-2 focus:ring-primary/25 disabled:opacity-60';
 
-export default function AdminEc8a({ elections, states, assignment }: Props) {
+export default function AdminEc8a({ elections, states, assignment, ballotOptions = {} }: Props) {
     const { props } = usePage<SharedProps>();
     const auth = props.auth?.user;
     const permissions = auth?.permissions ?? [];
@@ -46,6 +49,7 @@ export default function AdminEc8a({ elections, states, assignment }: Props) {
     const [lgaCode, setLgaCode] = useState('');
     const [wardCode, setWardCode] = useState('');
     const [puId, setPuId] = useState('');
+    const [tally, setTally] = useState(emptyTally);
 
     const locked = assignment.locked && assignment.level !== null;
 
@@ -152,6 +156,7 @@ export default function AdminEc8a({ elections, states, assignment }: Props) {
         const data = new FormData();
         data.append('election_id', electionId);
         data.append('polling_unit_id', puId);
+        appendTally(data, tally);
         data.append('evidence_file', selectedFile);
             if (notes.trim()) data.append('notes', notes.trim());
 
@@ -162,6 +167,7 @@ export default function AdminEc8a({ elections, states, assignment }: Props) {
             onSuccess: () => {
                 setSelectedFile(null);
                 setNotes('');
+                setTally(emptyTally());
                 setFileName('');
                 setElectionId('');
                 if (!assignment.locked) setPuId('');
@@ -177,7 +183,8 @@ export default function AdminEc8a({ elections, states, assignment }: Props) {
     const lockWard = locked && assignment.level === 'polling_unit';
     const lockPu = locked && assignment.level === 'polling_unit';
 
-    const ready = Boolean(electionId && puId && selectedFile);
+    const ballot = ballotOptions[electionId] ?? [];
+    const ready = Boolean(electionId && puId && selectedFile && tallyIsValid(tally, ballot));
 
     return (
         <AdminLayout title={EC8_LABEL}>
@@ -257,6 +264,8 @@ export default function AdminEc8a({ elections, states, assignment }: Props) {
                                 ))}
                             </select>
                         </div>
+
+                        <Ec8TallyFields idPrefix="ec8a" tally={tally} onChange={setTally} ballot={ballot} disabled={uploading} />
 
                         <div>
                             <label className="mb-1 block text-sm font-medium" htmlFor="ec8a-file">EC8A Evidence File</label>

@@ -103,6 +103,27 @@ class AgentTierWorkflowTest extends TestCase
         return UploadedFile::fake()->image('ec8.jpg');
     }
 
+    /** Balanced EC8 tally for the Bauchi election (PRP ballot). */
+    private function tally(int $valid = 410): array
+    {
+        $candidate = ElectionCandidate::query()->where('election_id', $this->election->id)->firstOrFail();
+        $rejected = 5;
+        $spoiled = 10;
+        $used = $valid + $rejected + $spoiled;
+
+        return [
+            'accredited_voters' => 520,
+            'ballot_papers_issued' => $used + 375,
+            'unused_ballot_papers' => 375,
+            'spoiled_ballot_papers' => $spoiled,
+            'rejected_votes' => $rejected,
+            'total_valid_votes' => $valid,
+            'candidate_votes' => [$candidate->party_id => $valid],
+            'candidate_agents' => [],
+            'presiding_officer_name' => 'Test Presiding Officer',
+        ];
+    }
+
     /* ------------------------------------------------------------------ */
     /* EC8 forms: page prefill/lock + upload acceptance/rejection         */
     /* ------------------------------------------------------------------ */
@@ -124,6 +145,7 @@ class AgentTierWorkflowTest extends TestCase
             'election_id' => $this->election->id,
             'polling_unit_id' => $this->unit->id,
             'notes' => 'Signed form attached.',
+            ...$this->tally(),
             'evidence_file' => $this->evidence(),
         ])->assertRedirect();
 
@@ -156,6 +178,7 @@ class AgentTierWorkflowTest extends TestCase
             'ward_id' => $this->ward->id,
             'total_polling_units' => 9,
             'polling_units_reported' => 9,
+            ...$this->tally(),
             'evidence_file' => $this->evidence(),
         ])->assertRedirect();
 
@@ -186,6 +209,7 @@ class AgentTierWorkflowTest extends TestCase
             'lga_id' => $this->lga->id,
             'total_wards' => 11,
             'wards_reported' => 10,
+            ...$this->tally(),
             'evidence_file' => $this->evidence(),
         ])->assertRedirect();
 
@@ -216,6 +240,7 @@ class AgentTierWorkflowTest extends TestCase
             'state_id' => $this->state->id,
             'total_lgas' => 20,
             'lgas_reported' => 18,
+            ...$this->tally(),
             'evidence_file' => $this->evidence(),
         ])->assertRedirect();
 
@@ -239,6 +264,7 @@ class AgentTierWorkflowTest extends TestCase
         $this->actingAs($this->puAgent())->post('/admin/ec8a', [
             'election_id' => $this->election->id,
             'polling_unit_id' => $foreignUnit->id,
+            ...$this->tally(),
             'evidence_file' => $this->evidence(),
         ])->assertSessionHasErrors('polling_unit_id');
 
@@ -249,6 +275,7 @@ class AgentTierWorkflowTest extends TestCase
             'ward_id' => $foreignWard->id,
             'total_polling_units' => 1,
             'polling_units_reported' => 1,
+            ...$this->tally(),
             'evidence_file' => $this->evidence(),
         ])->assertSessionHasErrors('ward_id');
 
@@ -258,6 +285,7 @@ class AgentTierWorkflowTest extends TestCase
             'lga_id' => $foreignLga->id,
             'total_wards' => 1,
             'wards_reported' => 1,
+            ...$this->tally(),
             'evidence_file' => $this->evidence(),
         ])->assertSessionHasErrors('lga_id');
 
@@ -267,6 +295,7 @@ class AgentTierWorkflowTest extends TestCase
             'state_id' => $foreignState->id,
             'total_lgas' => 1,
             'lgas_reported' => 1,
+            ...$this->tally(),
             'evidence_file' => $this->evidence(),
         ])->assertSessionHasErrors('state_id');
     }

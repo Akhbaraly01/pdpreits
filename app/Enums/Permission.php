@@ -68,6 +68,7 @@ enum Permission: string
     case WardSummaryView = 'ward_summary.ward_summary.view';
     case WardSummaryUploadEc8b = 'ward_summary.ward_summary.upload_ec8b';
     case PollingUnitResultsUploadEc8a = 'polling_unit_results.polling_unit_results.upload_ec8a';
+    case NationalSummaryUploadEc8e = 'national_summary.national_summary.upload_ec8e';
 
     // Geography
     case GeographyView = 'geography.geography.view';
@@ -128,6 +129,7 @@ enum Permission: string
             self::WardSummaryView => 'View ward summary',
             self::WardSummaryUploadEc8b => 'Upload EC8B form',
             self::PollingUnitResultsUploadEc8a => 'Upload EC8A form',
+            self::NationalSummaryUploadEc8e => 'Upload EC8E form',
             self::GeographyView => 'View geography',
             self::GeographyManage => 'Manage geography',
             self::VolunteersView => 'View volunteer applications',

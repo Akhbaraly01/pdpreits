@@ -190,6 +190,14 @@ class AgentWorkflowTest extends TestCase
             'ward_id' => $this->otherPu->ward_id,
             'total_polling_units' => 10,
             'polling_units_reported' => 9,
+            'accredited_voters' => 400,
+            'ballot_papers_issued' => 500,
+            'unused_ballot_papers' => 90,
+            'spoiled_ballot_papers' => 5,
+            'rejected_votes' => 5,
+            'total_valid_votes' => 400,
+            'candidate_votes' => [$this->party->id => 400],
+            'candidate_agents' => [],
             'evidence_file' => UploadedFile::fake()->image('ec8b.png'),
         ];
 

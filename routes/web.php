@@ -273,6 +273,10 @@ Route::middleware(['auth', 'active'])->group(function (): void {
                 Route::get('ec8d', [AdminController::class, 'ec8d'])->middleware('permission:state_summary.state_summary.upload_ec8d')->name('ec8d');
                 Route::post('ec8d', [AdminController::class, 'storeEc8d'])->middleware('permission:state_summary.state_summary.upload_ec8d')->name('ec8d.store');
             });
+
+            // EC8E — National collation (super_admin/admin only, permission-gated).
+            Route::get('ec8e', [AdminController::class, 'ec8e'])->middleware('permission:national_summary.national_summary.upload_ec8e')->name('ec8e');
+            Route::post('ec8e', [AdminController::class, 'storeEc8e'])->middleware('permission:national_summary.national_summary.upload_ec8e')->name('ec8e.store');
         });
     });
 });

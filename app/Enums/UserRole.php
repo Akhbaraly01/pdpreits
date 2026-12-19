@@ -122,6 +122,7 @@ enum UserRole: string
                 'analytics.view',
                 'candidates.view', 'candidates.manage',
                 'geography.view', 'geography.manage',
+                'national_summary.upload_ec8e',
                 'volunteers.view', 'volunteers.manage',
                 'contact.view', 'contact.manage',
                 'content.view', 'content.manage',
