@@ -47,6 +47,9 @@ Route::post('volunteer', [VolunteerController::class, 'store'])->middleware('thr
 Route::get('contact', [ContactController::class, 'create'])->name('contact.create');
 Route::post('contact', [ContactController::class, 'store'])->middleware('throttle:6,1')->name('contact.store');
 Route::get('faq', [PublicContentController::class, 'faq'])->name('faq');
+Route::get('privacy', [PublicContentController::class, 'privacy'])->name('privacy');
+Route::get('terms', [PublicContentController::class, 'terms'])->name('terms');
+Route::get('coverage', [PublicContentController::class, 'coverage'])->name('coverage');
 
 Route::middleware('guest')->group(function (): void {
     Route::get('login', [AuthenticatedSessionController::class, 'create'])->name('login');

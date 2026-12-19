@@ -23,6 +23,28 @@ class CivicPagesTest extends TestCase
         return User::factory()->create(['role' => UserRole::SuperAdmin->value, 'status' => 'active']);
     }
 
+    public function test_privacy_terms_and_coverage_pages_render(): void
+    {
+        State::factory()->create(['name' => 'Bauchi', 'code' => 'BA']);
+
+        $this->get('/privacy')
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page->component('privacy'));
+
+        $this->get('/terms')
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page->component('terms'));
+
+        $this->get('/coverage')
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('coverage')
+                ->has('states', 1)
+                ->where('states.0.code', 'BA')
+                ->has('summary.polling_units'),
+            );
+    }
+
     public function test_guest_can_submit_volunteer_application_with_valid_geography(): void
     {
         $state = State::factory()->create(['name' => 'Bauchi', 'code' => 'BA']);

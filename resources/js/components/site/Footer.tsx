@@ -30,6 +30,15 @@ export function Footer() {
                     <Link href="/contact" className="text-muted transition hover:text-foreground">
                         Contact
                     </Link>
+                    <Link href="/coverage" className="text-muted transition hover:text-foreground">
+                        Coverage
+                    </Link>
+                    <Link href="/privacy" className="text-muted transition hover:text-foreground">
+                        Privacy
+                    </Link>
+                    <Link href="/terms" className="text-muted transition hover:text-foreground">
+                        Terms
+                    </Link>
                     {user ? (
                         user.can_access_situation_room ? (
                             <Link href="/situation-room" className="text-muted transition hover:text-foreground">
