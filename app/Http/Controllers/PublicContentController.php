@@ -33,19 +33,15 @@ class PublicContentController extends Controller
             ->orderBy('states.name')
             ->get();
 
-        $reporting = \App\Models\PollingUnitResult::query()
-            ->when(! $demoMode, fn ($q) => $q->where('is_demo', false))
-            ->where('verification_status', '!=', 'rejected')
-            ->selectRaw('polling_unit_id')
-            ->distinct()
-            ->pluck('polling_unit_id')
-            ->all();
-
-        $reportingByState = \App\Models\PollingUnit::query()
-            ->whereIn('id', $reporting)
+        // Reporting units per state in one joined aggregate (a whereIn with
+        // every reporting unit would exceed the Postgres parameter limit).
+        $reportingByState = \App\Models\PollingUnitResult::query()
+            ->when(! $demoMode, fn ($q) => $q->where('polling_unit_results.is_demo', false))
+            ->where('polling_unit_results.verification_status', '!=', 'rejected')
+            ->join('polling_units', 'polling_units.id', '=', 'polling_unit_results.polling_unit_id')
             ->join('wards', 'wards.id', '=', 'polling_units.ward_id')
             ->join('lgas', 'lgas.id', '=', 'wards.lga_id')
-            ->selectRaw('lgas.state_id, COUNT(DISTINCT polling_units.id) as reported')
+            ->selectRaw('lgas.state_id, COUNT(DISTINCT polling_unit_results.polling_unit_id) as reported')
             ->groupBy('lgas.state_id')
             ->pluck('reported', 'state_id')
             ->all();
