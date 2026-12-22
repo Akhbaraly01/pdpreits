@@ -1,0 +1,4778 @@
+{
+  "generated_at": "2026-12-06T02:09:19.434192+00:00",
+  "source": "INEC 2027 governorship final-list PDFs",
+  "derived_from": "data\\neis-capture\\candidates-2027.json",
+  "verification_report": "data\\inec-final-lists\\verification-report.json",
+  "governorship": {
+    "AB": {
+      "state_id": 21,
+      "state_name": "Abia",
+      "state_code": "AB",
+      "race_id": 1992,
+      "race_label": "2027 Abia State Governorship Election",
+      "election_date": "2027-02-06",
+      "candidates": [
+        {
+          "candidate_id": 62836,
+          "full_name": "Umezurike Doris Uzumma",
+          "running_mate": "Chionye Nnabugwu Chukwudi",
+          "party": "AAC",
+          "party_color": "#FF4500",
+          "is_incumbent": false,
+          "photo_url": "https://media.neis.ng/candidate-photos/14/c62836/2d8b7cf0eb870d2ba2fb.jpg",
+          "party_logo_url": "https://aacparty.com/images/logo.svg"
+        },
+        {
+          "candidate_id": 62837,
+          "full_name": "Kalu Kalu Agu",
+          "running_mate": "Alozie Ogadinma Darlington",
+          "party": "ADC",
+          "party_color": "#66bb6a",
+          "is_incumbent": false,
+          "photo_url": "https://media.neis.ng/candidate-photos/14/c62837/8ba476d82af8714969b3.jpg",
+          "party_logo_url": "https://adcregistration.ng/assets/adc-logo-nZLw9IFj.png"
+        },
+        {
+          "candidate_id": 62838,
+          "full_name": "Ikechukwu George Nwachukwu",
+          "running_mate": "Obasi Rossy Emmanuel",
+          "party": "ADP",
+          "party_color": "#8d6e63",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://www.adp.ng/logo.png"
+        },
+        {
+          "candidate_id": 62839,
+          "full_name": "Opah Eric Chinemeucheya",
+          "running_mate": "Egbe Godswill Agu",
+          "party": "APC",
+          "party_color": "#00A3E0",
+          "is_incumbent": false,
+          "photo_url": "https://media.neis.ng/candidate-photos/14/c62839/9d63be5b53d0dee00694.jpg",
+          "party_logo_url": "https://upload.wikimedia.org/wikipedia/en/2/23/All_Progressives_Congress_logo.png?utm_source=en.wikipedia.org&utm_campaign=index&utm_content=original"
+        },
+        {
+          "candidate_id": 62840,
+          "full_name": "Ijioma Uchechukwu Charles",
+          "running_mate": "Ehiemere Augustine Chinonye",
+          "party": "APGA",
+          "party_color": "#ffc107",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://officialapga.ng/apga-logo-new.png"
+        },
+        {
+          "candidate_id": 62841,
+          "full_name": "Umunnah Victor Jireh",
+          "running_mate": "Nwosu Emmanuella Nnenna",
+          "party": "APM",
+          "party_color": "#800080",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTDwN8VgwwAf0pDRo0S2qU6kY6Dgbm-U4a1mMf7IU-tKQ&s=10"
+        },
+        {
+          "candidate_id": 62842,
+          "full_name": "Ijioma Nwokoro Ijioma",
+          "running_mate": "Nwoloki Lucky Eze",
+          "party": "APP",
+          "party_color": "#FF1493",
+          "is_incumbent": false,
+          "photo_url": "https://media.neis.ng/candidate-photos/14/c62842/fcd541e358fadf27ee49.jpg",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRTr8eDpWsNtg0hCHSlfhYAQIsfC0-Mpj9BtXW6SkE1&s=10"
+        },
+        {
+          "candidate_id": 62843,
+          "full_name": "Otti Alex Chioma",
+          "running_mate": "Emetu Ikechukwu Lekwachi",
+          "party": "LP",
+          "party_color": "#ff6f00",
+          "is_incumbent": false,
+          "photo_url": "https://media.neis.ng/candidate-photos/14/c62843/f16862836db4479c97a7.jpg",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT3G2mLlzwN2Y8gr8_vy2xt8kWB7FhP9CDmzPo-cgoLtw&s"
+        },
+        {
+          "candidate_id": 62845,
+          "full_name": "Leo Onyekwere",
+          "running_mate": "Uchenna Oleh",
+          "party": "NDP",
+          "party_color": "#888888",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://inecnigeria.org/_nuxt/national-democratic-party_logo.B2wV2anp.jpg"
+        },
+        {
+          "candidate_id": 62846,
+          "full_name": "Anthony Kelechi Apugo",
+          "running_mate": "Nwokoji Chris Nwaobilor",
+          "party": "NNPP",
+          "party_color": "#ab47bc",
+          "is_incumbent": false,
+          "photo_url": "https://media.neis.ng/candidate-photos/14/c62846/79696de62e59c775a599.jpg",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRvh1gcbMzKLFtdpxzg8ioLJerOh8VCapAo8oRMOryGzQ&s=10"
+        },
+        {
+          "candidate_id": 62847,
+          "full_name": "Jerry Jerry",
+          "running_mate": "Nathaniel Ngozi Oyedia",
+          "party": "NRM",
+          "party_color": "#008000",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSD7vspgkXtMwiYmls1Lk59aPyBJjymNpeDqKQ1zXPrwA&s=10"
+        },
+        {
+          "candidate_id": 62848,
+          "full_name": "Anosike Kelechi",
+          "running_mate": "Amah Abraham Nnanna",
+          "party": "PDP",
+          "party_color": "#29b6f6",
+          "is_incumbent": false,
+          "photo_url": "https://media.neis.ng/candidate-photos/14/c62848/93af787cccbbd1ca6ea0.jpg",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR4S4nGwpps50AjdpkRRA-mz4o16SeVVtafU6sOeFBN4g&s=10"
+        },
+        {
+          "candidate_id": 62849,
+          "full_name": "Obasi Uba Ekeagbara",
+          "running_mate": "Atuzie Loveday",
+          "party": "SDP",
+          "party_color": "#ef5350",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://sdpnigeria.com/_next/image?url=%2Fimages%2Flogo.png&w=128&q=75"
+        },
+        {
+          "candidate_id": 62850,
+          "full_name": "Onukwue Prince Chibunna",
+          "running_mate": "Abalogu Doris Odochi",
+          "party": "ZLP",
+          "party_color": "#9400D3",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRKY0zGYvsYa3gHTqP4cHNNGc3RrXnt6CLCqvKK2-SZCg&s=10"
+        }
+      ]
+    },
+    "AD": {
+      "state_id": 8,
+      "state_name": "Adamawa",
+      "state_code": "AD",
+      "race_id": 1979,
+      "race_label": "2027 Adamawa State Governorship Election",
+      "election_date": "2027-02-06",
+      "candidates": [
+        {
+          "candidate_id": 62851,
+          "full_name": "Cholli Yahaya",
+          "running_mate": "Yunusa Peter",
+          "party": "A",
+          "party_color": "#008080",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://accordnigeria.com/wp-content/uploads/2026/04/cropped-accordnewlogo.jpeg"
+        },
+        {
+          "candidate_id": 62852,
+          "full_name": "Dawa Philip B",
+          "running_mate": "Abdulkadir Mohammed",
+          "party": "AA",
+          "party_color": "#4682B4",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTrRkNqopAO8XMw27zEAItAN_SoguDIsU-C0ntl-f_3Fg&s=10"
+        },
+        {
+          "candidate_id": 62853,
+          "full_name": "Hussaini Sulaiman Tahir",
+          "running_mate": "Calvin Yusuf Pelene",
+          "party": "AAC",
+          "party_color": "#FF4500",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://aacparty.com/images/logo.svg"
+        },
+        {
+          "candidate_id": 62854,
+          "full_name": "Modibbo Hammantukur",
+          "running_mate": "Ribadu Aguwa Kevin Iliya",
+          "party": "ADC",
+          "party_color": "#66bb6a",
+          "is_incumbent": false,
+          "photo_url": "https://media.neis.ng/candidate-photos/14/c62854/79239b96b533f5ef1894.jpg",
+          "party_logo_url": "https://adcregistration.ng/assets/adc-logo-nZLw9IFj.png"
+        },
+        {
+          "candidate_id": 62855,
+          "full_name": "Umaru Babangida Bajabure",
+          "running_mate": "Zakariya Suzana",
+          "party": "ADP",
+          "party_color": "#8d6e63",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://www.adp.ng/logo.png"
+        },
+        {
+          "candidate_id": 62856,
+          "full_name": "Aminu Ahmed Galadima",
+          "running_mate": "Usman Adamu Dali Kamale",
+          "party": "APC",
+          "party_color": "#00A3E0",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://upload.wikimedia.org/wikipedia/en/2/23/All_Progressives_Congress_logo.png?utm_source=en.wikipedia.org&utm_campaign=index&utm_content=original"
+        },
+        {
+          "candidate_id": 62857,
+          "full_name": "Bashir Suleiman Alhaji",
+          "running_mate": "Leneke Elliot Jesmiel",
+          "party": "APGA",
+          "party_color": "#ffc107",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://officialapga.ng/apga-logo-new.png"
+        },
+        {
+          "candidate_id": 62859,
+          "full_name": "Aliyu Suleiman",
+          "running_mate": "Emmanuel Ibrahim",
+          "party": "APP",
+          "party_color": "#FF1493",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRTr8eDpWsNtg0hCHSlfhYAQIsfC0-Mpj9BtXW6SkE1&s=10"
+        },
+        {
+          "candidate_id": 62860,
+          "full_name": "Tame Vadlya Tizhe",
+          "running_mate": "Ali Amina Muhammad",
+          "party": "DLA",
+          "party_color": "#4B0082",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQQ6GBOLBk_4pt0le06w_bayc0tbppLlsK4iIwZqXh3SQ&s=10"
+        },
+        {
+          "candidate_id": 62861,
+          "full_name": "Ishaku Elisha Cliff",
+          "running_mate": "Jauro Faruk Sanusi",
+          "party": "LP",
+          "party_color": "#ff6f00",
+          "is_incumbent": false,
+          "photo_url": "https://media.neis.ng/candidate-photos/14/c62861/c060a5051e0b6b05e95d.jpg",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT3G2mLlzwN2Y8gr8_vy2xt8kWB7FhP9CDmzPo-cgoLtw&s"
+        },
+        {
+          "candidate_id": 62862,
+          "full_name": "Dahiru Aishatu Ahmed",
+          "running_mate": "Dominic Emmanuel Mapeo",
+          "party": "NDC",
+          "party_color": "#FF6347",
+          "is_incumbent": false,
+          "photo_url": "https://media.neis.ng/candidate-photos/14/c62862/3578a2b063bb6021a1c3.jpg",
+          "party_logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/06/Nigeria_Democratic_Party_Logo.jpg/250px-Nigeria_Democratic_Party_Logo.jpg?utm_source=en.wikipedia.org&utm_campaign=parser&utm_content=thumbnail"
+        },
+        {
+          "candidate_id": 62863,
+          "full_name": "Bundi Ahmadu Pius",
+          "running_mate": "Umar Abubakar",
+          "party": "NNPP",
+          "party_color": "#ab47bc",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRvh1gcbMzKLFtdpxzg8ioLJerOh8VCapAo8oRMOryGzQ&s=10"
+        },
+        {
+          "candidate_id": 62864,
+          "full_name": "Samuel Faith Monday",
+          "running_mate": "Usman Hassan",
+          "party": "NRM",
+          "party_color": "#008000",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSD7vspgkXtMwiYmls1Lk59aPyBJjymNpeDqKQ1zXPrwA&s=10"
+        },
+        {
+          "candidate_id": 62865,
+          "full_name": "Vunobolki Maurice Michael",
+          "running_mate": "Wambai Abubakar Mahmud",
+          "party": "PDP",
+          "party_color": "#29b6f6",
+          "is_incumbent": false,
+          "photo_url": "https://media.neis.ng/candidate-photos/14/c62865/cd888ec3f9bf0ff05e33.jpg",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR4S4nGwpps50AjdpkRRA-mz4o16SeVVtafU6sOeFBN4g&s=10"
+        },
+        {
+          "candidate_id": 62866,
+          "full_name": "Nathaniel Christopher Osim",
+          "running_mate": "Rufai Ahmad",
+          "party": "SDP",
+          "party_color": "#ef5350",
+          "is_incumbent": false,
+          "photo_url": "https://media.neis.ng/candidate-photos/14/c62866/997ddcf57d8b17487f0a.jpg",
+          "party_logo_url": "https://sdpnigeria.com/_next/image?url=%2Fimages%2Flogo.png&w=128&q=75"
+        },
+        {
+          "candidate_id": 62867,
+          "full_name": "Theman Wafarninyi",
+          "running_mate": "Abba Ahmed Sudi",
+          "party": "YPP",
+          "party_color": "#26c6da",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://ohmvtkybtroemevescxk.supabase.co/storage/v1/object/public/ypp-assets/eda43526e_IMG_3014.png"
+        },
+        {
+          "candidate_id": 62868,
+          "full_name": "Alahirah Maimako",
+          "running_mate": "Adamu Abdullahi",
+          "party": "ZLP",
+          "party_color": "#9400D3",
+          "is_incumbent": false,
+          "photo_url": "https://media.neis.ng/candidate-photos/14/c62868/71a8acfd96e645dc7e56.jpg",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRKY0zGYvsYa3gHTqP4cHNNGc3RrXnt6CLCqvKK2-SZCg&s=10"
+        }
+      ]
+    },
+    "AK": {
+      "state_id": 26,
+      "state_name": "Akwa Ibom",
+      "state_code": "AK",
+      "race_id": 1995,
+      "race_label": "2027 Akwa Ibom State Governorship Election",
+      "election_date": "2027-02-06",
+      "candidates": [
+        {
+          "candidate_id": 62869,
+          "full_name": "Akpan Ignatius Cyril",
+          "running_mate": "Essien Mfon Bassey",
+          "party": "A",
+          "party_color": "#008080",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://accordnigeria.com/wp-content/uploads/2026/04/cropped-accordnewlogo.jpeg"
+        },
+        {
+          "candidate_id": 62870,
+          "full_name": "Otong Edidiong Effiong",
+          "running_mate": "Etto Maikhael Bassey",
+          "party": "AA",
+          "party_color": "#4682B4",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTrRkNqopAO8XMw27zEAItAN_SoguDIsU-C0ntl-f_3Fg&s=10"
+        },
+        {
+          "candidate_id": 62871,
+          "full_name": "Udoh Stephen Mfon",
+          "running_mate": "Anthony Emem Frank",
+          "party": "AAC",
+          "party_color": "#FF4500",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://aacparty.com/images/logo.svg"
+        },
+        {
+          "candidate_id": 62872,
+          "full_name": "John James Akpanudoedehe",
+          "running_mate": "Nsien Mkpombuk Tommy",
+          "party": "ADC",
+          "party_color": "#66bb6a",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://adcregistration.ng/assets/adc-logo-nZLw9IFj.png"
+        },
+        {
+          "candidate_id": 62873,
+          "full_name": "Archibong Inimbom Nsikak",
+          "running_mate": "Ekerette Solomon",
+          "party": "ADP",
+          "party_color": "#8d6e63",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://www.adp.ng/logo.png"
+        },
+        {
+          "candidate_id": 62874,
+          "full_name": "Eno Umo Bassey",
+          "running_mate": "Eyakenyi Akon Etim",
+          "party": "APC",
+          "party_color": "#00A3E0",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://upload.wikimedia.org/wikipedia/en/2/23/All_Progressives_Congress_logo.png?utm_source=en.wikipedia.org&utm_campaign=index&utm_content=original"
+        },
+        {
+          "candidate_id": 62875,
+          "full_name": "Jimmy Stella Monday",
+          "running_mate": "Akpaetor Augustine Augustine",
+          "party": "APGA",
+          "party_color": "#ffc107",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://officialapga.ng/apga-logo-new.png"
+        },
+        {
+          "candidate_id": 62876,
+          "full_name": "Udokpan Nsidibe Sampson",
+          "running_mate": "Uttah Udoibe Idorcnyin",
+          "party": "APM",
+          "party_color": "#800080",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTDwN8VgwwAf0pDRo0S2qU6kY6Dgbm-U4a1mMf7IU-tKQ&s=10"
+        },
+        {
+          "candidate_id": 62877,
+          "full_name": "Umoh Emem",
+          "running_mate": "Nene Okon Ekpo",
+          "party": "APP",
+          "party_color": "#FF1493",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRTr8eDpWsNtg0hCHSlfhYAQIsfC0-Mpj9BtXW6SkE1&s=10"
+        },
+        {
+          "candidate_id": 62878,
+          "full_name": "Ekpenyong Akaninyene Efiong",
+          "running_mate": "Ufot Akaninyene Sunday",
+          "party": "BP",
+          "party_color": "#0000FF",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://boot.org.ng/images/boot_logo_2022_400px.png"
+        },
+        {
+          "candidate_id": 62879,
+          "full_name": "Akpan Jeremiah Udoh",
+          "running_mate": "Afahameh Effiong Okon",
+          "party": "DLA",
+          "party_color": "#4B0082",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQQ6GBOLBk_4pt0le06w_bayc0tbppLlsK4iIwZqXh3SQ&s=10"
+        },
+        {
+          "candidate_id": 62880,
+          "full_name": "Mbaba Michael Bush",
+          "running_mate": "Mathew Salome Ignatius",
+          "party": "LP",
+          "party_color": "#ff6f00",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT3G2mLlzwN2Y8gr8_vy2xt8kWB7FhP9CDmzPo-cgoLtw&s"
+        },
+        {
+          "candidate_id": 62881,
+          "full_name": "Enyong Michael Okon",
+          "running_mate": "Owoh Nnamdie Brown",
+          "party": "NDC",
+          "party_color": "#FF6347",
+          "is_incumbent": false,
+          "photo_url": "https://media.neis.ng/candidate-photos/14/c62881/3ab71dbc071ae0d04075.jpg",
+          "party_logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/06/Nigeria_Democratic_Party_Logo.jpg/250px-Nigeria_Democratic_Party_Logo.jpg?utm_source=en.wikipedia.org&utm_campaign=parser&utm_content=thumbnail"
+        },
+        {
+          "candidate_id": 62882,
+          "full_name": "Akpan Michael Udo",
+          "running_mate": "Orok Asuquo Ekpeyong",
+          "party": "NDP",
+          "party_color": "#888888",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://inecnigeria.org/_nuxt/national-democratic-party_logo.B2wV2anp.jpg"
+        },
+        {
+          "candidate_id": 62883,
+          "full_name": "Inemesit Edem Akpan",
+          "running_mate": "Okodi Josephine Ntukenyin",
+          "party": "NNPP",
+          "party_color": "#ab47bc",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRvh1gcbMzKLFtdpxzg8ioLJerOh8VCapAo8oRMOryGzQ&s=10"
+        },
+        {
+          "candidate_id": 62884,
+          "full_name": "Ekong Mfon Udo",
+          "running_mate": "James Abraham Okon",
+          "party": "NRM",
+          "party_color": "#008000",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSD7vspgkXtMwiYmls1Lk59aPyBJjymNpeDqKQ1zXPrwA&s=10"
+        },
+        {
+          "candidate_id": 62885,
+          "full_name": "Brownson Ibanga Akpan",
+          "running_mate": "Jonathan Philomena Joe",
+          "party": "PDP",
+          "party_color": "#29b6f6",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR4S4nGwpps50AjdpkRRA-mz4o16SeVVtafU6sOeFBN4g&s=10"
+        },
+        {
+          "candidate_id": 62886,
+          "full_name": "George Mfonobong Edet",
+          "running_mate": "Bassey Samuel Emmanuel Jimmy",
+          "party": "PRP",
+          "party_color": "#5c6bc0",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSqjSQvgmFlnnC0lta3VrUhAcswCioNetB6IDO3LARSeQ&s=10"
+        },
+        {
+          "candidate_id": 62887,
+          "full_name": "Effiong Asuomo Rosemary",
+          "running_mate": "Bassey-Esang Eti Effiong",
+          "party": "SDP",
+          "party_color": "#ef5350",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://sdpnigeria.com/_next/image?url=%2Fimages%2Flogo.png&w=128&q=75"
+        },
+        {
+          "candidate_id": 62888,
+          "full_name": "Umo Blessing Okon",
+          "running_mate": "Ebienang Bassey Udo",
+          "party": "ZLP",
+          "party_color": "#9400D3",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRKY0zGYvsYa3gHTqP4cHNNGc3RrXnt6CLCqvKK2-SZCg&s=10"
+        }
+      ]
+    },
+    "BA": {
+      "state_id": 9,
+      "state_name": "Bauchi",
+      "state_code": "BA",
+      "race_id": 1980,
+      "race_label": "2027 Bauchi State Governorship Election",
+      "election_date": "2027-02-06",
+      "candidates": [
+        {
+          "candidate_id": 73282,
+          "full_name": "Zubairu Musa",
+          "running_mate": "Buba Shehu",
+          "party": "AA",
+          "party_color": "#4682B4",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTrRkNqopAO8XMw27zEAItAN_SoguDIsU-C0ntl-f_3Fg&s=10"
+        },
+        {
+          "candidate_id": 73283,
+          "full_name": "Shuaibu Ahmed",
+          "running_mate": "Abubakar Garba Zakari",
+          "party": "NNPP",
+          "party_color": "#ab47bc",
+          "is_incumbent": false,
+          "photo_url": "https://media.neis.ng/candidate-photos/14/c73283/807b001ae9692d5ea599.jpg",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRvh1gcbMzKLFtdpxzg8ioLJerOh8VCapAo8oRMOryGzQ&s=10"
+        },
+        {
+          "candidate_id": 73284,
+          "full_name": "Dauda Ayuba",
+          "running_mate": "Katagum Laminu Rabiu",
+          "party": "SDP",
+          "party_color": "#ef5350",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://sdpnigeria.com/_next/image?url=%2Fimages%2Flogo.png&w=128&q=75"
+        },
+        {
+          "candidate_id": 62889,
+          "full_name": "Adamu Abdullahi",
+          "running_mate": "Imam Shehu",
+          "party": "AAC",
+          "party_color": "#FF4500",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://aacparty.com/images/logo.svg"
+        },
+        {
+          "candidate_id": 62890,
+          "full_name": "Halliru Dauda Jika",
+          "running_mate": "Sama'ila Mohammed Kabir",
+          "party": "ADC",
+          "party_color": "#66bb6a",
+          "is_incumbent": false,
+          "photo_url": "https://media.neis.ng/candidate-photos/14/c62890/71018fa69d7a5c218253.jpg",
+          "party_logo_url": "https://adcregistration.ng/assets/adc-logo-nZLw9IFj.png"
+        },
+        {
+          "candidate_id": 62891,
+          "full_name": "Shehu Jinda Yunusa",
+          "running_mate": "Muhammad Badia Lawan",
+          "party": "ADP",
+          "party_color": "#8d6e63",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://www.adp.ng/logo.png"
+        },
+        {
+          "candidate_id": 62892,
+          "full_name": "Abubakar Mohammed",
+          "running_mate": "Abdullahi Mustapha Farouk",
+          "party": "APC",
+          "party_color": "#00A3E0",
+          "is_incumbent": false,
+          "photo_url": "https://media.neis.ng/candidate-photos/14/c62892/a9009821a129677c40ef.jpg",
+          "party_logo_url": "https://upload.wikimedia.org/wikipedia/en/2/23/All_Progressives_Congress_logo.png?utm_source=en.wikipedia.org&utm_campaign=index&utm_content=original"
+        },
+        {
+          "candidate_id": 62893,
+          "full_name": "Naziru Usman",
+          "running_mate": "Aminu Mohammed Kabiru",
+          "party": "APGA",
+          "party_color": "#ffc107",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://officialapga.ng/apga-logo-new.png"
+        },
+        {
+          "candidate_id": 62894,
+          "full_name": "Adamu Yakubu",
+          "running_mate": "Babamaji Mahmood",
+          "party": "APM",
+          "party_color": "#800080",
+          "is_incumbent": false,
+          "photo_url": "https://media.neis.ng/candidate-photos/14/c62894/488120a9b06358820058.jpg",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTDwN8VgwwAf0pDRo0S2qU6kY6Dgbm-U4a1mMf7IU-tKQ&s=10"
+        },
+        {
+          "candidate_id": 62895,
+          "full_name": "Abdulhamid Kabiru Shuwa",
+          "running_mate": "Yunusa Mamuda",
+          "party": "APP",
+          "party_color": "#FF1493",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRTr8eDpWsNtg0hCHSlfhYAQIsfC0-Mpj9BtXW6SkE1&s=10"
+        },
+        {
+          "candidate_id": 62896,
+          "full_name": "Aliyu Idris Muhammad",
+          "running_mate": "Samako Yilkat",
+          "party": "LP",
+          "party_color": "#ff6f00",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT3G2mLlzwN2Y8gr8_vy2xt8kWB7FhP9CDmzPo-cgoLtw&s"
+        },
+        {
+          "candidate_id": 62897,
+          "full_name": "Kashim Ibrahim Muhammad",
+          "running_mate": "Tata Alhaji",
+          "party": "NDC",
+          "party_color": "#FF6347",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/06/Nigeria_Democratic_Party_Logo.jpg/250px-Nigeria_Democratic_Party_Logo.jpg?utm_source=en.wikipedia.org&utm_campaign=parser&utm_content=thumbnail"
+        },
+        {
+          "candidate_id": 62898,
+          "full_name": "Haruna Muhammad Ningi",
+          "running_mate": "Shehu Usman Abdu",
+          "party": "NDP",
+          "party_color": "#888888",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://inecnigeria.org/_nuxt/national-democratic-party_logo.B2wV2anp.jpg"
+        },
+        {
+          "candidate_id": 62899,
+          "full_name": "Zaharaddin Muhammad",
+          "running_mate": "Muhammad Umar Kabiru",
+          "party": "NRM",
+          "party_color": "#008000",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSD7vspgkXtMwiYmls1Lk59aPyBJjymNpeDqKQ1zXPrwA&s=10"
+        },
+        {
+          "candidate_id": 62900,
+          "full_name": "Adamu Usman Ahmed",
+          "running_mate": "Alin Bababa Abdulkadir",
+          "party": "PDP",
+          "party_color": "#29b6f6",
+          "is_incumbent": false,
+          "photo_url": "https://media.neis.ng/candidate-photos/14/c62900/7f53e83a9d0bbadaff3c.jpg",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR4S4nGwpps50AjdpkRRA-mz4o16SeVVtafU6sOeFBN4g&s=10"
+        },
+        {
+          "candidate_id": 62901,
+          "full_name": "Umar Shehu Buba",
+          "running_mate": "Aliyu Tijjani Mohammed",
+          "party": "PRP",
+          "party_color": "#5c6bc0",
+          "is_incumbent": false,
+          "photo_url": "https://media.neis.ng/candidate-photos/14/c62901/439cc0441d1991c943cd.jpg",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSqjSQvgmFlnnC0lta3VrUhAcswCioNetB6IDO3LARSeQ&s=10"
+        },
+        {
+          "candidate_id": 62902,
+          "full_name": "Aliyu Umar A.g",
+          "running_mate": "Bello Buhari",
+          "party": "YPP",
+          "party_color": "#26c6da",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://ohmvtkybtroemevescxk.supabase.co/storage/v1/object/public/ypp-assets/eda43526e_IMG_3014.png"
+        },
+        {
+          "candidate_id": 62903,
+          "full_name": "Babageidam Lami",
+          "running_mate": "Aliyu Shafiu Garba",
+          "party": "ZLP",
+          "party_color": "#9400D3",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRKY0zGYvsYa3gHTqP4cHNNGc3RrXnt6CLCqvKK2-SZCg&s=10"
+        }
+      ]
+    },
+    "BE": {
+      "state_id": 1,
+      "state_name": "Benue",
+      "state_code": "BE",
+      "race_id": 1974,
+      "race_label": "2027 Benue State Governorship Election",
+      "election_date": "2027-02-06",
+      "candidates": [
+        {
+          "candidate_id": 73291,
+          "full_name": "Egbe Benson Ijachi",
+          "running_mate": "Ikpeme John",
+          "party": "A",
+          "party_color": "#008080",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://accordnigeria.com/wp-content/uploads/2026/04/cropped-accordnewlogo.jpeg"
+        },
+        {
+          "candidate_id": 73292,
+          "full_name": "Ochigbo Matthew Sunday",
+          "running_mate": "Ako Toyila Isaac",
+          "party": "NDP",
+          "party_color": "#888888",
+          "is_incumbent": false,
+          "photo_url": "https://media.neis.ng/candidate-photos/14/c73292/c3b15a801a26d2d1bc0e.jpg",
+          "party_logo_url": "https://inecnigeria.org/_nuxt/national-democratic-party_logo.B2wV2anp.jpg"
+        },
+        {
+          "candidate_id": 73293,
+          "full_name": "Hon Sebastine Tartenger",
+          "running_mate": "Oga Margaret",
+          "party": "SDP",
+          "party_color": "#ef5350",
+          "is_incumbent": false,
+          "photo_url": "https://media.neis.ng/candidate-photos/14/c73293/0e6d0e6fcb745d3e3290.jpg",
+          "party_logo_url": "https://sdpnigeria.com/_next/image?url=%2Fimages%2Flogo.png&w=128&q=75"
+        },
+        {
+          "candidate_id": 62904,
+          "full_name": "Hembe Iorwase Herman",
+          "running_mate": "Abba John Abba",
+          "party": "ADC",
+          "party_color": "#66bb6a",
+          "is_incumbent": false,
+          "photo_url": "https://media.neis.ng/candidate-photos/14/c62904/40da2e2bed4bcd960256.jpg",
+          "party_logo_url": "https://adcregistration.ng/assets/adc-logo-nZLw9IFj.png"
+        },
+        {
+          "candidate_id": 62905,
+          "full_name": "Nyibiam Kwaghshir",
+          "running_mate": "Abu Adanu",
+          "party": "ADP",
+          "party_color": "#8d6e63",
+          "is_incumbent": false,
+          "photo_url": "https://media.neis.ng/candidate-photos/14/c62905/460222fae595e7d19dd9.jpg",
+          "party_logo_url": "https://www.adp.ng/logo.png"
+        },
+        {
+          "candidate_id": 62906,
+          "full_name": "Alia Hyacinth Iormem",
+          "running_mate": "Ode Samuel",
+          "party": "APC",
+          "party_color": "#00A3E0",
+          "is_incumbent": false,
+          "photo_url": "https://media.neis.ng/candidate-photos/14/c62906/21737b800c71efb387a6.jpg",
+          "party_logo_url": "https://upload.wikimedia.org/wikipedia/en/2/23/All_Progressives_Congress_logo.png?utm_source=en.wikipedia.org&utm_campaign=index&utm_content=original"
+        },
+        {
+          "candidate_id": 62907,
+          "full_name": "Adagba D. Iorhen",
+          "running_mate": "Alade Ojonugwa Martha",
+          "party": "APM",
+          "party_color": "#800080",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTDwN8VgwwAf0pDRo0S2qU6kY6Dgbm-U4a1mMf7IU-tKQ&s=10"
+        },
+        {
+          "candidate_id": 62908,
+          "full_name": "Ujah Mercy Engole",
+          "running_mate": "Gwanger Samuel Kavnen",
+          "party": "APP",
+          "party_color": "#FF1493",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRTr8eDpWsNtg0hCHSlfhYAQIsfC0-Mpj9BtXW6SkE1&s=10"
+        },
+        {
+          "candidate_id": 62909,
+          "full_name": "Ochenehi Dominic",
+          "running_mate": "Omeji Ochoechi",
+          "party": "DLA",
+          "party_color": "#4B0082",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQQ6GBOLBk_4pt0le06w_bayc0tbppLlsK4iIwZqXh3SQ&s=10"
+        },
+        {
+          "candidate_id": 62910,
+          "full_name": "Byuan Mathias Terwase",
+          "running_mate": "Obetta Juliana",
+          "party": "LP",
+          "party_color": "#ff6f00",
+          "is_incumbent": false,
+          "photo_url": "https://media.neis.ng/candidate-photos/14/c62910/657c3b083cc5d1e004da.jpg",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT3G2mLlzwN2Y8gr8_vy2xt8kWB7FhP9CDmzPo-cgoLtw&s"
+        },
+        {
+          "candidate_id": 62911,
+          "full_name": "Shija Terhemba",
+          "running_mate": "Edoh Raymond",
+          "party": "NDC",
+          "party_color": "#FF6347",
+          "is_incumbent": false,
+          "photo_url": "https://media.neis.ng/candidate-photos/14/c62911/cd60e61f4914264f2fd3.jpg",
+          "party_logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/06/Nigeria_Democratic_Party_Logo.jpg/250px-Nigeria_Democratic_Party_Logo.jpg?utm_source=en.wikipedia.org&utm_campaign=parser&utm_content=thumbnail"
+        },
+        {
+          "candidate_id": 62912,
+          "full_name": "Wombo Terese Paul",
+          "running_mate": "Ogbu Pius Ogbu",
+          "party": "NRM",
+          "party_color": "#008000",
+          "is_incumbent": false,
+          "photo_url": "https://media.neis.ng/candidate-photos/14/c62912/0842c463ad5b4c3165ec.jpg",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSD7vspgkXtMwiYmls1Lk59aPyBJjymNpeDqKQ1zXPrwA&s=10"
+        },
+        {
+          "candidate_id": 62913,
+          "full_name": "Aondoakaa Michael Kaase",
+          "running_mate": "Ogbenjuwa Oyije",
+          "party": "PDP",
+          "party_color": "#29b6f6",
+          "is_incumbent": false,
+          "photo_url": "https://media.neis.ng/candidate-photos/14/c62913/0aeff4cb6b4163eb6e15.jpg",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR4S4nGwpps50AjdpkRRA-mz4o16SeVVtafU6sOeFBN4g&s=10"
+        },
+        {
+          "candidate_id": 62914,
+          "full_name": "Chenge Roseline Ada",
+          "running_mate": "Ibu Emmanuel Gwaza",
+          "party": "PRP",
+          "party_color": "#5c6bc0",
+          "is_incumbent": false,
+          "photo_url": "https://media.neis.ng/candidate-photos/14/c62914/a1bce0db70abc4700002.jpg",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSqjSQvgmFlnnC0lta3VrUhAcswCioNetB6IDO3LARSeQ&s=10"
+        },
+        {
+          "candidate_id": 62915,
+          "full_name": "Ogbe Simon Ocheme",
+          "running_mate": "Gboko Robert",
+          "party": "ZLP",
+          "party_color": "#9400D3",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRKY0zGYvsYa3gHTqP4cHNNGc3RrXnt6CLCqvKK2-SZCg&s=10"
+        }
+      ]
+    },
+    "BO": {
+      "state_id": 10,
+      "state_name": "Borno",
+      "state_code": "BO",
+      "race_id": 1981,
+      "race_label": "2027 Borno State Governorship Election",
+      "election_date": "2027-02-06",
+      "candidates": [
+        {
+          "candidate_id": 73290,
+          "full_name": "Musa Mohammed Buni",
+          "running_mate": "Ramatu Maina Mohammed",
+          "party": "A",
+          "party_color": "#008080",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://accordnigeria.com/wp-content/uploads/2026/04/cropped-accordnewlogo.jpeg"
+        },
+        {
+          "candidate_id": 62917,
+          "full_name": "Babagana Buhari",
+          "running_mate": "Biu Abdulmalik Bulama",
+          "party": "ADC",
+          "party_color": "#66bb6a",
+          "is_incumbent": false,
+          "photo_url": "https://media.neis.ng/candidate-photos/14/c62917/c73051833503e66bfa94.jpg",
+          "party_logo_url": "https://adcregistration.ng/assets/adc-logo-nZLw9IFj.png"
+        },
+        {
+          "candidate_id": 62918,
+          "full_name": "Monguno Rufai Alhaji",
+          "running_mate": "Abdullahi Fatima Umar",
+          "party": "ADP",
+          "party_color": "#8d6e63",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://www.adp.ng/logo.png"
+        },
+        {
+          "candidate_id": 62919,
+          "full_name": "Gubio Alhaji Mustapha",
+          "running_mate": "Isa Ali Abdullahi",
+          "party": "APC",
+          "party_color": "#00A3E0",
+          "is_incumbent": false,
+          "photo_url": "https://media.neis.ng/candidate-photos/14/c62919/e5e8773a9d59ebc2866d.jpg",
+          "party_logo_url": "https://upload.wikimedia.org/wikipedia/en/2/23/All_Progressives_Congress_logo.png?utm_source=en.wikipedia.org&utm_campaign=index&utm_content=original"
+        },
+        {
+          "candidate_id": 62920,
+          "full_name": "Ahmad Tijjani Isah",
+          "running_mate": "Bala Usman",
+          "party": "APM",
+          "party_color": "#800080",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTDwN8VgwwAf0pDRo0S2qU6kY6Dgbm-U4a1mMf7IU-tKQ&s=10"
+        },
+        {
+          "candidate_id": 62921,
+          "full_name": "Garga Bukar",
+          "running_mate": "Musa Karub Jidda",
+          "party": "APP",
+          "party_color": "#FF1493",
+          "is_incumbent": false,
+          "photo_url": "https://media.neis.ng/candidate-photos/14/c62921/a4cd9eb9604c5a97e6e9.jpg",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRTr8eDpWsNtg0hCHSlfhYAQIsfC0-Mpj9BtXW6SkE1&s=10"
+        },
+        {
+          "candidate_id": 62922,
+          "full_name": "Konto Umar",
+          "running_mate": "Mamman Habu",
+          "party": "LP",
+          "party_color": "#ff6f00",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT3G2mLlzwN2Y8gr8_vy2xt8kWB7FhP9CDmzPo-cgoLtw&s"
+        },
+        {
+          "candidate_id": 62923,
+          "full_name": "Ibrahim Sanusi Kashim",
+          "running_mate": "Ali Bala Abubakar",
+          "party": "NDC",
+          "party_color": "#FF6347",
+          "is_incumbent": false,
+          "photo_url": "https://media.neis.ng/candidate-photos/14/c62923/b76028ba42fb6466fa39.jpg",
+          "party_logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/06/Nigeria_Democratic_Party_Logo.jpg/250px-Nigeria_Democratic_Party_Logo.jpg?utm_source=en.wikipedia.org&utm_campaign=parser&utm_content=thumbnail"
+        },
+        {
+          "candidate_id": 62924,
+          "full_name": "Muhammad Bukar",
+          "running_mate": "Ahmodu Sheriff",
+          "party": "NNPP",
+          "party_color": "#ab47bc",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRvh1gcbMzKLFtdpxzg8ioLJerOh8VCapAo8oRMOryGzQ&s=10"
+        },
+        {
+          "candidate_id": 62925,
+          "full_name": "Mustapha Umar Mustapha",
+          "running_mate": "Mohammed Isah Biu",
+          "party": "NRM",
+          "party_color": "#008000",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSD7vspgkXtMwiYmls1Lk59aPyBJjymNpeDqKQ1zXPrwA&s=10"
+        },
+        {
+          "candidate_id": 62926,
+          "full_name": "Abba-Gana Ibrahim Baba",
+          "running_mate": "Mustapha Aliyu Maina Ibrahim",
+          "party": "PDP",
+          "party_color": "#29b6f6",
+          "is_incumbent": false,
+          "photo_url": "https://media.neis.ng/candidate-photos/14/c62926/16eae129a56d5bb59188.jpg",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR4S4nGwpps50AjdpkRRA-mz4o16SeVVtafU6sOeFBN4g&s=10"
+        },
+        {
+          "candidate_id": 62927,
+          "full_name": "Abba Alhaji Modu",
+          "running_mate": "Usman Abubakar Maikobi",
+          "party": "SDP",
+          "party_color": "#ef5350",
+          "is_incumbent": false,
+          "photo_url": "https://media.neis.ng/candidate-photos/14/c62927/dde085e0c4456a3fec78.jpg",
+          "party_logo_url": "https://sdpnigeria.com/_next/image?url=%2Fimages%2Flogo.png&w=128&q=75"
+        },
+        {
+          "candidate_id": 62928,
+          "full_name": "Abdulhakeem Muhammad",
+          "running_mate": "Sulum Adam Modu",
+          "party": "ZLP",
+          "party_color": "#9400D3",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRKY0zGYvsYa3gHTqP4cHNNGc3RrXnt6CLCqvKK2-SZCg&s=10"
+        }
+      ]
+    },
+    "CR": {
+      "state_id": 28,
+      "state_name": "Cross River",
+      "state_code": "CR",
+      "race_id": 1996,
+      "race_label": "2027 Cross River State Governorship Election",
+      "election_date": "2027-02-06",
+      "candidates": [
+        {
+          "candidate_id": 73302,
+          "full_name": "Nkoyo Toyo",
+          "running_mate": "Magam Dino Ntul",
+          "party": "ADC",
+          "party_color": "#66bb6a",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://adcregistration.ng/assets/adc-logo-nZLw9IFj.png"
+        },
+        {
+          "candidate_id": 73303,
+          "full_name": "Odey John Upan",
+          "running_mate": "Archibong Stella Charles",
+          "party": "NDC",
+          "party_color": "#FF6347",
+          "is_incumbent": false,
+          "photo_url": "https://media.neis.ng/candidate-photos/14/c73303/db02f4e284fc6e5e2641.jpg",
+          "party_logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/06/Nigeria_Democratic_Party_Logo.jpg/250px-Nigeria_Democratic_Party_Logo.jpg?utm_source=en.wikipedia.org&utm_campaign=parser&utm_content=thumbnail"
+        },
+        {
+          "candidate_id": 62929,
+          "full_name": "Ali Patrick",
+          "running_mate": "Ashipu Joseph Agaba",
+          "party": "AA",
+          "party_color": "#4682B4",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTrRkNqopAO8XMw27zEAItAN_SoguDIsU-C0ntl-f_3Fg&s=10"
+        },
+        {
+          "candidate_id": 62930,
+          "full_name": "Joelyne Ita Hogan-Bassey",
+          "running_mate": "Obeten Etta Onen",
+          "party": "ADP",
+          "party_color": "#8d6e63",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://www.adp.ng/logo.png"
+        },
+        {
+          "candidate_id": 62931,
+          "full_name": "Otu Bassey Edet",
+          "running_mate": "Odey Peter Agbe",
+          "party": "APC",
+          "party_color": "#00A3E0",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://upload.wikimedia.org/wikipedia/en/2/23/All_Progressives_Congress_logo.png?utm_source=en.wikipedia.org&utm_campaign=index&utm_content=original"
+        },
+        {
+          "candidate_id": 62932,
+          "full_name": "Esege Ntami Nkanu",
+          "running_mate": "Umeren Prince Emmanuel",
+          "party": "APM",
+          "party_color": "#800080",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTDwN8VgwwAf0pDRo0S2qU6kY6Dgbm-U4a1mMf7IU-tKQ&s=10"
+        },
+        {
+          "candidate_id": 62933,
+          "full_name": "Nya Basil Bassey",
+          "running_mate": "Oshaka Mathias Egba",
+          "party": "APP",
+          "party_color": "#FF1493",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRTr8eDpWsNtg0hCHSlfhYAQIsfC0-Mpj9BtXW6SkE1&s=10"
+        },
+        {
+          "candidate_id": 62934,
+          "full_name": "Obu Ogar Osim",
+          "running_mate": "Unoh Ikoh",
+          "party": "LP",
+          "party_color": "#ff6f00",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT3G2mLlzwN2Y8gr8_vy2xt8kWB7FhP9CDmzPo-cgoLtw&s"
+        },
+        {
+          "candidate_id": 62935,
+          "full_name": "Chigbe Chioma Vivian",
+          "running_mate": "Etim Offiong Effiong",
+          "party": "NRM",
+          "party_color": "#008000",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSD7vspgkXtMwiYmls1Lk59aPyBJjymNpeDqKQ1zXPrwA&s=10"
+        },
+        {
+          "candidate_id": 62936,
+          "full_name": "Archibong Arthur Javis",
+          "running_mate": "Eba Alphonsus Ogar",
+          "party": "PDP",
+          "party_color": "#29b6f6",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR4S4nGwpps50AjdpkRRA-mz4o16SeVVtafU6sOeFBN4g&s=10"
+        }
+      ]
+    },
+    "DE": {
+      "state_id": 29,
+      "state_name": "Delta",
+      "state_code": "DE",
+      "race_id": 1997,
+      "race_label": "2027 Delta State Governorship Election",
+      "election_date": "2027-02-06",
+      "candidates": [
+        {
+          "candidate_id": 73243,
+          "full_name": "Obi Ijeomah Frederick",
+          "running_mate": "Ikezume Obakore Testimony",
+          "party": "A",
+          "party_color": "#008080",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://accordnigeria.com/wp-content/uploads/2026/04/cropped-accordnewlogo.jpeg"
+        },
+        {
+          "candidate_id": 73244,
+          "full_name": "Itokwe Simon Ekaghogho",
+          "running_mate": "Asuebi Johnson",
+          "party": "AA",
+          "party_color": "#4682B4",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTrRkNqopAO8XMw27zEAItAN_SoguDIsU-C0ntl-f_3Fg&s=10"
+        },
+        {
+          "candidate_id": 73245,
+          "full_name": "Eshor Omozojie Isaac",
+          "running_mate": "Oromoni Clement Lucky",
+          "party": "AAC",
+          "party_color": "#FF4500",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://aacparty.com/images/logo.svg"
+        },
+        {
+          "candidate_id": 73246,
+          "full_name": "Ogboru Ovedje Great",
+          "running_mate": "Ejidoh Chinwe Regina",
+          "party": "ADC",
+          "party_color": "#66bb6a",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://adcregistration.ng/assets/adc-logo-nZLw9IFj.png"
+        },
+        {
+          "candidate_id": 73247,
+          "full_name": "Egboh Michael Uwaejenume",
+          "running_mate": "Okoro Elias Ogheneochuko",
+          "party": "ADP",
+          "party_color": "#8d6e63",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://www.adp.ng/logo.png"
+        },
+        {
+          "candidate_id": 73248,
+          "full_name": "Oborevwori Sheriff Francis Orohwedor",
+          "running_mate": "Onyeme Monday",
+          "party": "APC",
+          "party_color": "#00A3E0",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://upload.wikimedia.org/wikipedia/en/2/23/All_Progressives_Congress_logo.png?utm_source=en.wikipedia.org&utm_campaign=index&utm_content=original"
+        },
+        {
+          "candidate_id": 73249,
+          "full_name": "Ndidi Andrew Chukwudi",
+          "running_mate": "Shenuwa Blessing",
+          "party": "APM",
+          "party_color": "#800080",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTDwN8VgwwAf0pDRo0S2qU6kY6Dgbm-U4a1mMf7IU-tKQ&s=10"
+        },
+        {
+          "candidate_id": 73250,
+          "full_name": "Okolo Emeka Onyeamasife",
+          "running_mate": "Sawacha Eniyekediyerin",
+          "party": "APP",
+          "party_color": "#FF1493",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRTr8eDpWsNtg0hCHSlfhYAQIsfC0-Mpj9BtXW6SkE1&s=10"
+        },
+        {
+          "candidate_id": 73251,
+          "full_name": "Umudjane Sylvester",
+          "running_mate": "Oyibo Jeremiah",
+          "party": "BP",
+          "party_color": "#0000FF",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://boot.org.ng/images/boot_logo_2022_400px.png"
+        },
+        {
+          "candidate_id": 73252,
+          "full_name": "Omo-Idonor Gavin Freeborn",
+          "running_mate": "Okafor Tony",
+          "party": "DLA",
+          "party_color": "#4B0082",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQQ6GBOLBk_4pt0le06w_bayc0tbppLlsK4iIwZqXh3SQ&s=10"
+        },
+        {
+          "candidate_id": 73253,
+          "full_name": "James Esther",
+          "running_mate": "Odafe Ahworegba Alex",
+          "party": "LP",
+          "party_color": "#ff6f00",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT3G2mLlzwN2Y8gr8_vy2xt8kWB7FhP9CDmzPo-cgoLtw&s"
+        },
+        {
+          "candidate_id": 73254,
+          "full_name": "Iyovwaye Chris",
+          "running_mate": "Ossai Godwin Osumili",
+          "party": "NDC",
+          "party_color": "#FF6347",
+          "is_incumbent": false,
+          "photo_url": "https://media.neis.ng/candidate-photos/14/c73254/7d33b2f43d2e060c2583.jpg",
+          "party_logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/06/Nigeria_Democratic_Party_Logo.jpg/250px-Nigeria_Democratic_Party_Logo.jpg?utm_source=en.wikipedia.org&utm_campaign=parser&utm_content=thumbnail"
+        },
+        {
+          "candidate_id": 73255,
+          "full_name": "Henry Francis Ofubu",
+          "running_mate": "Amakpo Elohor Maureen",
+          "party": "NNPP",
+          "party_color": "#ab47bc",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRvh1gcbMzKLFtdpxzg8ioLJerOh8VCapAo8oRMOryGzQ&s=10"
+        },
+        {
+          "candidate_id": 73256,
+          "full_name": "Mrakpor Peter Adogbejire",
+          "running_mate": "Agbabi Onyeka Fidelis",
+          "party": "PDP",
+          "party_color": "#29b6f6",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR4S4nGwpps50AjdpkRRA-mz4o16SeVVtafU6sOeFBN4g&s=10"
+        },
+        {
+          "candidate_id": 73257,
+          "full_name": "Odigbo Ikechukwu Aloysius",
+          "running_mate": "Akpe Godwin Avwogua",
+          "party": "PRP",
+          "party_color": "#5c6bc0",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSqjSQvgmFlnnC0lta3VrUhAcswCioNetB6IDO3LARSeQ&s=10"
+        },
+        {
+          "candidate_id": 73258,
+          "full_name": "Obuseh Felix Ogechukwu",
+          "running_mate": "Tebekaemi David Permobowei",
+          "party": "SDP",
+          "party_color": "#ef5350",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://sdpnigeria.com/_next/image?url=%2Fimages%2Flogo.png&w=128&q=75"
+        },
+        {
+          "candidate_id": 73259,
+          "full_name": "Denila Joshua Akporowho",
+          "running_mate": "Olomu Ngozi Blessing",
+          "party": "YPP",
+          "party_color": "#26ab60",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSeYqcVSog3DrRUElwG9XL1CpPnE57AN7tQyntOEyp9Ww&s",
+          "official_party": "YP"
+        },
+        {
+          "candidate_id": 73260,
+          "full_name": "Nkwoala Emeka Mathias",
+          "running_mate": "Abele Heartrest Nonso",
+          "party": "ZLP",
+          "party_color": "#9400D3",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRKY0zGYvsYa3gHTqP4cHNNGc3RrXnt6CLCqvKK2-SZCg&s=10"
+        }
+      ]
+    },
+    "EB": {
+      "state_id": 23,
+      "state_name": "Ebonyi",
+      "state_code": "EB",
+      "race_id": 1993,
+      "race_label": "2027 Ebonyi State Governorship Election",
+      "election_date": "2027-02-06",
+      "candidates": [
+        {
+          "candidate_id": 62937,
+          "full_name": "Ukpai Mba Udeh",
+          "running_mate": "Onwe Daniel Ede",
+          "party": "ADC",
+          "party_color": "#66bb6a",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://adcregistration.ng/assets/adc-logo-nZLw9IFj.png"
+        },
+        {
+          "candidate_id": 62938,
+          "full_name": "Okorie Ogochukwu",
+          "running_mate": "Igwe Joel",
+          "party": "ADP",
+          "party_color": "#8d6e63",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://www.adp.ng/logo.png"
+        },
+        {
+          "candidate_id": 62939,
+          "full_name": "Nwifuru Ogbonna Francis",
+          "running_mate": "Obila Patricia Onyemaechi",
+          "party": "APC",
+          "party_color": "#00A3E0",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://upload.wikimedia.org/wikipedia/en/2/23/All_Progressives_Congress_logo.png?utm_source=en.wikipedia.org&utm_campaign=index&utm_content=original"
+        },
+        {
+          "candidate_id": 62940,
+          "full_name": "Nwodom Lucy Chinwe",
+          "running_mate": "Aluu Ogbonnaya Terry",
+          "party": "APGA",
+          "party_color": "#ffc107",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://officialapga.ng/apga-logo-new.png"
+        },
+        {
+          "candidate_id": 62941,
+          "full_name": "Nwankwo Martha Ebere",
+          "running_mate": "Naza Christian Iruka",
+          "party": "APP",
+          "party_color": "#FF1493",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRTr8eDpWsNtg0hCHSlfhYAQIsfC0-Mpj9BtXW6SkE1&s=10"
+        },
+        {
+          "candidate_id": 62942,
+          "full_name": "Ubasinachi Destiny Chimeremeze",
+          "running_mate": "Ofoke Onyekachi Kingsley",
+          "party": "DLA",
+          "party_color": "#4B0082",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQQ6GBOLBk_4pt0le06w_bayc0tbppLlsK4iIwZqXh3SQ&s=10"
+        },
+        {
+          "candidate_id": 62943,
+          "full_name": "Eze Oko Splendour",
+          "running_mate": "Nwede Joshua Igwebuike",
+          "party": "LP",
+          "party_color": "#ff6f00",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT3G2mLlzwN2Y8gr8_vy2xt8kWB7FhP9CDmzPo-cgoLtw&s"
+        },
+        {
+          "candidate_id": 62944,
+          "full_name": "Igwe Nwagu Paulinus",
+          "running_mate": "Uka Chris Ndubuisi",
+          "party": "NDC",
+          "party_color": "#FF6347",
+          "is_incumbent": false,
+          "photo_url": "https://media.neis.ng/candidate-photos/14/c62944/56b467ef8f48ab787a56.jpg",
+          "party_logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/06/Nigeria_Democratic_Party_Logo.jpg/250px-Nigeria_Democratic_Party_Logo.jpg?utm_source=en.wikipedia.org&utm_campaign=parser&utm_content=thumbnail"
+        },
+        {
+          "candidate_id": 62945,
+          "full_name": "Ojeogu Ifeanyi Stephen",
+          "running_mate": "Nnoruka Oluchi Faith",
+          "party": "NNPP",
+          "party_color": "#ab47bc",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRvh1gcbMzKLFtdpxzg8ioLJerOh8VCapAo8oRMOryGzQ&s=10"
+        },
+        {
+          "candidate_id": 62946,
+          "full_name": "Chukwuma Odii Ifeanyi",
+          "running_mate": "Mgbebu Patrick Nworu",
+          "party": "PDP",
+          "party_color": "#29b6f6",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR4S4nGwpps50AjdpkRRA-mz4o16SeVVtafU6sOeFBN4g&s=10"
+        },
+        {
+          "candidate_id": 62947,
+          "full_name": "Agbo Kingsley Obinna",
+          "running_mate": "Udogu Susan",
+          "party": "SDP",
+          "party_color": "#ef5350",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://sdpnigeria.com/_next/image?url=%2Fimages%2Flogo.png&w=128&q=75"
+        },
+        {
+          "candidate_id": 62948,
+          "full_name": "Nwinyinya Juliet",
+          "running_mate": "Nwali Nkiruka",
+          "party": "ZLP",
+          "party_color": "#9400D3",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRKY0zGYvsYa3gHTqP4cHNNGc3RrXnt6CLCqvKK2-SZCg&s=10"
+        }
+      ]
+    },
+    "EN": {
+      "state_id": 24,
+      "state_name": "Enugu",
+      "state_code": "EN",
+      "race_id": 1994,
+      "race_label": "2027 Enugu State Governorship Election",
+      "election_date": "2027-02-06",
+      "candidates": [
+        {
+          "candidate_id": 62949,
+          "full_name": "Alor Edwin Ikechukwu",
+          "running_mate": "Owube Godwin Chukwudi",
+          "party": "A",
+          "party_color": "#008080",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://accordnigeria.com/wp-content/uploads/2026/04/cropped-accordnewlogo.jpeg"
+        },
+        {
+          "candidate_id": 62950,
+          "full_name": "Ocho Obodoeze Chukwuma",
+          "running_mate": "Dilioha Angela Mertumbu",
+          "party": "ADC",
+          "party_color": "#66bb6a",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://adcregistration.ng/assets/adc-logo-nZLw9IFj.png"
+        },
+        {
+          "candidate_id": 62951,
+          "full_name": "Ayogu Sam Ayogu",
+          "running_mate": "Okechukwu Chetachi Maureen",
+          "party": "ADP",
+          "party_color": "#8d6e63",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://www.adp.ng/logo.png"
+        },
+        {
+          "candidate_id": 62952,
+          "full_name": "Mbah Peter Ndubuisi",
+          "running_mate": "Ossai Ifeanyi Martins",
+          "party": "APC",
+          "party_color": "#00A3E0",
+          "is_incumbent": false,
+          "photo_url": "https://media.neis.ng/candidate-photos/14/c62952/fb09ae4007807d11281f.jpg",
+          "party_logo_url": "https://upload.wikimedia.org/wikipedia/en/2/23/All_Progressives_Congress_logo.png?utm_source=en.wikipedia.org&utm_campaign=index&utm_content=original"
+        },
+        {
+          "candidate_id": 62953,
+          "full_name": "Ikeh Ken",
+          "running_mate": "Christian Chimezie Omeh",
+          "party": "APM",
+          "party_color": "#800080",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTDwN8VgwwAf0pDRo0S2qU6kY6Dgbm-U4a1mMf7IU-tKQ&s=10"
+        },
+        {
+          "candidate_id": 62954,
+          "full_name": "Ani Afamefuna Samuel",
+          "running_mate": "Idokoh Nelson Ndudi",
+          "party": "APP",
+          "party_color": "#FF1493",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRTr8eDpWsNtg0hCHSlfhYAQIsfC0-Mpj9BtXW6SkE1&s=10"
+        },
+        {
+          "candidate_id": 62955,
+          "full_name": "Nnamani Obioma Nnaemeka",
+          "running_mate": "Ikenta Chinwendu Perpetual",
+          "party": "BP",
+          "party_color": "#0000FF",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://boot.org.ng/images/boot_logo_2022_400px.png"
+        },
+        {
+          "candidate_id": 62956,
+          "full_name": "Ugwu Nnamdi",
+          "running_mate": "Omaga Gerald Chukwuka",
+          "party": "DLA",
+          "party_color": "#4B0082",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQQ6GBOLBk_4pt0le06w_bayc0tbppLlsK4iIwZqXh3SQ&s=10"
+        },
+        {
+          "candidate_id": 62957,
+          "full_name": "Ugwu Okwudilichukwu Chukwudera",
+          "running_mate": "Asogwa Eluma Kennedy",
+          "party": "LP",
+          "party_color": "#ff6f00",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT3G2mLlzwN2Y8gr8_vy2xt8kWB7FhP9CDmzPo-cgoLtw&s"
+        },
+        {
+          "candidate_id": 62958,
+          "full_name": "Ohaa Chinyeaka Christian",
+          "running_mate": "Omeje Frank Okenwa",
+          "party": "NDC",
+          "party_color": "#FF6347",
+          "is_incumbent": false,
+          "photo_url": "https://media.neis.ng/candidate-photos/14/c62958/bb33396bc892d5d4264b.jpg",
+          "party_logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/06/Nigeria_Democratic_Party_Logo.jpg/250px-Nigeria_Democratic_Party_Logo.jpg?utm_source=en.wikipedia.org&utm_campaign=parser&utm_content=thumbnail"
+        },
+        {
+          "candidate_id": 62959,
+          "full_name": "J. Nnaji",
+          "running_mate": "Obeta David Uchenna",
+          "party": "NNPP",
+          "party_color": "#ab47bc",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRvh1gcbMzKLFtdpxzg8ioLJerOh8VCapAo8oRMOryGzQ&s=10"
+        },
+        {
+          "candidate_id": 62960,
+          "full_name": "Okonkwo Christopher Ndubuisi",
+          "running_mate": "Nwabuisi Uchenna",
+          "party": "NRM",
+          "party_color": "#008000",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSD7vspgkXtMwiYmls1Lk59aPyBJjymNpeDqKQ1zXPrwA&s=10"
+        },
+        {
+          "candidate_id": 62961,
+          "full_name": "Nnaji Uchechukwu Geoffrey",
+          "running_mate": "Ngwu Robert Ogbonna",
+          "party": "PDP",
+          "party_color": "#29b6f6",
+          "is_incumbent": false,
+          "photo_url": "https://media.neis.ng/candidate-photos/14/c62961/ced3dbbe42a0060a2899.jpg",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR4S4nGwpps50AjdpkRRA-mz4o16SeVVtafU6sOeFBN4g&s=10"
+        },
+        {
+          "candidate_id": 62962,
+          "full_name": "Iloka Friday",
+          "running_mate": "Ogbodo Patience",
+          "party": "SDP",
+          "party_color": "#ef5350",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://sdpnigeria.com/_next/image?url=%2Fimages%2Flogo.png&w=128&q=75"
+        },
+        {
+          "candidate_id": 62963,
+          "full_name": "Udeani Anthony Ifeanyi",
+          "running_mate": "Nwachukwu Gloria",
+          "party": "YPP",
+          "party_color": "#26c6da",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://ohmvtkybtroemevescxk.supabase.co/storage/v1/object/public/ypp-assets/eda43526e_IMG_3014.png"
+        },
+        {
+          "candidate_id": 62964,
+          "full_name": "Ugwoke Elvis Chinazam",
+          "running_mate": "Uchechi Lucy",
+          "party": "ZLP",
+          "party_color": "#9400D3",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRKY0zGYvsYa3gHTqP4cHNNGc3RrXnt6CLCqvKK2-SZCg&s=10"
+        }
+      ]
+    },
+    "GO": {
+      "state_id": 11,
+      "state_name": "Gombe",
+      "state_code": "GO",
+      "race_id": 1982,
+      "race_label": "2027 Gombe State Governorship Election",
+      "election_date": "2027-02-06",
+      "candidates": [
+        {
+          "candidate_id": 73287,
+          "full_name": "Zakariya Adamu",
+          "running_mate": "Danladi Daniel",
+          "party": "AA",
+          "party_color": "#4682B4",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTrRkNqopAO8XMw27zEAItAN_SoguDIsU-C0ntl-f_3Fg&s=10"
+        },
+        {
+          "candidate_id": 73288,
+          "full_name": "Ibrahim Isa Ali",
+          "running_mate": "Haruna Ahmadu Hasan",
+          "party": "PDP",
+          "party_color": "#29b6f6",
+          "is_incumbent": false,
+          "photo_url": "https://media.neis.ng/candidate-photos/14/c73288/fdddd5197426a0e96dc6.jpg",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR4S4nGwpps50AjdpkRRA-mz4o16SeVVtafU6sOeFBN4g&s=10"
+        },
+        {
+          "candidate_id": 73289,
+          "full_name": "Alkali Victor",
+          "running_mate": "Laima Samaila Ibrahim",
+          "party": "YPP",
+          "party_color": "#26c6da",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://ohmvtkybtroemevescxk.supabase.co/storage/v1/object/public/ypp-assets/eda43526e_IMG_3014.png"
+        },
+        {
+          "candidate_id": 62965,
+          "full_name": "Madaki Auwal Haruna",
+          "running_mate": "Usman Muhammad Adamu",
+          "party": "A",
+          "party_color": "#008080",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://accordnigeria.com/wp-content/uploads/2026/04/cropped-accordnewlogo.jpeg"
+        },
+        {
+          "candidate_id": 62966,
+          "full_name": "Benson Bobo Bagwiba",
+          "running_mate": "Umar Yahaya",
+          "party": "AAC",
+          "party_color": "#FF4500",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://aacparty.com/images/logo.svg"
+        },
+        {
+          "candidate_id": 62967,
+          "full_name": "Bala Bello",
+          "running_mate": "Aliyu Ngolmo Poyilma",
+          "party": "ADC",
+          "party_color": "#66bb6a",
+          "is_incumbent": false,
+          "photo_url": "https://media.neis.ng/candidate-photos/14/c62967/8db1c9808e4ecd71eef5.jpg",
+          "party_logo_url": "https://adcregistration.ng/assets/adc-logo-nZLw9IFj.png"
+        },
+        {
+          "candidate_id": 62968,
+          "full_name": "Adeh Nuhu Milah",
+          "running_mate": "Mohammed Abdullahi",
+          "party": "ADP",
+          "party_color": "#8d6e63",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://www.adp.ng/logo.png"
+        },
+        {
+          "candidate_id": 62969,
+          "full_name": "Gwamna Jamil Isyaku",
+          "running_mate": "Balah Adams",
+          "party": "APC",
+          "party_color": "#00A3E0",
+          "is_incumbent": false,
+          "photo_url": "https://media.neis.ng/candidate-photos/14/c62969/52e74a11fbd2f4efed14.jpg",
+          "party_logo_url": "https://upload.wikimedia.org/wikipedia/en/2/23/All_Progressives_Congress_logo.png?utm_source=en.wikipedia.org&utm_campaign=index&utm_content=original"
+        },
+        {
+          "candidate_id": 62970,
+          "full_name": "Lemela Lenos Silas",
+          "running_mate": "Lawan Wadaji Umar",
+          "party": "APM",
+          "party_color": "#800080",
+          "is_incumbent": false,
+          "photo_url": "https://media.neis.ng/candidate-photos/14/c62970/2e361322b8cd140fc5e4.jpg",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTDwN8VgwwAf0pDRo0S2qU6kY6Dgbm-U4a1mMf7IU-tKQ&s=10"
+        },
+        {
+          "candidate_id": 62971,
+          "full_name": "Yahaya Bappaji",
+          "running_mate": "Adamu Hassan Ibrahim",
+          "party": "APP",
+          "party_color": "#FF1493",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRTr8eDpWsNtg0hCHSlfhYAQIsfC0-Mpj9BtXW6SkE1&s=10"
+        },
+        {
+          "candidate_id": 62972,
+          "full_name": "Sani Muhammad",
+          "running_mate": "Samuel Joy",
+          "party": "DLA",
+          "party_color": "#4B0082",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQQ6GBOLBk_4pt0le06w_bayc0tbppLlsK4iIwZqXh3SQ&s=10"
+        },
+        {
+          "candidate_id": 62973,
+          "full_name": "Muazu Zubairu Halilu",
+          "running_mate": "Defle Burga",
+          "party": "LP",
+          "party_color": "#ff6f00",
+          "is_incumbent": false,
+          "photo_url": "https://media.neis.ng/candidate-photos/14/c62973/7bb9e0382d66307986fa.jpg",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT3G2mLlzwN2Y8gr8_vy2xt8kWB7FhP9CDmzPo-cgoLtw&s"
+        },
+        {
+          "candidate_id": 62974,
+          "full_name": "Ardo Babayo Kumo",
+          "running_mate": "Umaru Sunday",
+          "party": "NDC",
+          "party_color": "#FF6347",
+          "is_incumbent": false,
+          "photo_url": "https://media.neis.ng/candidate-photos/14/c62974/5c0e3782dee5af8d2c0e.jpg",
+          "party_logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/06/Nigeria_Democratic_Party_Logo.jpg/250px-Nigeria_Democratic_Party_Logo.jpg?utm_source=en.wikipedia.org&utm_campaign=parser&utm_content=thumbnail"
+        },
+        {
+          "candidate_id": 62975,
+          "full_name": "Aliyu Adamu Danmacca",
+          "running_mate": "Sulaiman Mariyatu Aliyu",
+          "party": "NDP",
+          "party_color": "#888888",
+          "is_incumbent": false,
+          "photo_url": "https://media.neis.ng/candidate-photos/14/c62975/98a64f4d7f1c099c99c0.jpg",
+          "party_logo_url": "https://inecnigeria.org/_nuxt/national-democratic-party_logo.B2wV2anp.jpg"
+        },
+        {
+          "candidate_id": 62976,
+          "full_name": "Abdullahi Maikano Umar",
+          "running_mate": "Victor Iliya Jatau",
+          "party": "NNPP",
+          "party_color": "#ab47bc",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRvh1gcbMzKLFtdpxzg8ioLJerOh8VCapAo8oRMOryGzQ&s=10"
+        },
+        {
+          "candidate_id": 62977,
+          "full_name": "Yahya Bashir",
+          "running_mate": "Sulaiman Kumo Mohammed",
+          "party": "NRM",
+          "party_color": "#008000",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSD7vspgkXtMwiYmls1Lk59aPyBJjymNpeDqKQ1zXPrwA&s=10"
+        },
+        {
+          "candidate_id": 62978,
+          "full_name": "Ibrahim Abubakar Jalo",
+          "running_mate": "Anthony Augustine Maidaka",
+          "party": "PRP",
+          "party_color": "#5c6bc0",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSqjSQvgmFlnnC0lta3VrUhAcswCioNetB6IDO3LARSeQ&s=10"
+        },
+        {
+          "candidate_id": 62979,
+          "full_name": "Ma'aji Adamu Muhammed",
+          "running_mate": "Magaji Ibrahim",
+          "party": "SDP",
+          "party_color": "#ef5350",
+          "is_incumbent": false,
+          "photo_url": "https://media.neis.ng/candidate-photos/14/c62979/4dfe5335fb6d45ce7618.jpg",
+          "party_logo_url": "https://sdpnigeria.com/_next/image?url=%2Fimages%2Flogo.png&w=128&q=75"
+        },
+        {
+          "candidate_id": 62980,
+          "full_name": "Gana Aliyu Muhammad",
+          "running_mate": "Garba Abdullahi",
+          "party": "ZLP",
+          "party_color": "#9400D3",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRKY0zGYvsYa3gHTqP4cHNNGc3RrXnt6CLCqvKK2-SZCg&s=10"
+        }
+      ]
+    },
+    "JI": {
+      "state_id": 14,
+      "state_name": "Jigawa",
+      "state_code": "JI",
+      "race_id": 1985,
+      "race_label": "2027 Jigawa State Governorship Election",
+      "election_date": "2027-02-06",
+      "candidates": [
+        {
+          "candidate_id": 73301,
+          "full_name": "Adamu Isah Bello",
+          "running_mate": "Yukub Fatima",
+          "party": "A",
+          "party_color": "#008080",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://accordnigeria.com/wp-content/uploads/2026/04/cropped-accordnewlogo.jpeg"
+        },
+        {
+          "candidate_id": 62981,
+          "full_name": "Usman Ismail",
+          "running_mate": "Tijjani Mustapha",
+          "party": "AA",
+          "party_color": "#4682B4",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTrRkNqopAO8XMw27zEAItAN_SoguDIsU-C0ntl-f_3Fg&s=10"
+        },
+        {
+          "candidate_id": 62982,
+          "full_name": "Sabo Mohammed Nakudu",
+          "running_mate": "Musa Ya'u Balarabe",
+          "party": "ADC",
+          "party_color": "#66bb6a",
+          "is_incumbent": false,
+          "photo_url": "https://media.neis.ng/candidate-photos/14/c62982/24878b18a8b6ec9d9134.jpg",
+          "party_logo_url": "https://adcregistration.ng/assets/adc-logo-nZLw9IFj.png"
+        },
+        {
+          "candidate_id": 62983,
+          "full_name": "Sulaiman Ibrahim",
+          "running_mate": "Ahmad Ali",
+          "party": "ADP",
+          "party_color": "#8d6e63",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://www.adp.ng/logo.png"
+        },
+        {
+          "candidate_id": 62984,
+          "full_name": "Namadi Umar A.",
+          "running_mate": "Usman Aminu",
+          "party": "APC",
+          "party_color": "#00A3E0",
+          "is_incumbent": false,
+          "photo_url": "https://media.neis.ng/candidate-photos/14/c62984/130ce2f963162a15cf42.jpg",
+          "party_logo_url": "https://upload.wikimedia.org/wikipedia/en/2/23/All_Progressives_Congress_logo.png?utm_source=en.wikipedia.org&utm_campaign=index&utm_content=original"
+        },
+        {
+          "candidate_id": 62985,
+          "full_name": "Yero Ahmed",
+          "running_mate": "Isiyaku Musa",
+          "party": "APGA",
+          "party_color": "#ffc107",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://officialapga.ng/apga-logo-new.png"
+        },
+        {
+          "candidate_id": 62986,
+          "full_name": "Umar Ahmad",
+          "running_mate": "Lawan Usman",
+          "party": "APM",
+          "party_color": "#800080",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTDwN8VgwwAf0pDRo0S2qU6kY6Dgbm-U4a1mMf7IU-tKQ&s=10"
+        },
+        {
+          "candidate_id": 62987,
+          "full_name": "Musa Mubarak",
+          "running_mate": "Suleman Abubakar",
+          "party": "APP",
+          "party_color": "#FF1493",
+          "is_incumbent": false,
+          "photo_url": "https://media.neis.ng/candidate-photos/14/c62987/1d5df8a127e2e2951cb2.jpg",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRTr8eDpWsNtg0hCHSlfhYAQIsfC0-Mpj9BtXW6SkE1&s=10"
+        },
+        {
+          "candidate_id": 62988,
+          "full_name": "Abdul'aziz Aminu",
+          "running_mate": "Muhammad Liman Aliyu",
+          "party": "LP",
+          "party_color": "#ff6f00",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT3G2mLlzwN2Y8gr8_vy2xt8kWB7FhP9CDmzPo-cgoLtw&s"
+        },
+        {
+          "candidate_id": 62989,
+          "full_name": "Dutse Aminu Sani",
+          "running_mate": "Babangida Haruna",
+          "party": "NDC",
+          "party_color": "#FF6347",
+          "is_incumbent": false,
+          "photo_url": "https://media.neis.ng/candidate-photos/14/c62989/d8d0cf25ea41221a343b.jpg",
+          "party_logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/06/Nigeria_Democratic_Party_Logo.jpg/250px-Nigeria_Democratic_Party_Logo.jpg?utm_source=en.wikipedia.org&utm_campaign=parser&utm_content=thumbnail"
+        },
+        {
+          "candidate_id": 62990,
+          "full_name": "Aminu Hassan Ibrahim",
+          "running_mate": "Bala Abbas",
+          "party": "NRM",
+          "party_color": "#008000",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSD7vspgkXtMwiYmls1Lk59aPyBJjymNpeDqKQ1zXPrwA&s=10"
+        },
+        {
+          "candidate_id": 62991,
+          "full_name": "Sule Mustapha Lamido",
+          "running_mate": "Tahir Muhammad Inuwa",
+          "party": "PDP",
+          "party_color": "#29b6f6",
+          "is_incumbent": false,
+          "photo_url": "https://media.neis.ng/candidate-photos/14/c62991/811e15e668972d10574e.jpg",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR4S4nGwpps50AjdpkRRA-mz4o16SeVVtafU6sOeFBN4g&s=10"
+        },
+        {
+          "candidate_id": 62992,
+          "full_name": "Ahmed Adamu Kaugama",
+          "running_mate": "Yasin Ibrahim Muhammad",
+          "party": "PRP",
+          "party_color": "#5c6bc0",
+          "is_incumbent": false,
+          "photo_url": "https://media.neis.ng/candidate-photos/14/c62992/9f0a7dd0cf4dc398472d.jpg",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSqjSQvgmFlnnC0lta3VrUhAcswCioNetB6IDO3LARSeQ&s=10"
+        },
+        {
+          "candidate_id": 62993,
+          "full_name": "Musa Namadori Garba",
+          "running_mate": "Akilu Yusuf",
+          "party": "SDP",
+          "party_color": "#ef5350",
+          "is_incumbent": false,
+          "photo_url": "https://media.neis.ng/candidate-photos/14/c62993/c36e02b15024210eee66.jpg",
+          "party_logo_url": "https://sdpnigeria.com/_next/image?url=%2Fimages%2Flogo.png&w=128&q=75"
+        }
+      ]
+    },
+    "KB": {
+      "state_id": 18,
+      "state_name": "Kebbi",
+      "state_code": "KB",
+      "race_id": 1989,
+      "race_label": "2027 Kebbi State Governorship Election",
+      "election_date": "2027-02-06",
+      "candidates": [
+        {
+          "candidate_id": 73300,
+          "full_name": "Muktar Faruk Alhaji",
+          "running_mate": "Ayuba Shamsudeen",
+          "party": "NDC",
+          "party_color": "#FF6347",
+          "is_incumbent": false,
+          "photo_url": "https://media.neis.ng/candidate-photos/14/c73300/f4cc94f82b03bd9c1a2a.jpg",
+          "party_logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/06/Nigeria_Democratic_Party_Logo.jpg/250px-Nigeria_Democratic_Party_Logo.jpg?utm_source=en.wikipedia.org&utm_campaign=parser&utm_content=thumbnail"
+        },
+        {
+          "candidate_id": 63038,
+          "full_name": "Muhammed Sani Abdullahi",
+          "running_mate": "Abdullahi Muhammed",
+          "party": "A",
+          "party_color": "#008080",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://accordnigeria.com/wp-content/uploads/2026/04/cropped-accordnewlogo.jpeg"
+        },
+        {
+          "candidate_id": 63039,
+          "full_name": "Garba Illo Kabiru",
+          "running_mate": "Sahabi Nill",
+          "party": "AA",
+          "party_color": "#4682B4",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTrRkNqopAO8XMw27zEAItAN_SoguDIsU-C0ntl-f_3Fg&s=10"
+        },
+        {
+          "candidate_id": 63040,
+          "full_name": "Nataala Nura",
+          "running_mate": "Hussaini Bala Muhammad",
+          "party": "AAC",
+          "party_color": "#FF4500",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://aacparty.com/images/logo.svg"
+        },
+        {
+          "candidate_id": 63041,
+          "full_name": "Malami Abubakar",
+          "running_mate": "Zagi Musa Mohammed",
+          "party": "ADC",
+          "party_color": "#66bb6a",
+          "is_incumbent": false,
+          "photo_url": "https://media.neis.ng/candidate-photos/14/c63041/508e73ad623ca3981234.jpg",
+          "party_logo_url": "https://adcregistration.ng/assets/adc-logo-nZLw9IFj.png"
+        },
+        {
+          "candidate_id": 63042,
+          "full_name": "Yahaya Ayuba",
+          "running_mate": "Jibrin Bala",
+          "party": "ADP",
+          "party_color": "#8d6e63",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://www.adp.ng/logo.png"
+        },
+        {
+          "candidate_id": 63043,
+          "full_name": "Idris Nasir",
+          "running_mate": "Mohammed Ibrahim",
+          "party": "APC",
+          "party_color": "#00A3E0",
+          "is_incumbent": false,
+          "photo_url": "https://media.neis.ng/candidate-photos/14/c63043/b51b6c86ce392647885b.jpg",
+          "party_logo_url": "https://upload.wikimedia.org/wikipedia/en/2/23/All_Progressives_Congress_logo.png?utm_source=en.wikipedia.org&utm_campaign=index&utm_content=original"
+        },
+        {
+          "candidate_id": 63044,
+          "full_name": "Abubakar Suru Abdullahi",
+          "running_mate": "Kabiru Haruna Muhammad",
+          "party": "APGA",
+          "party_color": "#ffc107",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://officialapga.ng/apga-logo-new.png"
+        },
+        {
+          "candidate_id": 63045,
+          "full_name": "Usman Kaoje Aliyu",
+          "running_mate": "Mohammed Fatima",
+          "party": "APM",
+          "party_color": "#800080",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTDwN8VgwwAf0pDRo0S2qU6kY6Dgbm-U4a1mMf7IU-tKQ&s=10"
+        },
+        {
+          "candidate_id": 63046,
+          "full_name": "Abdullahi Nasiru Maiyaki Illo",
+          "running_mate": "Hassan Joy Habiba",
+          "party": "APP",
+          "party_color": "#FF1493",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRTr8eDpWsNtg0hCHSlfhYAQIsfC0-Mpj9BtXW6SkE1&s=10"
+        },
+        {
+          "candidate_id": 63047,
+          "full_name": "Umar Isah",
+          "running_mate": "Musa Salai",
+          "party": "BP",
+          "party_color": "#0000FF",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://boot.org.ng/images/boot_logo_2022_400px.png"
+        },
+        {
+          "candidate_id": 63048,
+          "full_name": "Usman Aliyu",
+          "running_mate": "Mohammed Sabitu Saukia",
+          "party": "LP",
+          "party_color": "#ff6f00",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT3G2mLlzwN2Y8gr8_vy2xt8kWB7FhP9CDmzPo-cgoLtw&s"
+        },
+        {
+          "candidate_id": 63049,
+          "full_name": "Ahmadu Zumaru",
+          "running_mate": "Muhammad Zayyanu Abdullahi",
+          "party": "NDP",
+          "party_color": "#888888",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://inecnigeria.org/_nuxt/national-democratic-party_logo.B2wV2anp.jpg"
+        },
+        {
+          "candidate_id": 63050,
+          "full_name": "Umar Faruk",
+          "running_mate": "Mahdi Abubakar",
+          "party": "SDP",
+          "party_color": "#ef5350",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://sdpnigeria.com/_next/image?url=%2Fimages%2Flogo.png&w=128&q=75"
+        },
+        {
+          "candidate_id": 63051,
+          "full_name": "Basiru Musa",
+          "running_mate": "Hassan Yahaya Gezah",
+          "party": "ZLP",
+          "party_color": "#9400D3",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRKY0zGYvsYa3gHTqP4cHNNGc3RrXnt6CLCqvKK2-SZCg&s=10"
+        }
+      ]
+    },
+    "KD": {
+      "state_id": 15,
+      "state_name": "Kaduna",
+      "state_code": "KD",
+      "race_id": 1986,
+      "race_label": "2027 Kaduna State Governorship Election",
+      "election_date": "2027-02-06",
+      "candidates": [
+        {
+          "candidate_id": 73307,
+          "full_name": "Mohammed Jamilu",
+          "running_mate": "Muhammad Aliyu",
+          "party": "A",
+          "party_color": "#008080",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://accordnigeria.com/wp-content/uploads/2026/04/cropped-accordnewlogo.jpeg"
+        },
+        {
+          "candidate_id": 73308,
+          "full_name": "Mohammed Sani Abbas",
+          "running_mate": "Suleiman Jokthan Sabo",
+          "party": "NDC",
+          "party_color": "#FF6347",
+          "is_incumbent": false,
+          "photo_url": "https://media.neis.ng/candidate-photos/14/c73308/44c3a4a7b72a6fc8bd0a.jpg",
+          "party_logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/06/Nigeria_Democratic_Party_Logo.jpg/250px-Nigeria_Democratic_Party_Logo.jpg?utm_source=en.wikipedia.org&utm_campaign=parser&utm_content=thumbnail"
+        },
+        {
+          "candidate_id": 62994,
+          "full_name": "Adamu Alhaji Ahamed",
+          "running_mate": "Yakubu Emmaunel Yav",
+          "party": "AA",
+          "party_color": "#4682B4",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTrRkNqopAO8XMw27zEAItAN_SoguDIsU-C0ntl-f_3Fg&s=10"
+        },
+        {
+          "candidate_id": 62995,
+          "full_name": "Isa Mohammed Ashiru",
+          "running_mate": "Kantiok Irmiya Ishaku",
+          "party": "ADC",
+          "party_color": "#66bb6a",
+          "is_incumbent": false,
+          "photo_url": "https://media.neis.ng/candidate-photos/14/c62995/b8bbfedef96f7744e226.jpg",
+          "party_logo_url": "https://adcregistration.ng/assets/adc-logo-nZLw9IFj.png"
+        },
+        {
+          "candidate_id": 62996,
+          "full_name": "Solomon John Yayock",
+          "running_mate": "Mohammed Rahinatu",
+          "party": "ADP",
+          "party_color": "#8d6e63",
+          "is_incumbent": false,
+          "photo_url": "https://media.neis.ng/candidate-photos/14/c62996/5b737c51ebba2a5d625a.jpg",
+          "party_logo_url": "https://www.adp.ng/logo.png"
+        },
+        {
+          "candidate_id": 62997,
+          "full_name": "Sani Uba",
+          "running_mate": "Adams Jerry",
+          "party": "APC",
+          "party_color": "#00A3E0",
+          "is_incumbent": false,
+          "photo_url": "https://media.neis.ng/candidate-photos/14/c62997/090db09a79da9f5bdb24.jpg",
+          "party_logo_url": "https://upload.wikimedia.org/wikipedia/en/2/23/All_Progressives_Congress_logo.png?utm_source=en.wikipedia.org&utm_campaign=index&utm_content=original"
+        },
+        {
+          "candidate_id": 62998,
+          "full_name": "Tukur Rabiu",
+          "running_mate": "Silas Tanko Musa",
+          "party": "APGA",
+          "party_color": "#ffc107",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://officialapga.ng/apga-logo-new.png"
+        },
+        {
+          "candidate_id": 62999,
+          "full_name": "Haruna Yunusa Saeed",
+          "running_mate": "Ahmad Rufai Shehu",
+          "party": "APM",
+          "party_color": "#800080",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTDwN8VgwwAf0pDRo0S2qU6kY6Dgbm-U4a1mMf7IU-tKQ&s=10"
+        },
+        {
+          "candidate_id": 63000,
+          "full_name": "Chado Adamu Idrisu",
+          "running_mate": "Mustapha Shuaibu",
+          "party": "DLA",
+          "party_color": "#4B0082",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQQ6GBOLBk_4pt0le06w_bayc0tbppLlsK4iIwZqXh3SQ&s=10"
+        },
+        {
+          "candidate_id": 63001,
+          "full_name": "Rilwanu Muhammad Lawal",
+          "running_mate": "Esuga Faith Zainab",
+          "party": "LP",
+          "party_color": "#ff6f00",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT3G2mLlzwN2Y8gr8_vy2xt8kWB7FhP9CDmzPo-cgoLtw&s"
+        },
+        {
+          "candidate_id": 63002,
+          "full_name": "Ali Godday",
+          "running_mate": "Sani Uba Usman",
+          "party": "NDP",
+          "party_color": "#888888",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://inecnigeria.org/_nuxt/national-democratic-party_logo.B2wV2anp.jpg"
+        },
+        {
+          "candidate_id": 63003,
+          "full_name": "Abubakar Abdullahi",
+          "running_mate": "Abdullahi Salima Likko",
+          "party": "NNPP",
+          "party_color": "#ab47bc",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRvh1gcbMzKLFtdpxzg8ioLJerOh8VCapAo8oRMOryGzQ&s=10"
+        },
+        {
+          "candidate_id": 63004,
+          "full_name": "Kallah Yahaya Musa",
+          "running_mate": "Samuel Zippora Bijeh",
+          "party": "NRM",
+          "party_color": "#008000",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSD7vspgkXtMwiYmls1Lk59aPyBJjymNpeDqKQ1zXPrwA&s=10"
+        },
+        {
+          "candidate_id": 63005,
+          "full_name": "Bawa Shehu Usman",
+          "running_mate": "Adamu Amos Gandu",
+          "party": "PDP",
+          "party_color": "#29b6f6",
+          "is_incumbent": false,
+          "photo_url": "https://media.neis.ng/candidate-photos/14/c63005/7ab96a5f6df55bcbd58c.jpg",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR4S4nGwpps50AjdpkRRA-mz4o16SeVVtafU6sOeFBN4g&s=10"
+        },
+        {
+          "candidate_id": 63006,
+          "full_name": "Abdulfattah Muhammad Aminu",
+          "running_mate": "Abubakar Sani Tijjani",
+          "party": "PRP",
+          "party_color": "#5c6bc0",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSqjSQvgmFlnnC0lta3VrUhAcswCioNetB6IDO3LARSeQ&s=10"
+        },
+        {
+          "candidate_id": 63007,
+          "full_name": "Idris Adamu Abubakar",
+          "running_mate": "Shamaki Dorcas Arthus",
+          "party": "SDP",
+          "party_color": "#ef5350",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://sdpnigeria.com/_next/image?url=%2Fimages%2Flogo.png&w=128&q=75"
+        },
+        {
+          "candidate_id": 63008,
+          "full_name": "Mohammed Jamila",
+          "running_mate": "Ramson Nwoha",
+          "party": "YPP",
+          "party_color": "#26c6da",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://ohmvtkybtroemevescxk.supabase.co/storage/v1/object/public/ypp-assets/eda43526e_IMG_3014.png"
+        },
+        {
+          "candidate_id": 63009,
+          "full_name": "Makama Yahaya",
+          "running_mate": "Usman Abdulrahaham",
+          "party": "ZLP",
+          "party_color": "#9400D3",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRKY0zGYvsYa3gHTqP4cHNNGc3RrXnt6CLCqvKK2-SZCg&s=10"
+        }
+      ]
+    },
+    "KN": {
+      "state_id": 16,
+      "state_name": "Kano",
+      "state_code": "KN",
+      "race_id": 1987,
+      "race_label": "2027 Kano State Governorship Election",
+      "election_date": "2027-02-06",
+      "candidates": [
+        {
+          "candidate_id": 73305,
+          "full_name": "Muhammed Babayo Abdullahi",
+          "running_mate": "Zubairu Abdulkadir Musa",
+          "party": "NNPP",
+          "party_color": "#ab47bc",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRvh1gcbMzKLFtdpxzg8ioLJerOh8VCapAo8oRMOryGzQ&s=10"
+        },
+        {
+          "candidate_id": 73306,
+          "full_name": "Yakubu Uba",
+          "running_mate": "Badamasi Sulaiman",
+          "party": "YPP",
+          "party_color": "#26c6da",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://ohmvtkybtroemevescxk.supabase.co/storage/v1/object/public/ypp-assets/eda43526e_IMG_3014.png"
+        },
+        {
+          "candidate_id": 63010,
+          "full_name": "Gashash Mukhtar",
+          "running_mate": "Mohammed Safiyanu",
+          "party": "A",
+          "party_color": "#008080",
+          "is_incumbent": false,
+          "photo_url": "https://media.neis.ng/candidate-photos/14/c63010/065fe3af95a4619f650f.jpg",
+          "party_logo_url": "https://accordnigeria.com/wp-content/uploads/2026/04/cropped-accordnewlogo.jpeg"
+        },
+        {
+          "candidate_id": 63011,
+          "full_name": "Haruna Abdullahi",
+          "running_mate": "Ismail Abdulmajin Nuhu",
+          "party": "AA",
+          "party_color": "#4682B4",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTrRkNqopAO8XMw27zEAItAN_SoguDIsU-C0ntl-f_3Fg&s=10"
+        },
+        {
+          "candidate_id": 63012,
+          "full_name": "Sharif Abba",
+          "running_mate": "Idris Uzairu",
+          "party": "AAC",
+          "party_color": "#FF4500",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://aacparty.com/images/logo.svg"
+        },
+        {
+          "candidate_id": 63013,
+          "full_name": "Ibrahim Ali Amin",
+          "running_mate": "Shehu Abdulkadir Bari",
+          "party": "ADC",
+          "party_color": "#66bb6a",
+          "is_incumbent": false,
+          "photo_url": "https://media.neis.ng/candidate-photos/14/c63013/05e6e896d3f3657c3899.jpg",
+          "party_logo_url": "https://adcregistration.ng/assets/adc-logo-nZLw9IFj.png"
+        },
+        {
+          "candidate_id": 63014,
+          "full_name": "Muhammad Abdullahi",
+          "running_mate": "Mainika Rabiu",
+          "party": "ADP",
+          "party_color": "#8d6e63",
+          "is_incumbent": false,
+          "photo_url": "https://media.neis.ng/candidate-photos/14/c63014/e32451c63bb4bce1a221.jpg",
+          "party_logo_url": "https://www.adp.ng/logo.png"
+        },
+        {
+          "candidate_id": 63015,
+          "full_name": "Yusuf Abba Kabir",
+          "running_mate": "Garo Murtala Sule",
+          "party": "APC",
+          "party_color": "#00A3E0",
+          "is_incumbent": false,
+          "photo_url": "https://media.neis.ng/candidate-photos/14/c63015/4415e1f1583f1c4113f2.jpg",
+          "party_logo_url": "https://upload.wikimedia.org/wikipedia/en/2/23/All_Progressives_Congress_logo.png?utm_source=en.wikipedia.org&utm_campaign=index&utm_content=original"
+        },
+        {
+          "candidate_id": 63016,
+          "full_name": "Tijjani Sukairaju Tijjani",
+          "running_mate": "Auwalu Ismail Yahaya",
+          "party": "APGA",
+          "party_color": "#ffc107",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://officialapga.ng/apga-logo-new.png"
+        },
+        {
+          "candidate_id": 63017,
+          "full_name": "Muhammad Bashir Galadanchi",
+          "running_mate": "Umar Abdullahi",
+          "party": "APM",
+          "party_color": "#800080",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTDwN8VgwwAf0pDRo0S2qU6kY6Dgbm-U4a1mMf7IU-tKQ&s=10"
+        },
+        {
+          "candidate_id": 63018,
+          "full_name": "Tukur Aliyu Malam",
+          "running_mate": "Muhammad Ibrahim",
+          "party": "APP",
+          "party_color": "#FF1493",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRTr8eDpWsNtg0hCHSlfhYAQIsfC0-Mpj9BtXW6SkE1&s=10"
+        },
+        {
+          "candidate_id": 63019,
+          "full_name": "Ahmad Furera",
+          "running_mate": "Muhammad Usman",
+          "party": "BP",
+          "party_color": "#0000FF",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://boot.org.ng/images/boot_logo_2022_400px.png"
+        },
+        {
+          "candidate_id": 63020,
+          "full_name": "Bari Mustapha Bello",
+          "running_mate": "Musa Abubakar Isyaku",
+          "party": "DLA",
+          "party_color": "#4B0082",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQQ6GBOLBk_4pt0le06w_bayc0tbppLlsK4iIwZqXh3SQ&s=10"
+        },
+        {
+          "candidate_id": 63021,
+          "full_name": "Santuraki Hamisu",
+          "running_mate": "Ibrahim Abbas",
+          "party": "LP",
+          "party_color": "#ff6f00",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT3G2mLlzwN2Y8gr8_vy2xt8kWB7FhP9CDmzPo-cgoLtw&s"
+        },
+        {
+          "candidate_id": 63022,
+          "full_name": "Abdullahi Mustapha",
+          "running_mate": "Samira Bala Usman",
+          "party": "NDP",
+          "party_color": "#888888",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://inecnigeria.org/_nuxt/national-democratic-party_logo.B2wV2anp.jpg"
+        },
+        {
+          "candidate_id": 63023,
+          "full_name": "Abacha Muhammed Sani",
+          "running_mate": "Kibiya Yusuf Ado",
+          "party": "PDP",
+          "party_color": "#29b6f6",
+          "is_incumbent": false,
+          "photo_url": "https://media.neis.ng/candidate-photos/14/c63023/503dc24caf6606828bd1.jpg",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR4S4nGwpps50AjdpkRRA-mz4o16SeVVtafU6sOeFBN4g&s=10"
+        },
+        {
+          "candidate_id": 63024,
+          "full_name": "Koguna Nasiru Hassan",
+          "running_mate": "Kabir Abdulhamid Abdulhamid",
+          "party": "PRP",
+          "party_color": "#5c6bc0",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSqjSQvgmFlnnC0lta3VrUhAcswCioNetB6IDO3LARSeQ&s=10"
+        },
+        {
+          "candidate_id": 63025,
+          "full_name": "Hussaini Bello Ado",
+          "running_mate": "Garba Lurwan Gaya",
+          "party": "SDP",
+          "party_color": "#ef5350",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://sdpnigeria.com/_next/image?url=%2Fimages%2Flogo.png&w=128&q=75"
+        },
+        {
+          "candidate_id": 63026,
+          "full_name": "Nuhu Isa",
+          "running_mate": "Rabi\"U Ibrahim",
+          "party": "ZLP",
+          "party_color": "#9400D3",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRKY0zGYvsYa3gHTqP4cHNNGc3RrXnt6CLCqvKK2-SZCg&s=10"
+        }
+      ]
+    },
+    "KT": {
+      "state_id": 17,
+      "state_name": "Katsina",
+      "state_code": "KT",
+      "race_id": 1988,
+      "race_label": "2027 Katsina State Governorship Election",
+      "election_date": "2027-02-06",
+      "candidates": [
+        {
+          "candidate_id": 73304,
+          "full_name": "Umar Ahmad Jibrin",
+          "running_mate": "Tukur Hauwa",
+          "party": "NNPP",
+          "party_color": "#ab47bc",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRvh1gcbMzKLFtdpxzg8ioLJerOh8VCapAo8oRMOryGzQ&s=10"
+        },
+        {
+          "candidate_id": 63027,
+          "full_name": "Kado Mashi Babangida",
+          "running_mate": "Bala Jibrin Audu",
+          "party": "AAC",
+          "party_color": "#FF4500",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://aacparty.com/images/logo.svg"
+        },
+        {
+          "candidate_id": 63028,
+          "full_name": "Ahmad Babba Kaita",
+          "running_mate": "Aminu Yar'adua Ahmed",
+          "party": "ADC",
+          "party_color": "#66bb6a",
+          "is_incumbent": false,
+          "photo_url": "https://media.neis.ng/candidate-photos/14/c63028/4860a2995f9d46c0c009.jpg",
+          "party_logo_url": "https://adcregistration.ng/assets/adc-logo-nZLw9IFj.png"
+        },
+        {
+          "candidate_id": 63029,
+          "full_name": "Ahmed Murtala",
+          "running_mate": "Sama'ila Bello",
+          "party": "ADP",
+          "party_color": "#8d6e63",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://www.adp.ng/logo.png"
+        },
+        {
+          "candidate_id": 63030,
+          "full_name": "Umaru Dikko Radda",
+          "running_mate": "Lawal Faruk",
+          "party": "APC",
+          "party_color": "#00A3E0",
+          "is_incumbent": false,
+          "photo_url": "https://media.neis.ng/candidate-photos/14/c63030/f960b5ae195bd5258da4.jpg",
+          "party_logo_url": "https://upload.wikimedia.org/wikipedia/en/2/23/All_Progressives_Congress_logo.png?utm_source=en.wikipedia.org&utm_campaign=index&utm_content=original"
+        },
+        {
+          "candidate_id": 63031,
+          "full_name": "Abdullahi Nura",
+          "running_mate": "Salihu Sade",
+          "party": "APM",
+          "party_color": "#800080",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTDwN8VgwwAf0pDRo0S2qU6kY6Dgbm-U4a1mMf7IU-tKQ&s=10"
+        },
+        {
+          "candidate_id": 63032,
+          "full_name": "Ilu-Barde Aliyu",
+          "running_mate": "Suleiman Abdullahi",
+          "party": "NDC",
+          "party_color": "#FF6347",
+          "is_incumbent": false,
+          "photo_url": "https://media.neis.ng/candidate-photos/14/c63032/f50a0472d0e8c704d160.jpg",
+          "party_logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/06/Nigeria_Democratic_Party_Logo.jpg/250px-Nigeria_Democratic_Party_Logo.jpg?utm_source=en.wikipedia.org&utm_campaign=parser&utm_content=thumbnail"
+        },
+        {
+          "candidate_id": 63033,
+          "full_name": "Ahmad Tijani",
+          "running_mate": "Salisu Babangid Ibrahim",
+          "party": "NDP",
+          "party_color": "#888888",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://inecnigeria.org/_nuxt/national-democratic-party_logo.B2wV2anp.jpg"
+        },
+        {
+          "candidate_id": 63034,
+          "full_name": "Sade Salisu",
+          "running_mate": "Sa'idu Abdulhamid",
+          "party": "NRM",
+          "party_color": "#008000",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSD7vspgkXtMwiYmls1Lk59aPyBJjymNpeDqKQ1zXPrwA&s=10"
+        },
+        {
+          "candidate_id": 63035,
+          "full_name": "Garba Yakubu Lado",
+          "running_mate": "Mamman Rumah Yakubu",
+          "party": "PDP",
+          "party_color": "#29b6f6",
+          "is_incumbent": false,
+          "photo_url": "https://media.neis.ng/candidate-photos/14/c63035/eed2136b0f009249a2cf.jpg",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR4S4nGwpps50AjdpkRRA-mz4o16SeVVtafU6sOeFBN4g&s=10"
+        },
+        {
+          "candidate_id": 63036,
+          "full_name": "Kabir Hassan Yar'adua",
+          "running_mate": "Muhammad Musa Kankara",
+          "party": "PRP",
+          "party_color": "#5c6bc0",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSqjSQvgmFlnnC0lta3VrUhAcswCioNetB6IDO3LARSeQ&s=10"
+        },
+        {
+          "candidate_id": 63037,
+          "full_name": "Dansarai Mni Magajio Aliyu",
+          "running_mate": "Sani Abdullahi Mustapha",
+          "party": "SDP",
+          "party_color": "#ef5350",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://sdpnigeria.com/_next/image?url=%2Fimages%2Flogo.png&w=128&q=75"
+        }
+      ]
+    },
+    "KW": {
+      "state_id": 3,
+      "state_name": "Kwara",
+      "state_code": "KW",
+      "race_id": 1975,
+      "race_label": "2027 Kwara State Governorship Election",
+      "election_date": "2027-02-06",
+      "candidates": [
+        {
+          "candidate_id": 73296,
+          "full_name": "Adamu Usman",
+          "running_mate": "Jolayemi Michael Oyeniyi",
+          "party": "A",
+          "party_color": "#008080",
+          "is_incumbent": false,
+          "photo_url": "https://media.neis.ng/candidate-photos/14/c73296/bcd2322dcfe162c0b3be.jpg",
+          "party_logo_url": "https://accordnigeria.com/wp-content/uploads/2026/04/cropped-accordnewlogo.jpeg"
+        },
+        {
+          "candidate_id": 63052,
+          "full_name": "Kolo Ezekiel",
+          "running_mate": "Olanipekun Ismail Olabode",
+          "party": "AA",
+          "party_color": "#4682B4",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTrRkNqopAO8XMw27zEAItAN_SoguDIsU-C0ntl-f_3Fg&s=10"
+        },
+        {
+          "candidate_id": 63053,
+          "full_name": "Zakari Mohammed",
+          "running_mate": "Olawuyi Julius Olayide",
+          "party": "ADC",
+          "party_color": "#66bb6a",
+          "is_incumbent": false,
+          "photo_url": "https://media.neis.ng/candidate-photos/14/c63053/4d6b456269c5701abe61.jpg",
+          "party_logo_url": "https://adcregistration.ng/assets/adc-logo-nZLw9IFj.png"
+        },
+        {
+          "candidate_id": 63054,
+          "full_name": "Adeshina Ajisafe",
+          "running_mate": "Sulieman Jibril",
+          "party": "ADP",
+          "party_color": "#8d6e63",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://www.adp.ng/logo.png"
+        },
+        {
+          "candidate_id": 63055,
+          "full_name": "Yakubu Danladi Salihu",
+          "running_mate": "Ogunniyi David Oluwaseun",
+          "party": "APC",
+          "party_color": "#00A3E0",
+          "is_incumbent": false,
+          "photo_url": "https://media.neis.ng/candidate-photos/14/c63055/1fec106c4e30c17b97f9.jpg",
+          "party_logo_url": "https://upload.wikimedia.org/wikipedia/en/2/23/All_Progressives_Congress_logo.png?utm_source=en.wikipedia.org&utm_campaign=index&utm_content=original"
+        },
+        {
+          "candidate_id": 63056,
+          "full_name": "Sule Ajayi",
+          "running_mate": "Afolabi Moses Folorunsho",
+          "party": "APGA",
+          "party_color": "#ffc107",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://officialapga.ng/apga-logo-new.png"
+        },
+        {
+          "candidate_id": 63057,
+          "full_name": "Jaiyeola Motunrayo",
+          "running_mate": "Oluwole Tolu",
+          "party": "APM",
+          "party_color": "#800080",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTDwN8VgwwAf0pDRo0S2qU6kY6Dgbm-U4a1mMf7IU-tKQ&s=10"
+        },
+        {
+          "candidate_id": 63058,
+          "full_name": "Omotosho Bamidele Olaitan",
+          "running_mate": "Aremu Toyin Wahab",
+          "party": "APP",
+          "party_color": "#FF1493",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRTr8eDpWsNtg0hCHSlfhYAQIsfC0-Mpj9BtXW6SkE1&s=10"
+        },
+        {
+          "candidate_id": 63059,
+          "full_name": "Abdulmumin Yinka Ajia",
+          "running_mate": "Ajayi Israel Awolowo",
+          "party": "NDC",
+          "party_color": "#FF6347",
+          "is_incumbent": false,
+          "photo_url": "https://media.neis.ng/candidate-photos/14/c63059/850301ea9460db7631ea.jpg",
+          "party_logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/06/Nigeria_Democratic_Party_Logo.jpg/250px-Nigeria_Democratic_Party_Logo.jpg?utm_source=en.wikipedia.org&utm_campaign=parser&utm_content=thumbnail"
+        },
+        {
+          "candidate_id": 63060,
+          "full_name": "Deacon Shola Victor Abioye",
+          "running_mate": "Issa Salihu",
+          "party": "NDP",
+          "party_color": "#888888",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://inecnigeria.org/_nuxt/national-democratic-party_logo.B2wV2anp.jpg"
+        },
+        {
+          "candidate_id": 63061,
+          "full_name": "Omokanye David Adetoyese",
+          "running_mate": "Zubair Zururat Romoke",
+          "party": "NNPP",
+          "party_color": "#ab47bc",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRvh1gcbMzKLFtdpxzg8ioLJerOh8VCapAo8oRMOryGzQ&s=10"
+        },
+        {
+          "candidate_id": 63062,
+          "full_name": "Kawu Sulaiman Bolakale",
+          "running_mate": "Fawenu Cornelius Olaosebikan Sunday",
+          "party": "PDP",
+          "party_color": "#29b6f6",
+          "is_incumbent": false,
+          "photo_url": "https://media.neis.ng/candidate-photos/14/c63062/9e06162c3ec5db420eda.jpg",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR4S4nGwpps50AjdpkRRA-mz4o16SeVVtafU6sOeFBN4g&s=10"
+        },
+        {
+          "candidate_id": 63063,
+          "full_name": "Apaokagi Ridwan Salahudeen",
+          "running_mate": "Kolawole Funsho Thawphic",
+          "party": "SDP",
+          "party_color": "#ef5350",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://sdpnigeria.com/_next/image?url=%2Fimages%2Flogo.png&w=128&q=75"
+        }
+      ]
+    },
+    "LA": {
+      "state_id": 33,
+      "state_name": "Lagos",
+      "state_code": "LA",
+      "race_id": 1999,
+      "race_label": "2027 Lagos State Governorship Election",
+      "election_date": "2027-02-06",
+      "candidates": [
+        {
+          "candidate_id": 63064,
+          "full_name": "Sowore Otitoloju Robert",
+          "running_mate": "Chinyere Akabueze",
+          "party": "A",
+          "party_color": "#008080",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://accordnigeria.com/wp-content/uploads/2026/04/cropped-accordnewlogo.jpeg"
+        },
+        {
+          "candidate_id": 63065,
+          "full_name": "Salawu Kamarudeen",
+          "running_mate": "Ganiu Ismail Samuel",
+          "party": "AA",
+          "party_color": "#4682B4",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTrRkNqopAO8XMw27zEAItAN_SoguDIsU-C0ntl-f_3Fg&s=10"
+        },
+        {
+          "candidate_id": 63066,
+          "full_name": "Sol-Nuyi Oluwadamola",
+          "running_mate": "Adesoca Samson Emem Efuntola",
+          "party": "AAC",
+          "party_color": "#FF4500",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://aacparty.com/images/logo.svg"
+        },
+        {
+          "candidate_id": 63067,
+          "full_name": "Gbadebo Rhodes Vivour",
+          "running_mate": "Gbadamosi Babatunde Olalere",
+          "party": "ADC",
+          "party_color": "#66bb6a",
+          "is_incumbent": false,
+          "photo_url": "https://media.neis.ng/candidate-photos/14/c63067/a33541e476d91bdfee8f.jpg",
+          "party_logo_url": "https://adcregistration.ng/assets/adc-logo-nZLw9IFj.png"
+        },
+        {
+          "candidate_id": 63068,
+          "full_name": "Bolaji Nasir Adewale",
+          "running_mate": "Ojo Olaojo Samuel",
+          "party": "ADP",
+          "party_color": "#8d6e63",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://www.adp.ng/logo.png"
+        },
+        {
+          "candidate_id": 63069,
+          "full_name": "Hamzat Kadri Obafemi",
+          "running_mate": "James Damilola Sonayon",
+          "party": "APC",
+          "party_color": "#00A3E0",
+          "is_incumbent": false,
+          "photo_url": "https://media.neis.ng/candidate-photos/14/c63069/c94efd9a0c9c9d1fd2f7.jpg",
+          "party_logo_url": "https://upload.wikimedia.org/wikipedia/en/2/23/All_Progressives_Congress_logo.png?utm_source=en.wikipedia.org&utm_campaign=index&utm_content=original"
+        },
+        {
+          "candidate_id": 63070,
+          "full_name": "Adeoye Adelaja Azeez",
+          "running_mate": "Adenuga Oluwakemi Rahmat",
+          "party": "APM",
+          "party_color": "#800080",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTDwN8VgwwAf0pDRo0S2qU6kY6Dgbm-U4a1mMf7IU-tKQ&s=10"
+        },
+        {
+          "candidate_id": 63071,
+          "full_name": "Adeyemi Abiola",
+          "running_mate": "Olaoye Solomon Adekunle",
+          "party": "APP",
+          "party_color": "#FF1493",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRTr8eDpWsNtg0hCHSlfhYAQIsfC0-Mpj9BtXW6SkE1&s=10"
+        },
+        {
+          "candidate_id": 63072,
+          "full_name": "Odunaike Oluwapemilerin",
+          "running_mate": "Olurotimi Adele Lateef Adekunle Ayinla",
+          "party": "LP",
+          "party_color": "#ff6f00",
+          "is_incumbent": false,
+          "photo_url": "https://media.neis.ng/candidate-photos/14/c63072/cb462630b689009d24ac.jpg",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT3G2mLlzwN2Y8gr8_vy2xt8kWB7FhP9CDmzPo-cgoLtw&s"
+        },
+        {
+          "candidate_id": 63073,
+          "full_name": "Doherty Olufunso Adeshina",
+          "running_mate": "Anmashaun Moriam Tolani",
+          "party": "NDC",
+          "party_color": "#FF6347",
+          "is_incumbent": false,
+          "photo_url": "https://media.neis.ng/candidate-photos/14/c63073/688f55175bf5f4e0d048.jpg",
+          "party_logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/06/Nigeria_Democratic_Party_Logo.jpg/250px-Nigeria_Democratic_Party_Logo.jpg?utm_source=en.wikipedia.org&utm_campaign=parser&utm_content=thumbnail"
+        },
+        {
+          "candidate_id": 63074,
+          "full_name": "Obadia Akinola",
+          "running_mate": "Sonitan Grace Motunrayo",
+          "party": "NDP",
+          "party_color": "#888888",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://inecnigeria.org/_nuxt/national-democratic-party_logo.B2wV2anp.jpg"
+        },
+        {
+          "candidate_id": 63075,
+          "full_name": "Onifade Ademoyegun Taiwo",
+          "running_mate": "Wonopwa Dauda Magagi",
+          "party": "NNPP",
+          "party_color": "#ab47bc",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRvh1gcbMzKLFtdpxzg8ioLJerOh8VCapAo8oRMOryGzQ&s=10"
+        },
+        {
+          "candidate_id": 63076,
+          "full_name": "Onigbokun Ademola Joseph",
+          "running_mate": "Onanuga Abimbola",
+          "party": "NRM",
+          "party_color": "#008000",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSD7vspgkXtMwiYmls1Lk59aPyBJjymNpeDqKQ1zXPrwA&s=10"
+        },
+        {
+          "candidate_id": 63077,
+          "full_name": "Doherty Adedeji Olugbemiga",
+          "running_mate": "Bello Khadijat Abike",
+          "party": "PDP",
+          "party_color": "#29b6f6",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR4S4nGwpps50AjdpkRRA-mz4o16SeVVtafU6sOeFBN4g&s=10"
+        },
+        {
+          "candidate_id": 63078,
+          "full_name": "Olaniyi Olufemi",
+          "running_mate": "Kayode Evelyn Aderiyike",
+          "party": "SDP",
+          "party_color": "#ef5350",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://sdpnigeria.com/_next/image?url=%2Fimages%2Flogo.png&w=128&q=75"
+        },
+        {
+          "candidate_id": 63079,
+          "full_name": "Taiwo Temitope Elijah",
+          "running_mate": "Anibiniran Iyabode Omolabake",
+          "party": "YPP",
+          "party_color": "#26c6da",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://ohmvtkybtroemevescxk.supabase.co/storage/v1/object/public/ypp-assets/eda43526e_IMG_3014.png"
+        },
+        {
+          "candidate_id": 63080,
+          "full_name": "Peter Helen Ojotule",
+          "running_mate": "Adenipebi Adelani Oriyomi",
+          "party": "ZLP",
+          "party_color": "#9400D3",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRKY0zGYvsYa3gHTqP4cHNNGc3RrXnt6CLCqvKK2-SZCg&s=10"
+        }
+      ]
+    },
+    "NA": {
+      "state_id": 4,
+      "state_name": "Nasarawa",
+      "state_code": "NA",
+      "race_id": 1976,
+      "race_label": "2027 Nasarawa State Governorship Election",
+      "election_date": "2027-02-06",
+      "candidates": [
+        {
+          "candidate_id": 73309,
+          "full_name": "Shuaibu Umaru Kubi",
+          "running_mate": "Juliana Soseph Shekoagye",
+          "party": "A",
+          "party_color": "#008080",
+          "is_incumbent": false,
+          "photo_url": "https://media.neis.ng/candidate-photos/14/c73309/8fb4a839ac6709f1fbed.jpg",
+          "party_logo_url": "https://accordnigeria.com/wp-content/uploads/2026/04/cropped-accordnewlogo.jpeg"
+        },
+        {
+          "candidate_id": 73310,
+          "full_name": "Shammah Danladi Dogo",
+          "running_mate": "Osokunu Simon Atukpa",
+          "party": "NDC",
+          "party_color": "#FF6347",
+          "is_incumbent": false,
+          "photo_url": "https://media.neis.ng/candidate-photos/14/c73310/82bac34697ece5060a10.jpg",
+          "party_logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/06/Nigeria_Democratic_Party_Logo.jpg/250px-Nigeria_Democratic_Party_Logo.jpg?utm_source=en.wikipedia.org&utm_campaign=parser&utm_content=thumbnail"
+        },
+        {
+          "candidate_id": 63081,
+          "full_name": "Nuhu Angbazo",
+          "running_mate": "Hassan Yakubu Anya",
+          "party": "ADC",
+          "party_color": "#66bb6a",
+          "is_incumbent": false,
+          "photo_url": "https://media.neis.ng/candidate-photos/14/c63081/ae301527580492dda6a3.jpg",
+          "party_logo_url": "https://adcregistration.ng/assets/adc-logo-nZLw9IFj.png"
+        },
+        {
+          "candidate_id": 63082,
+          "full_name": "Christopher Mamman",
+          "running_mate": "Abubakar Mukaila",
+          "party": "ADP",
+          "party_color": "#8d6e63",
+          "is_incumbent": false,
+          "photo_url": "https://media.neis.ng/candidate-photos/14/c63082/702f8b50c44573c8e552.jpg",
+          "party_logo_url": "https://www.adp.ng/logo.png"
+        },
+        {
+          "candidate_id": 63083,
+          "full_name": "Aliyu Ahmed Wadada",
+          "running_mate": "Michael Emmanuel Ombugadu",
+          "party": "APC",
+          "party_color": "#00A3E0",
+          "is_incumbent": false,
+          "photo_url": "https://media.neis.ng/candidate-photos/14/c63083/ec990108d8b88e69a796.jpg",
+          "party_logo_url": "https://upload.wikimedia.org/wikipedia/en/2/23/All_Progressives_Congress_logo.png?utm_source=en.wikipedia.org&utm_campaign=index&utm_content=original"
+        },
+        {
+          "candidate_id": 63084,
+          "full_name": "Ibrahim Kasimu Aboh",
+          "running_mate": "Osu Ede",
+          "party": "APGA",
+          "party_color": "#ffc107",
+          "is_incumbent": false,
+          "photo_url": "https://media.neis.ng/candidate-photos/14/c63084/9bf82fe1ae6331cdd616.jpg",
+          "party_logo_url": "https://officialapga.ng/apga-logo-new.png"
+        },
+        {
+          "candidate_id": 63085,
+          "full_name": "Onawo Mohammed Ogoshi",
+          "running_mate": "Dangana Faith",
+          "party": "APM",
+          "party_color": "#800080",
+          "is_incumbent": false,
+          "photo_url": "https://media.neis.ng/candidate-photos/14/c63085/2c070cecba6a30450fb6.jpg",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTDwN8VgwwAf0pDRo0S2qU6kY6Dgbm-U4a1mMf7IU-tKQ&s=10"
+        },
+        {
+          "candidate_id": 63086,
+          "full_name": "Dahiru Musa Doma",
+          "running_mate": "Arimiku Donatus Lewa",
+          "party": "APP",
+          "party_color": "#FF1493",
+          "is_incumbent": false,
+          "photo_url": "https://media.neis.ng/candidate-photos/14/c63086/06025db5cc42d9c8b89e.jpg",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRTr8eDpWsNtg0hCHSlfhYAQIsfC0-Mpj9BtXW6SkE1&s=10"
+        },
+        {
+          "candidate_id": 63087,
+          "full_name": "Gaza Jonathan Gbefwi",
+          "running_mate": "Blanzou Adamu Bako",
+          "party": "LP",
+          "party_color": "#ff6f00",
+          "is_incumbent": false,
+          "photo_url": "https://media.neis.ng/candidate-photos/14/c63087/8a297db6df40cfa8caea.jpg",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT3G2mLlzwN2Y8gr8_vy2xt8kWB7FhP9CDmzPo-cgoLtw&s"
+        },
+        {
+          "candidate_id": 63088,
+          "full_name": "Khalid Muhammad",
+          "running_mate": "Jacob James Oladipo",
+          "party": "NRM",
+          "party_color": "#008000",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSD7vspgkXtMwiYmls1Lk59aPyBJjymNpeDqKQ1zXPrwA&s=10"
+        },
+        {
+          "candidate_id": 63089,
+          "full_name": "Emmanuel David Ombugadu",
+          "running_mate": "Usman Yahaya Ohinoyi",
+          "party": "PDP",
+          "party_color": "#29b6f6",
+          "is_incumbent": false,
+          "photo_url": "https://media.neis.ng/candidate-photos/14/c63089/f477d29229a50270e46c.jpg",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR4S4nGwpps50AjdpkRRA-mz4o16SeVVtafU6sOeFBN4g&s=10"
+        },
+        {
+          "candidate_id": 63090,
+          "full_name": "Abdullahi Omame Abisabo",
+          "running_mate": "Yahuda Francis Sule",
+          "party": "PRP",
+          "party_color": "#5c6bc0",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSqjSQvgmFlnnC0lta3VrUhAcswCioNetB6IDO3LARSeQ&s=10"
+        },
+        {
+          "candidate_id": 63091,
+          "full_name": "Mohammed Abubakar Adamu",
+          "running_mate": "Ada'a Lawrence Dari",
+          "party": "SDP",
+          "party_color": "#ef5350",
+          "is_incumbent": false,
+          "photo_url": "https://media.neis.ng/candidate-photos/14/c63091/fe399645c446db6b8170.jpg",
+          "party_logo_url": "https://sdpnigeria.com/_next/image?url=%2Fimages%2Flogo.png&w=128&q=75"
+        },
+        {
+          "candidate_id": 63092,
+          "full_name": "Kigbu Tanko John",
+          "running_mate": "James Umbugadu",
+          "party": "YPP",
+          "party_color": "#26c6da",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://ohmvtkybtroemevescxk.supabase.co/storage/v1/object/public/ypp-assets/eda43526e_IMG_3014.png"
+        },
+        {
+          "candidate_id": 63093,
+          "full_name": "Giza Abubakar Abdu",
+          "running_mate": "Ekwadaga Kagbu Nuhu",
+          "party": "ZLP",
+          "party_color": "#9400D3",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRKY0zGYvsYa3gHTqP4cHNNGc3RrXnt6CLCqvKK2-SZCg&s=10"
+        }
+      ]
+    },
+    "NI": {
+      "state_id": 5,
+      "state_name": "Niger",
+      "state_code": "NI",
+      "race_id": 1977,
+      "race_label": "2027 Niger State Governorship Election",
+      "election_date": "2027-02-06",
+      "candidates": [
+        {
+          "candidate_id": 73297,
+          "full_name": "Usman Alhaji Abdullahi",
+          "running_mate": "John Tukura Mary",
+          "party": "A",
+          "party_color": "#008080",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://accordnigeria.com/wp-content/uploads/2026/04/cropped-accordnewlogo.jpeg"
+        },
+        {
+          "candidate_id": 73298,
+          "full_name": "Ibrahim Aliyu Alhaji",
+          "running_mate": "Aliyu Garga Bosso",
+          "party": "NNPP",
+          "party_color": "#ab47bc",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRvh1gcbMzKLFtdpxzg8ioLJerOh8VCapAo8oRMOryGzQ&s=10"
+        },
+        {
+          "candidate_id": 73261,
+          "full_name": "Audu Mohammed",
+          "running_mate": "El-Abdullahi Hassana",
+          "party": "AAC",
+          "party_color": "#FF4500",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://aacparty.com/images/logo.svg"
+        },
+        {
+          "candidate_id": 73262,
+          "full_name": "Mohammed Kpautagi",
+          "running_mate": "Musa Mamman",
+          "party": "ADC",
+          "party_color": "#66bb6a",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://adcregistration.ng/assets/adc-logo-nZLw9IFj.png"
+        },
+        {
+          "candidate_id": 73263,
+          "full_name": "Alhaji Idris Usman",
+          "running_mate": "Usman Kasim Bosso",
+          "party": "ADP",
+          "party_color": "#8d6e63",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://www.adp.ng/logo.png"
+        },
+        {
+          "candidate_id": 73264,
+          "full_name": "Mohammed Umaru Bago",
+          "running_mate": "Garba Yakubu",
+          "party": "APC",
+          "party_color": "#00A3E0",
+          "is_incumbent": false,
+          "photo_url": "https://media.neis.ng/candidate-photos/14/c73264/1beaa59040299909eaf4.jpg",
+          "party_logo_url": "https://upload.wikimedia.org/wikipedia/en/2/23/All_Progressives_Congress_logo.png?utm_source=en.wikipedia.org&utm_campaign=index&utm_content=original"
+        },
+        {
+          "candidate_id": 73265,
+          "full_name": "Mohammed Adamu",
+          "running_mate": "Adamu Usman B.",
+          "party": "APGA",
+          "party_color": "#ffc107",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://officialapga.ng/apga-logo-new.png"
+        },
+        {
+          "candidate_id": 73266,
+          "full_name": "Abdulmalik Saidu Akpayi",
+          "running_mate": "Hadiza I. Danjuma",
+          "party": "APM",
+          "party_color": "#800080",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTDwN8VgwwAf0pDRo0S2qU6kY6Dgbm-U4a1mMf7IU-tKQ&s=10"
+        },
+        {
+          "candidate_id": 73267,
+          "full_name": "Bello Isah Mohammed",
+          "running_mate": "Bello Saadatu",
+          "party": "APP",
+          "party_color": "#FF1493",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRTr8eDpWsNtg0hCHSlfhYAQIsfC0-Mpj9BtXW6SkE1&s=10"
+        },
+        {
+          "candidate_id": 73268,
+          "full_name": "Mohammed Usman",
+          "running_mate": "Francis Aliyu",
+          "party": "LP",
+          "party_color": "#ff6f00",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT3G2mLlzwN2Y8gr8_vy2xt8kWB7FhP9CDmzPo-cgoLtw&s"
+        },
+        {
+          "candidate_id": 73269,
+          "full_name": "Muhammad Yahaya Adam",
+          "running_mate": "Mamman Emmanuelkaura Diko",
+          "party": "NDC",
+          "party_color": "#FF6347",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/06/Nigeria_Democratic_Party_Logo.jpg/250px-Nigeria_Democratic_Party_Logo.jpg?utm_source=en.wikipedia.org&utm_campaign=parser&utm_content=thumbnail"
+        },
+        {
+          "candidate_id": 73270,
+          "full_name": "Sani Alfa",
+          "running_mate": "Abdullahi Musa",
+          "party": "NDP",
+          "party_color": "#888888",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://inecnigeria.org/_nuxt/national-democratic-party_logo.B2wV2anp.jpg"
+        },
+        {
+          "candidate_id": 73271,
+          "full_name": "Muhammad Mamman Nami",
+          "running_mate": "Dahir Dan'azumi Abdul",
+          "party": "PDP",
+          "party_color": "#29b6f6",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR4S4nGwpps50AjdpkRRA-mz4o16SeVVtafU6sOeFBN4g&s=10"
+        },
+        {
+          "candidate_id": 73272,
+          "full_name": "Adamu Ibrahim",
+          "running_mate": "Saidu Yusuf",
+          "party": "PRP",
+          "party_color": "#5c6bc0",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSqjSQvgmFlnnC0lta3VrUhAcswCioNetB6IDO3LARSeQ&s=10"
+        },
+        {
+          "candidate_id": 73273,
+          "full_name": "Mohammed Ndarani Mohammed",
+          "running_mate": "Japhet Pada Samson",
+          "party": "SDP",
+          "party_color": "#ef5350",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://sdpnigeria.com/_next/image?url=%2Fimages%2Flogo.png&w=128&q=75"
+        },
+        {
+          "candidate_id": 73274,
+          "full_name": "Umar Larat Aliyu",
+          "running_mate": "Umar Saidu Shagabe",
+          "party": "YPP",
+          "party_color": "#26c6da",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://ohmvtkybtroemevescxk.supabase.co/storage/v1/object/public/ypp-assets/eda43526e_IMG_3014.png"
+        },
+        {
+          "candidate_id": 73275,
+          "full_name": "Kolo Muhammad Aminu",
+          "running_mate": "Salihu Aminu",
+          "party": "ZLP",
+          "party_color": "#9400D3",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRKY0zGYvsYa3gHTqP4cHNNGc3RrXnt6CLCqvKK2-SZCg&s=10"
+        }
+      ]
+    },
+    "OG": {
+      "state_id": 34,
+      "state_name": "Ogun",
+      "state_code": "OG",
+      "race_id": 2000,
+      "race_label": "2027 Ogun State Governorship Election",
+      "election_date": "2027-02-06",
+      "candidates": [
+        {
+          "candidate_id": 63094,
+          "full_name": "Okewole Shuaib Olaniyi",
+          "running_mate": "Oke Rotimi",
+          "party": "A",
+          "party_color": "#008080",
+          "is_incumbent": false,
+          "photo_url": "https://media.neis.ng/candidate-photos/14/c63094/de29b203417fed4b7abc.jpg",
+          "party_logo_url": "https://accordnigeria.com/wp-content/uploads/2026/04/cropped-accordnewlogo.jpeg"
+        },
+        {
+          "candidate_id": 63095,
+          "full_name": "Awofala Awolola Awoniyi",
+          "running_mate": "Joseph Abosede Oladunni",
+          "party": "AA",
+          "party_color": "#4682B4",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTrRkNqopAO8XMw27zEAItAN_SoguDIsU-C0ntl-f_3Fg&s=10"
+        },
+        {
+          "candidate_id": 63096,
+          "full_name": "Lawal Jimi Adebisi",
+          "running_mate": "Olutayo Florence Funlola Folake",
+          "party": "ADC",
+          "party_color": "#66bb6a",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://adcregistration.ng/assets/adc-logo-nZLw9IFj.png"
+        },
+        {
+          "candidate_id": 63097,
+          "full_name": "Anifowose Johncrownfit Kayode",
+          "running_mate": "Onifade Saidat Adejoke",
+          "party": "ADP",
+          "party_color": "#8d6e63",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://www.adp.ng/logo.png"
+        },
+        {
+          "candidate_id": 63098,
+          "full_name": "Adeola Solomon Olamilekan",
+          "running_mate": "Balogun Kudirat Abiodun",
+          "party": "APC",
+          "party_color": "#00A3E0",
+          "is_incumbent": false,
+          "photo_url": "https://media.neis.ng/candidate-photos/14/c63098/4a5c2a910c0ae08043be.jpg",
+          "party_logo_url": "https://upload.wikimedia.org/wikipedia/en/2/23/All_Progressives_Congress_logo.png?utm_source=en.wikipedia.org&utm_campaign=index&utm_content=original"
+        },
+        {
+          "candidate_id": 63099,
+          "full_name": "Babajide Rotimi Mathew",
+          "running_mate": "Akinwade Abosede Deborah",
+          "party": "APM",
+          "party_color": "#800080",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTDwN8VgwwAf0pDRo0S2qU6kY6Dgbm-U4a1mMf7IU-tKQ&s=10"
+        },
+        {
+          "candidate_id": 63100,
+          "full_name": "Layi Labode Halima",
+          "running_mate": "Olugbenga Adeniyi",
+          "party": "APP",
+          "party_color": "#FF1493",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRTr8eDpWsNtg0hCHSlfhYAQIsfC0-Mpj9BtXW6SkE1&s=10"
+        },
+        {
+          "candidate_id": 63101,
+          "full_name": "Adenuga Adekunle Dreher",
+          "running_mate": "Olokodana Mary Oluwabunmi",
+          "party": "BP",
+          "party_color": "#0000FF",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://boot.org.ng/images/boot_logo_2022_400px.png"
+        },
+        {
+          "candidate_id": 63102,
+          "full_name": "Dasaolu Oluwaseyi Olamilekan",
+          "running_mate": "Akanni Suliat Arike",
+          "party": "NDP",
+          "party_color": "#888888",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://inecnigeria.org/_nuxt/national-democratic-party_logo.B2wV2anp.jpg"
+        },
+        {
+          "candidate_id": 63103,
+          "full_name": "Akinbola Hammed Rotham",
+          "running_mate": "Adelowo Taiwo",
+          "party": "NNPP",
+          "party_color": "#ab47bc",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRvh1gcbMzKLFtdpxzg8ioLJerOh8VCapAo8oRMOryGzQ&s=10"
+        },
+        {
+          "candidate_id": 63104,
+          "full_name": "Fayoyin Olujobi Ezekiel",
+          "running_mate": "Olayinka Bisola Deborah",
+          "party": "NRM",
+          "party_color": "#008000",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSD7vspgkXtMwiYmls1Lk59aPyBJjymNpeDqKQ1zXPrwA&s=10"
+        },
+        {
+          "candidate_id": 63105,
+          "full_name": "Ola Willams Adeyinka Penuel",
+          "running_mate": "Fadeyi Abiodun",
+          "party": "SDP",
+          "party_color": "#ef5350",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://sdpnigeria.com/_next/image?url=%2Fimages%2Flogo.png&w=128&q=75"
+        },
+        {
+          "candidate_id": 63106,
+          "full_name": "Johnson Cyrus Oluwaseun",
+          "running_mate": "Aluko Mojisoza Temitayo",
+          "party": "YPP",
+          "party_color": "#26c6da",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://ohmvtkybtroemevescxk.supabase.co/storage/v1/object/public/ypp-assets/eda43526e_IMG_3014.png"
+        }
+      ]
+    },
+    "OY": {
+      "state_id": 37,
+      "state_name": "Oyo",
+      "state_code": "OY",
+      "race_id": 2001,
+      "race_label": "2027 Oyo State Governorship Election",
+      "election_date": "2027-02-06",
+      "candidates": [
+        {
+          "candidate_id": 73294,
+          "full_name": "Ogunjimi Adewumi Joseph",
+          "running_mate": "Folawiyo Moshood Oladipupo",
+          "party": "NNPP",
+          "party_color": "#ab47bc",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRvh1gcbMzKLFtdpxzg8ioLJerOh8VCapAo8oRMOryGzQ&s=10"
+        },
+        {
+          "candidate_id": 63107,
+          "full_name": "Oriyomi Hamzat Abdulrahman",
+          "running_mate": "Adesokan Taiwo Bimpe",
+          "party": "A",
+          "party_color": "#008080",
+          "is_incumbent": false,
+          "photo_url": "https://media.neis.ng/candidate-photos/14/c63107/a58a8770c3980af1b222.jpg",
+          "party_logo_url": "https://accordnigeria.com/wp-content/uploads/2026/04/cropped-accordnewlogo.jpeg"
+        },
+        {
+          "candidate_id": 63108,
+          "full_name": "Oladele Saheed",
+          "running_mate": "Jaye Damola Tunrayo",
+          "party": "AAC",
+          "party_color": "#FF4500",
+          "is_incumbent": false,
+          "photo_url": "https://media.neis.ng/candidate-photos/14/c63108/0447027c42fbbb4711da.jpg",
+          "party_logo_url": "https://aacparty.com/images/logo.svg"
+        },
+        {
+          "candidate_id": 63109,
+          "full_name": "Adegoke Taofeek Adegboyega",
+          "running_mate": "Salako Aderoju Oladayo",
+          "party": "ADC",
+          "party_color": "#66bb6a",
+          "is_incumbent": false,
+          "photo_url": "https://media.neis.ng/candidate-photos/14/c63109/7272a6847cfbd7cac21b.jpg",
+          "party_logo_url": "https://adcregistration.ng/assets/adc-logo-nZLw9IFj.png"
+        },
+        {
+          "candidate_id": 63110,
+          "full_name": "Olatunji Kunle James",
+          "running_mate": "Olanrewaju Taofeek",
+          "party": "ADP",
+          "party_color": "#8d6e63",
+          "is_incumbent": false,
+          "photo_url": "https://media.neis.ng/candidate-photos/14/c63110/7405f397c5075f3fac35.jpg",
+          "party_logo_url": "https://www.adp.ng/logo.png"
+        },
+        {
+          "candidate_id": 63111,
+          "full_name": "Alli Sharafadeen Abiodun",
+          "running_mate": "Adedeji Adesoji Michael",
+          "party": "APC",
+          "party_color": "#00A3E0",
+          "is_incumbent": false,
+          "photo_url": "https://media.neis.ng/candidate-photos/14/c63111/c61025fba39816abce15.jpg",
+          "party_logo_url": "https://upload.wikimedia.org/wikipedia/en/2/23/All_Progressives_Congress_logo.png?utm_source=en.wikipedia.org&utm_campaign=index&utm_content=original"
+        },
+        {
+          "candidate_id": 63112,
+          "full_name": "Salami Gbolagade Tajudeen",
+          "running_mate": "Oyewole Emmanuel Oyetayo",
+          "party": "APGA",
+          "party_color": "#ffc107",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://officialapga.ng/apga-logo-new.png"
+        },
+        {
+          "candidate_id": 63113,
+          "full_name": "Adekanmbi Abimbola",
+          "running_mate": "Salawu Muftau Open",
+          "party": "APM",
+          "party_color": "#800080",
+          "is_incumbent": false,
+          "photo_url": "https://media.neis.ng/candidate-photos/14/c63113/54b7bef1c597522d5cff.jpg",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTDwN8VgwwAf0pDRo0S2qU6kY6Dgbm-U4a1mMf7IU-tKQ&s=10"
+        },
+        {
+          "candidate_id": 63114,
+          "full_name": "Tijani Ismaila Akinboye",
+          "running_mate": "Faneye Yemisi",
+          "party": "APP",
+          "party_color": "#FF1493",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRTr8eDpWsNtg0hCHSlfhYAQIsfC0-Mpj9BtXW6SkE1&s=10"
+        },
+        {
+          "candidate_id": 63115,
+          "full_name": "Kareem Thompson Sola",
+          "running_mate": "Olabode Simeon Bolaji",
+          "party": "LP",
+          "party_color": "#ff6f00",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT3G2mLlzwN2Y8gr8_vy2xt8kWB7FhP9CDmzPo-cgoLtw&s"
+        },
+        {
+          "candidate_id": 63116,
+          "full_name": "Yusuf Akim Adebola",
+          "running_mate": "Olowookere Monsurat Ayoade",
+          "party": "NDC",
+          "party_color": "#FF6347",
+          "is_incumbent": false,
+          "photo_url": "https://media.neis.ng/candidate-photos/14/c63116/11c19a5d2fc869fadaaa.jpg",
+          "party_logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/06/Nigeria_Democratic_Party_Logo.jpg/250px-Nigeria_Democratic_Party_Logo.jpg?utm_source=en.wikipedia.org&utm_campaign=parser&utm_content=thumbnail"
+        },
+        {
+          "candidate_id": 63117,
+          "full_name": "Taiwo Ibiyemi Otegbeye",
+          "running_mate": "Adeniji Seliat Olajumoke",
+          "party": "NDP",
+          "party_color": "#888888",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://inecnigeria.org/_nuxt/national-democratic-party_logo.B2wV2anp.jpg"
+        },
+        {
+          "candidate_id": 63118,
+          "full_name": "Afolabi Taofeek Ademola",
+          "running_mate": "Oyinola Oluwakemi Toyin",
+          "party": "NRM",
+          "party_color": "#008000",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSD7vspgkXtMwiYmls1Lk59aPyBJjymNpeDqKQ1zXPrwA&s=10"
+        },
+        {
+          "candidate_id": 63119,
+          "full_name": "Gbolarumi Hazeem Ola",
+          "running_mate": "Aderoju Ademola Emmanuel",
+          "party": "PDP",
+          "party_color": "#29b6f6",
+          "is_incumbent": false,
+          "photo_url": "https://media.neis.ng/candidate-photos/14/c63119/38d1223e822a3c37d8bb.jpg",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR4S4nGwpps50AjdpkRRA-mz4o16SeVVtafU6sOeFBN4g&s=10"
+        },
+        {
+          "candidate_id": 63120,
+          "full_name": "Yinusa Kazeem Ayandoye",
+          "running_mate": "Olaifa Sola Otolola",
+          "party": "PRP",
+          "party_color": "#5c6bc0",
+          "is_incumbent": false,
+          "photo_url": "https://media.neis.ng/candidate-photos/14/c63120/c16bc342d9f0f77cbab1.jpg",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSqjSQvgmFlnnC0lta3VrUhAcswCioNetB6IDO3LARSeQ&s=10"
+        },
+        {
+          "candidate_id": 63121,
+          "full_name": "Adeyemi Idowu Adedeji",
+          "running_mate": "Adetunji Adeniyi Temitope",
+          "party": "YPP",
+          "party_color": "#26c6da",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://ohmvtkybtroemevescxk.supabase.co/storage/v1/object/public/ypp-assets/eda43526e_IMG_3014.png"
+        },
+        {
+          "candidate_id": 63122,
+          "full_name": "Azzan Waheed Olanrewaju",
+          "running_mate": "Oladokun Ajibola Johnson",
+          "party": "ZLP",
+          "party_color": "#9400D3",
+          "is_incumbent": false,
+          "photo_url": "https://media.neis.ng/candidate-photos/14/c63122/6d68e81d889fbd6e44d2.jpg",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRKY0zGYvsYa3gHTqP4cHNNGc3RrXnt6CLCqvKK2-SZCg&s=10"
+        }
+      ]
+    },
+    "PL": {
+      "state_id": 6,
+      "state_name": "Plateau",
+      "state_code": "PL",
+      "race_id": 1978,
+      "race_label": "2027 Plateau State Governorship Election",
+      "election_date": "2027-02-06",
+      "candidates": [
+        {
+          "candidate_id": 63123,
+          "full_name": "Umaru Ankara Yakubu",
+          "running_mate": "Sati Monica Dangkat",
+          "party": "A",
+          "party_color": "#008080",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://accordnigeria.com/wp-content/uploads/2026/04/cropped-accordnewlogo.jpeg"
+        },
+        {
+          "candidate_id": 63124,
+          "full_name": "Ayuba Adams Pangk",
+          "running_mate": "David Eunice Irimiya",
+          "party": "AAC",
+          "party_color": "#FF4500",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://aacparty.com/images/logo.svg"
+        },
+        {
+          "candidate_id": 63125,
+          "full_name": "Sura John Sunday",
+          "running_mate": "Pwajok-Kele Chundung Bitrus",
+          "party": "ADC",
+          "party_color": "#66bb6a",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://adcregistration.ng/assets/adc-logo-nZLw9IFj.png"
+        },
+        {
+          "candidate_id": 63126,
+          "full_name": "Dawop Sani Sa'idu",
+          "running_mate": "Badung Gabriel Sunday",
+          "party": "ADP",
+          "party_color": "#8d6e63",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://www.adp.ng/logo.png"
+        },
+        {
+          "candidate_id": 63127,
+          "full_name": "Mutfwang Caleb Manasseh",
+          "running_mate": "Piyo Josephine Chundung",
+          "party": "APC",
+          "party_color": "#00A3E0",
+          "is_incumbent": false,
+          "photo_url": "https://media.neis.ng/candidate-photos/14/c63127/d2bb36e76e91b4ed6e58.jpg",
+          "party_logo_url": "https://upload.wikimedia.org/wikipedia/en/2/23/All_Progressives_Congress_logo.png?utm_source=en.wikipedia.org&utm_campaign=index&utm_content=original"
+        },
+        {
+          "candidate_id": 63128,
+          "full_name": "Jega Isa Arzuka",
+          "running_mate": "Coker Olu Dayo",
+          "party": "APGA",
+          "party_color": "#ffc107",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://officialapga.ng/apga-logo-new.png",
+          "neis_full_name": "Jiga Isa Jarzuka"
+        },
+        {
+          "candidate_id": 63129,
+          "full_name": "Danauta Kyarshik Samuel",
+          "running_mate": "Rwang-Pam Kaneng",
+          "party": "APM",
+          "party_color": "#800080",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTDwN8VgwwAf0pDRo0S2qU6kY6Dgbm-U4a1mMf7IU-tKQ&s=10"
+        },
+        {
+          "candidate_id": 63130,
+          "full_name": "Muhammad Aminu Hadi",
+          "running_mate": "Dapas Nanchin Dala",
+          "party": "APP",
+          "party_color": "#FF1493",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRTr8eDpWsNtg0hCHSlfhYAQIsfC0-Mpj9BtXW6SkE1&s=10"
+        },
+        {
+          "candidate_id": 63131,
+          "full_name": "Yusuf Sani Umar",
+          "running_mate": "Datit Tongriang Mildred",
+          "party": "DLA",
+          "party_color": "#4B0082",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQQ6GBOLBk_4pt0le06w_bayc0tbppLlsK4iIwZqXh3SQ&s=10"
+        },
+        {
+          "candidate_id": 63132,
+          "full_name": "Nura Tanko",
+          "running_mate": "Nancwat Joseph",
+          "party": "LP",
+          "party_color": "#ff6f00",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT3G2mLlzwN2Y8gr8_vy2xt8kWB7FhP9CDmzPo-cgoLtw&s"
+        },
+        {
+          "candidate_id": 63133,
+          "full_name": "Akuns Jonathan Sunday",
+          "running_mate": "Pwajok Jonathan Jahwon",
+          "party": "NDC",
+          "party_color": "#FF6347",
+          "is_incumbent": false,
+          "photo_url": "https://media.neis.ng/candidate-photos/14/c63133/53ba981ae32e793744f7.jpg",
+          "party_logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/06/Nigeria_Democratic_Party_Logo.jpg/250px-Nigeria_Democratic_Party_Logo.jpg?utm_source=en.wikipedia.org&utm_campaign=parser&utm_content=thumbnail"
+        },
+        {
+          "candidate_id": 63134,
+          "full_name": "Yohanna Wilson Yilpan",
+          "running_mate": "Umar Zahiri Idris",
+          "party": "NDP",
+          "party_color": "#888888",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://inecnigeria.org/_nuxt/national-democratic-party_logo.B2wV2anp.jpg"
+        },
+        {
+          "candidate_id": 63135,
+          "full_name": "Cosmas Jarlath",
+          "running_mate": "Kaduna Charity",
+          "party": "NRM",
+          "party_color": "#008000",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSD7vspgkXtMwiYmls1Lk59aPyBJjymNpeDqKQ1zXPrwA&s=10"
+        },
+        {
+          "candidate_id": 63136,
+          "full_name": "Ropshik Kefas Wungak",
+          "running_mate": "Kim Daniel Dung",
+          "party": "PDP",
+          "party_color": "#29b6f6",
+          "is_incumbent": false,
+          "photo_url": "https://media.neis.ng/candidate-photos/14/c63136/93687e30e1ebe5224d4c.jpg",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR4S4nGwpps50AjdpkRRA-mz4o16SeVVtafU6sOeFBN4g&s=10"
+        },
+        {
+          "candidate_id": 63137,
+          "full_name": "Dafup Simput Eagles",
+          "running_mate": "Ruth Botsha Kim,",
+          "party": "SDP",
+          "party_color": "#ef5350",
+          "is_incumbent": false,
+          "photo_url": "https://media.neis.ng/candidate-photos/14/c63137/7281b12d6cefb846ecd5.jpg",
+          "party_logo_url": "https://sdpnigeria.com/_next/image?url=%2Fimages%2Flogo.png&w=128&q=75"
+        },
+        {
+          "candidate_id": 63138,
+          "full_name": "Jonathan Dalong Dogara",
+          "running_mate": "Izi Ruth Odi",
+          "party": "YPP",
+          "party_color": "#26c6da",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://ohmvtkybtroemevescxk.supabase.co/storage/v1/object/public/ypp-assets/eda43526e_IMG_3014.png"
+        },
+        {
+          "candidate_id": 63139,
+          "full_name": "Bingel Hurung Philomina",
+          "running_mate": "Sani Yusuf",
+          "party": "ZLP",
+          "party_color": "#9400D3",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRKY0zGYvsYa3gHTqP4cHNNGc3RrXnt6CLCqvKK2-SZCg&s=10"
+        }
+      ]
+    },
+    "RV": {
+      "state_id": 31,
+      "state_name": "Rivers",
+      "state_code": "RV",
+      "race_id": 1998,
+      "race_label": "2027 Rivers State Governorship Election",
+      "election_date": "2027-02-06",
+      "candidates": [
+        {
+          "candidate_id": 63140,
+          "full_name": "Chibuzor Israel Rain",
+          "running_mate": "Davies Joy Jebba Ikubogh",
+          "party": "A",
+          "party_color": "#008080",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://accordnigeria.com/wp-content/uploads/2026/04/cropped-accordnewlogo.jpeg"
+        },
+        {
+          "candidate_id": 63141,
+          "full_name": "West Ivy",
+          "running_mate": "Eletuo Ezekiel Ijendu",
+          "party": "AAC",
+          "party_color": "#FF4500",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://aacparty.com/images/logo.svg"
+        },
+        {
+          "candidate_id": 63142,
+          "full_name": "Pidomson Gabriel Baritulem",
+          "running_mate": "Okumgba David Amapakaye",
+          "party": "ADC",
+          "party_color": "#66bb6a",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://adcregistration.ng/assets/adc-logo-nZLw9IFj.png"
+        },
+        {
+          "candidate_id": 63143,
+          "full_name": "Lawson Anyanate Angel",
+          "running_mate": "Orlu Ibrahim Nyekachi",
+          "party": "ADP",
+          "party_color": "#8d6e63",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://www.adp.ng/logo.png"
+        },
+        {
+          "candidate_id": 63144,
+          "full_name": "Chinda Kingsley Ogundu",
+          "running_mate": "Jack Major Miakiapuye",
+          "party": "APC",
+          "party_color": "#00A3E0",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://upload.wikimedia.org/wikipedia/en/2/23/All_Progressives_Congress_logo.png?utm_source=en.wikipedia.org&utm_campaign=index&utm_content=original"
+        },
+        {
+          "candidate_id": 63145,
+          "full_name": "Idoniboye-Obu Omangima",
+          "running_mate": "John-Woke Geraldine",
+          "party": "APGA",
+          "party_color": "#ffc107",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://officialapga.ng/apga-logo-new.png"
+        },
+        {
+          "candidate_id": 63146,
+          "full_name": "Whyte Churchill Dagogo",
+          "running_mate": "Badom Zaavalo",
+          "party": "APM",
+          "party_color": "#800080",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTDwN8VgwwAf0pDRo0S2qU6kY6Dgbm-U4a1mMf7IU-tKQ&s=10"
+        },
+        {
+          "candidate_id": 63147,
+          "full_name": "Atata Okechukwu Kenneth",
+          "running_mate": "Dappa Kelvin",
+          "party": "APP",
+          "party_color": "#FF1493",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRTr8eDpWsNtg0hCHSlfhYAQIsfC0-Mpj9BtXW6SkE1&s=10"
+        },
+        {
+          "candidate_id": 63148,
+          "full_name": "Benjamin Abednego Oli",
+          "running_mate": "Amadi Justice",
+          "party": "BP",
+          "party_color": "#0000FF",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://boot.org.ng/images/boot_logo_2022_400px.png"
+        },
+        {
+          "candidate_id": 63149,
+          "full_name": "Warigbani Ezekiel Zebulun",
+          "running_mate": "Joseph Parry Udo",
+          "party": "DLA",
+          "party_color": "#4B0082",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQQ6GBOLBk_4pt0le06w_bayc0tbppLlsK4iIwZqXh3SQ&s=10"
+        },
+        {
+          "candidate_id": 63150,
+          "full_name": "Boms Chima Ernest",
+          "running_mate": "Jumbo Jessica Robert",
+          "party": "LP",
+          "party_color": "#ff6f00",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT3G2mLlzwN2Y8gr8_vy2xt8kWB7FhP9CDmzPo-cgoLtw&s"
+        },
+        {
+          "candidate_id": 63151,
+          "full_name": "Lilu-Briggs Dumo Owukori",
+          "running_mate": "Nwielaghi Barieenee Michael",
+          "party": "NDC",
+          "party_color": "#FF6347",
+          "is_incumbent": false,
+          "photo_url": "https://media.neis.ng/candidate-photos/14/c63151/09f528ea3395d89d7c6f.jpg",
+          "party_logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/06/Nigeria_Democratic_Party_Logo.jpg/250px-Nigeria_Democratic_Party_Logo.jpg?utm_source=en.wikipedia.org&utm_campaign=parser&utm_content=thumbnail"
+        },
+        {
+          "candidate_id": 63152,
+          "full_name": "Opusunju Silva",
+          "running_mate": "Darlington Derek Chibuikem Nwaigwe",
+          "party": "NDP",
+          "party_color": "#888888",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://inecnigeria.org/_nuxt/national-democratic-party_logo.B2wV2anp.jpg"
+        },
+        {
+          "candidate_id": 63153,
+          "full_name": "Pepple Wari Dienye",
+          "running_mate": "Gorgewill Abiye",
+          "party": "NNPP",
+          "party_color": "#ab47bc",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRvh1gcbMzKLFtdpxzg8ioLJerOh8VCapAo8oRMOryGzQ&s=10"
+        },
+        {
+          "candidate_id": 63154,
+          "full_name": "Minaibim Harry",
+          "running_mate": "Njoku Nkwachukwu",
+          "party": "NRM",
+          "party_color": "#008000",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSD7vspgkXtMwiYmls1Lk59aPyBJjymNpeDqKQ1zXPrwA&s=10"
+        },
+        {
+          "candidate_id": 63155,
+          "full_name": "Ejekwu Samuel Soni",
+          "running_mate": "Ehuwa Pirinye Kabaka",
+          "party": "PDP",
+          "party_color": "#29b6f6",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR4S4nGwpps50AjdpkRRA-mz4o16SeVVtafU6sOeFBN4g&s=10"
+        },
+        {
+          "candidate_id": 63156,
+          "full_name": "Kieghe Nature Dumale",
+          "running_mate": "Membere Ibigbeye Deborah",
+          "party": "PRP",
+          "party_color": "#5c6bc0",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSqjSQvgmFlnnC0lta3VrUhAcswCioNetB6IDO3LARSeQ&s=10"
+        },
+        {
+          "candidate_id": 63157,
+          "full_name": "Ben-Gurion J. Peter",
+          "running_mate": "Ugochukwu Hekerem",
+          "party": "SDP",
+          "party_color": "#ef5350",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://sdpnigeria.com/_next/image?url=%2Fimages%2Flogo.png&w=128&q=75"
+        },
+        {
+          "candidate_id": 63158,
+          "full_name": "Hart Victor Godwin",
+          "running_mate": "Akpelu Nnamdi Aguma",
+          "party": "ZLP",
+          "party_color": "#9400D3",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRKY0zGYvsYa3gHTqP4cHNNGc3RrXnt6CLCqvKK2-SZCg&s=10"
+        }
+      ]
+    },
+    "SO": {
+      "state_id": 19,
+      "state_name": "Sokoto",
+      "state_code": "SO",
+      "race_id": 1990,
+      "race_label": "2027 Sokoto State Governorship Election",
+      "election_date": "2027-02-06",
+      "candidates": [
+        {
+          "candidate_id": 73295,
+          "full_name": "Maidamma Ahmed Tangaza",
+          "running_mate": "Musa Fatima",
+          "party": "SDP",
+          "party_color": "#ef5350",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://sdpnigeria.com/_next/image?url=%2Fimages%2Flogo.png&w=128&q=75"
+        },
+        {
+          "candidate_id": 63160,
+          "full_name": "Abubakar Bello Dangaskiya",
+          "running_mate": "Sani Bello",
+          "party": "AAC",
+          "party_color": "#FF4500",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://aacparty.com/images/logo.svg"
+        },
+        {
+          "candidate_id": 63161,
+          "full_name": "Manir Muhammad Dan'iya",
+          "running_mate": "Isah Bello Ambarura",
+          "party": "ADC",
+          "party_color": "#66bb6a",
+          "is_incumbent": false,
+          "photo_url": "https://media.neis.ng/candidate-photos/14/c63161/669ae2e8838ffe4004c2.jpg",
+          "party_logo_url": "https://adcregistration.ng/assets/adc-logo-nZLw9IFj.png"
+        },
+        {
+          "candidate_id": 63162,
+          "full_name": "Sarkin Larabawa Nasiru",
+          "running_mate": "Muawuya Aliyu Hussaini",
+          "party": "ADP",
+          "party_color": "#8d6e63",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://www.adp.ng/logo.png"
+        },
+        {
+          "candidate_id": 63163,
+          "full_name": "Aliyu Ahmed Sokoto",
+          "running_mate": "Mohammed Gobir Idris",
+          "party": "APC",
+          "party_color": "#00A3E0",
+          "is_incumbent": false,
+          "photo_url": "https://media.neis.ng/candidate-photos/14/c63163/6c80e37a820bd0eb2d4e.jpg",
+          "party_logo_url": "https://upload.wikimedia.org/wikipedia/en/2/23/All_Progressives_Congress_logo.png?utm_source=en.wikipedia.org&utm_campaign=index&utm_content=original"
+        },
+        {
+          "candidate_id": 63164,
+          "full_name": "Ibrahim Mansur Gada",
+          "running_mate": "Bello Wadata",
+          "party": "APGA",
+          "party_color": "#ffc107",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://officialapga.ng/apga-logo-new.png"
+        },
+        {
+          "candidate_id": 63165,
+          "full_name": "Abubakar Haruna",
+          "running_mate": "Hauwau Isah Bello",
+          "party": "APM",
+          "party_color": "#800080",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTDwN8VgwwAf0pDRo0S2qU6kY6Dgbm-U4a1mMf7IU-tKQ&s=10"
+        },
+        {
+          "candidate_id": 63166,
+          "full_name": "Sidi Almustapha Ahmed",
+          "running_mate": "Muhd Danmowa Hajiya Luba",
+          "party": "APP",
+          "party_color": "#FF1493",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRTr8eDpWsNtg0hCHSlfhYAQIsfC0-Mpj9BtXW6SkE1&s=10"
+        },
+        {
+          "candidate_id": 63167,
+          "full_name": "Haliru Abubakar Dikko",
+          "running_mate": "Jamilu Adamu",
+          "party": "LP",
+          "party_color": "#ff6f00",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT3G2mLlzwN2Y8gr8_vy2xt8kWB7FhP9CDmzPo-cgoLtw&s"
+        },
+        {
+          "candidate_id": 63168,
+          "full_name": "Aliyu Shamsudeen",
+          "running_mate": "Ahmad Tukur Aminu",
+          "party": "NDC",
+          "party_color": "#FF6347",
+          "is_incumbent": false,
+          "photo_url": "https://media.neis.ng/candidate-photos/14/c63168/825d7b736e939fd0fff8.jpg",
+          "party_logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/06/Nigeria_Democratic_Party_Logo.jpg/250px-Nigeria_Democratic_Party_Logo.jpg?utm_source=en.wikipedia.org&utm_campaign=parser&utm_content=thumbnail"
+        },
+        {
+          "candidate_id": 63169,
+          "full_name": "Auwal Umar",
+          "running_mate": "Shehu Muhammad Akwara",
+          "party": "NDP",
+          "party_color": "#888888",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://inecnigeria.org/_nuxt/national-democratic-party_logo.B2wV2anp.jpg"
+        },
+        {
+          "candidate_id": 63170,
+          "full_name": "Malami Garba",
+          "running_mate": "Shehu Kabiru",
+          "party": "NNPP",
+          "party_color": "#ab47bc",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRvh1gcbMzKLFtdpxzg8ioLJerOh8VCapAo8oRMOryGzQ&s=10"
+        },
+        {
+          "candidate_id": 63171,
+          "full_name": "Aliyu Sulaiman",
+          "running_mate": "Abdullahi Sani",
+          "party": "NRM",
+          "party_color": "#008000",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSD7vspgkXtMwiYmls1Lk59aPyBJjymNpeDqKQ1zXPrwA&s=10"
+        },
+        {
+          "candidate_id": 63172,
+          "full_name": "Abdullahi Sokoto",
+          "running_mate": "Abubakar Muhammed Rabah Altine",
+          "party": "PDP",
+          "party_color": "#29b6f6",
+          "is_incumbent": false,
+          "photo_url": "https://media.neis.ng/candidate-photos/14/c63172/95341786f9cbcaa97ab4.jpg",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR4S4nGwpps50AjdpkRRA-mz4o16SeVVtafU6sOeFBN4g&s=10"
+        },
+        {
+          "candidate_id": 63173,
+          "full_name": "Mohammed Faruku Yabo",
+          "running_mate": "Hamza Yusuf",
+          "party": "PRP",
+          "party_color": "#5c6bc0",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSqjSQvgmFlnnC0lta3VrUhAcswCioNetB6IDO3LARSeQ&s=10"
+        },
+        {
+          "candidate_id": 63174,
+          "full_name": "Shehu Ibrahim",
+          "running_mate": "Ibrahim Mansur",
+          "party": "YPP",
+          "party_color": "#26c6da",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://ohmvtkybtroemevescxk.supabase.co/storage/v1/object/public/ypp-assets/eda43526e_IMG_3014.png"
+        },
+        {
+          "candidate_id": 63175,
+          "full_name": "Mu'azu Abdullahi",
+          "running_mate": "Muhammad Habibu",
+          "party": "ZLP",
+          "party_color": "#9400D3",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRKY0zGYvsYa3gHTqP4cHNNGc3RrXnt6CLCqvKK2-SZCg&s=10"
+        }
+      ]
+    },
+    "TA": {
+      "state_id": 12,
+      "state_name": "Taraba",
+      "state_code": "TA",
+      "race_id": 1983,
+      "race_label": "2027 Taraba State Governorship Election",
+      "election_date": "2027-02-06",
+      "candidates": [
+        {
+          "candidate_id": 73299,
+          "full_name": "Anas Muhammad Ayuba",
+          "running_mate": "Rimamtaatang Kitaka",
+          "party": "AA",
+          "party_color": "#4682B4",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTrRkNqopAO8XMw27zEAItAN_SoguDIsU-C0ntl-f_3Fg&s=10"
+        },
+        {
+          "candidate_id": 63176,
+          "full_name": "Prof. Jerome Nyameh",
+          "running_mate": "Ali Ibrahim Tanimu",
+          "party": "A",
+          "party_color": "#008080",
+          "is_incumbent": false,
+          "photo_url": "https://media.neis.ng/candidate-photos/14/c63176/c83fc8610ad5de8ef30a.jpg",
+          "party_logo_url": "https://accordnigeria.com/wp-content/uploads/2026/04/cropped-accordnewlogo.jpeg"
+        },
+        {
+          "candidate_id": 63177,
+          "full_name": "Gago Magaji Bulus",
+          "running_mate": "Sokira Salihu Mbaah Njeke",
+          "party": "AAC",
+          "party_color": "#FF4500",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://aacparty.com/images/logo.svg"
+        },
+        {
+          "candidate_id": 63178,
+          "full_name": "Abubakar Umar Tutare",
+          "running_mate": "Kwetishe Haruna Kwenyan",
+          "party": "ADC",
+          "party_color": "#66bb6a",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://adcregistration.ng/assets/adc-logo-nZLw9IFj.png"
+        },
+        {
+          "candidate_id": 63179,
+          "full_name": "Hamman Abubakar Mustapha",
+          "running_mate": "Wesley Ekanah",
+          "party": "ADP",
+          "party_color": "#8d6e63",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://www.adp.ng/logo.png"
+        },
+        {
+          "candidate_id": 63180,
+          "full_name": "Kefas Agbu",
+          "running_mate": "Ibrahim Zainab Abubakar",
+          "party": "APC",
+          "party_color": "#00A3E0",
+          "is_incumbent": false,
+          "photo_url": "https://media.neis.ng/candidate-photos/14/c63180/489816eaeb2c13e5bdff.jpg",
+          "party_logo_url": "https://upload.wikimedia.org/wikipedia/en/2/23/All_Progressives_Congress_logo.png?utm_source=en.wikipedia.org&utm_campaign=index&utm_content=original"
+        },
+        {
+          "candidate_id": 63181,
+          "full_name": "Shiddi Danjuma Usman",
+          "running_mate": "Kawuwa Sani Muhammad",
+          "party": "APGA",
+          "party_color": "#ffc107",
+          "is_incumbent": false,
+          "photo_url": "https://media.neis.ng/candidate-photos/14/c63181/9d1b7f1a12a027d14739.jpg",
+          "party_logo_url": "https://officialapga.ng/apga-logo-new.png"
+        },
+        {
+          "candidate_id": 63182,
+          "full_name": "Bawa Ishaka Mohammed",
+          "running_mate": "Daren Rebecca James",
+          "party": "APM",
+          "party_color": "#800080",
+          "is_incumbent": false,
+          "photo_url": "https://media.neis.ng/candidate-photos/14/c63182/2afbc2c4db06ac987180.jpg",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTDwN8VgwwAf0pDRo0S2qU6kY6Dgbm-U4a1mMf7IU-tKQ&s=10"
+        },
+        {
+          "candidate_id": 63183,
+          "full_name": "Henry Haniel Banti",
+          "running_mate": "Jamilu Aliyu",
+          "party": "APP",
+          "party_color": "#FF1493",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRTr8eDpWsNtg0hCHSlfhYAQIsfC0-Mpj9BtXW6SkE1&s=10"
+        },
+        {
+          "candidate_id": 63184,
+          "full_name": "Kabiru Bala",
+          "running_mate": "Nawukari Sonweh Adams",
+          "party": "BP",
+          "party_color": "#0000FF",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://boot.org.ng/images/boot_logo_2022_400px.png"
+        },
+        {
+          "candidate_id": 63185,
+          "full_name": "Aboki Boyonga Stephen",
+          "running_mate": "Maryam Musa Geda",
+          "party": "DLA",
+          "party_color": "#4B0082",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQQ6GBOLBk_4pt0le06w_bayc0tbppLlsK4iIwZqXh3SQ&s=10"
+        },
+        {
+          "candidate_id": 63186,
+          "full_name": "Nathan Sanda",
+          "running_mate": "Foku Ibrahim Gaddas",
+          "party": "LP",
+          "party_color": "#ff6f00",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT3G2mLlzwN2Y8gr8_vy2xt8kWB7FhP9CDmzPo-cgoLtw&s"
+        },
+        {
+          "candidate_id": 63187,
+          "full_name": "Yahaya Mohammed Sani",
+          "running_mate": "Bala Susana Alfred Kona",
+          "party": "NDC",
+          "party_color": "#FF6347",
+          "is_incumbent": false,
+          "photo_url": "https://media.neis.ng/candidate-photos/14/c63187/97d0660681b32375250a.jpg",
+          "party_logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/06/Nigeria_Democratic_Party_Logo.jpg/250px-Nigeria_Democratic_Party_Logo.jpg?utm_source=en.wikipedia.org&utm_campaign=parser&utm_content=thumbnail"
+        },
+        {
+          "candidate_id": 63188,
+          "full_name": "Nuhu Abubakar Atta",
+          "running_mate": "Abubakar Umar Bitako",
+          "party": "NDP",
+          "party_color": "#888888",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://inecnigeria.org/_nuxt/national-democratic-party_logo.B2wV2anp.jpg"
+        },
+        {
+          "candidate_id": 63189,
+          "full_name": "Uba Sani Abdullahi",
+          "running_mate": "Emmaunel Yakubu Luka",
+          "party": "NNPP",
+          "party_color": "#ab47bc",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRvh1gcbMzKLFtdpxzg8ioLJerOh8VCapAo8oRMOryGzQ&s=10"
+        },
+        {
+          "candidate_id": 63190,
+          "full_name": "Bwacha Emmanuel",
+          "running_mate": "Zakari Aminu",
+          "party": "PDP",
+          "party_color": "#29b6f6",
+          "is_incumbent": false,
+          "photo_url": "https://media.neis.ng/candidate-photos/14/c63190/62fdca5d62838ddef880.jpg",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR4S4nGwpps50AjdpkRRA-mz4o16SeVVtafU6sOeFBN4g&s=10"
+        },
+        {
+          "candidate_id": 63191,
+          "full_name": "Josiah Wukari Wasa",
+          "running_mate": "Hamman Saadu Abubakar",
+          "party": "PRP",
+          "party_color": "#5c6bc0",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSqjSQvgmFlnnC0lta3VrUhAcswCioNetB6IDO3LARSeQ&s=10"
+        },
+        {
+          "candidate_id": 63192,
+          "full_name": "Yusuf Ali",
+          "running_mate": "Nathan Danladi",
+          "party": "SDP",
+          "party_color": "#ef5350",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://sdpnigeria.com/_next/image?url=%2Fimages%2Flogo.png&w=128&q=75"
+        },
+        {
+          "candidate_id": 63193,
+          "full_name": "Saâ€™ad Hassan Abubakar",
+          "running_mate": "Abdulâ€™alim Umar",
+          "party": "YPP",
+          "party_color": "#26c6da",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://ohmvtkybtroemevescxk.supabase.co/storage/v1/object/public/ypp-assets/eda43526e_IMG_3014.png"
+        },
+        {
+          "candidate_id": 63194,
+          "full_name": "Bello Adamu",
+          "running_mate": "Yakubu Nuhu",
+          "party": "ZLP",
+          "party_color": "#9400D3",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRKY0zGYvsYa3gHTqP4cHNNGc3RrXnt6CLCqvKK2-SZCg&s=10"
+        }
+      ]
+    },
+    "YO": {
+      "state_id": 13,
+      "state_name": "Yobe",
+      "state_code": "YO",
+      "race_id": 1984,
+      "race_label": "2027 Yobe State Governorship Election",
+      "election_date": "2027-02-06",
+      "candidates": [
+        {
+          "candidate_id": 63195,
+          "full_name": "Kassim Gaidam",
+          "running_mate": "Kori Lawan Mohammed",
+          "party": "ADC",
+          "party_color": "#66bb6a",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://adcregistration.ng/assets/adc-logo-nZLw9IFj.png"
+        },
+        {
+          "candidate_id": 63196,
+          "full_name": "Mohammed Nasiru Saleh",
+          "running_mate": "Haruna Saleh Lawan",
+          "party": "ADP",
+          "party_color": "#8d6e63",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://www.adp.ng/logo.png"
+        },
+        {
+          "candidate_id": 63197,
+          "full_name": "Wali Baba Mallam",
+          "running_mate": "Samanja Saleh",
+          "party": "APC",
+          "party_color": "#00A3E0",
+          "is_incumbent": false,
+          "photo_url": "https://media.neis.ng/candidate-photos/14/c63197/ac1bd228a265ea0c0250.jpg",
+          "party_logo_url": "https://upload.wikimedia.org/wikipedia/en/2/23/All_Progressives_Congress_logo.png?utm_source=en.wikipedia.org&utm_campaign=index&utm_content=original"
+        },
+        {
+          "candidate_id": 63198,
+          "full_name": "Ibrahim Idrissa Madaki",
+          "running_mate": "Bukar Hamza Kolo",
+          "party": "APM",
+          "party_color": "#800080",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTDwN8VgwwAf0pDRo0S2qU6kY6Dgbm-U4a1mMf7IU-tKQ&s=10"
+        },
+        {
+          "candidate_id": 63199,
+          "full_name": "Adamu Umar",
+          "running_mate": "Zarau Hassan Daya",
+          "party": "APP",
+          "party_color": "#FF1493",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRTr8eDpWsNtg0hCHSlfhYAQIsfC0-Mpj9BtXW6SkE1&s=10"
+        },
+        {
+          "candidate_id": 63200,
+          "full_name": "Kolomi Aji",
+          "running_mate": "Yawale Hassan",
+          "party": "LP",
+          "party_color": "#ff6f00",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT3G2mLlzwN2Y8gr8_vy2xt8kWB7FhP9CDmzPo-cgoLtw&s"
+        },
+        {
+          "candidate_id": 63201,
+          "full_name": "Ibrahim Mallam Shuaibu",
+          "running_mate": "Modu Kalarembe",
+          "party": "NDC",
+          "party_color": "#FF6347",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/06/Nigeria_Democratic_Party_Logo.jpg/250px-Nigeria_Democratic_Party_Logo.jpg?utm_source=en.wikipedia.org&utm_campaign=parser&utm_content=thumbnail"
+        },
+        {
+          "candidate_id": 63202,
+          "full_name": "Umar Mohammed",
+          "running_mate": "Umar Mohammed",
+          "party": "NDP",
+          "party_color": "#888888",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://inecnigeria.org/_nuxt/national-democratic-party_logo.B2wV2anp.jpg"
+        },
+        {
+          "candidate_id": 63203,
+          "full_name": "Abbagana Grema Muhammad",
+          "running_mate": "Umar Muhammad",
+          "party": "NRM",
+          "party_color": "#008000",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSD7vspgkXtMwiYmls1Lk59aPyBJjymNpeDqKQ1zXPrwA&s=10"
+        },
+        {
+          "candidate_id": 63204,
+          "full_name": "Usman Abdullahi",
+          "running_mate": "Masta Goni Mallam",
+          "party": "PDP",
+          "party_color": "#29b6f6",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR4S4nGwpps50AjdpkRRA-mz4o16SeVVtafU6sOeFBN4g&s=10"
+        },
+        {
+          "candidate_id": 63205,
+          "full_name": "Bature Abba",
+          "running_mate": "Haruna Sale",
+          "party": "SDP",
+          "party_color": "#ef5350",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://sdpnigeria.com/_next/image?url=%2Fimages%2Flogo.png&w=128&q=75"
+        },
+        {
+          "candidate_id": 63206,
+          "full_name": "Dawud Muhammad",
+          "running_mate": "Bashir Batta Abdallah",
+          "party": "YPP",
+          "party_color": "#26c6da",
+          "is_incumbent": false,
+          "photo_url": "https://media.neis.ng/candidate-photos/14/c63206/d919c517470b6bc08a77.jpg",
+          "party_logo_url": "https://ohmvtkybtroemevescxk.supabase.co/storage/v1/object/public/ypp-assets/eda43526e_IMG_3014.png"
+        },
+        {
+          "candidate_id": 63207,
+          "full_name": "Abubakar Bakura",
+          "running_mate": "Musa Mohammed Abaka",
+          "party": "ZLP",
+          "party_color": "#9400D3",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRKY0zGYvsYa3gHTqP4cHNNGc3RrXnt6CLCqvKK2-SZCg&s=10"
+        }
+      ]
+    },
+    "ZA": {
+      "state_id": 20,
+      "state_name": "Zamfara",
+      "state_code": "ZA",
+      "race_id": 1991,
+      "race_label": "2027 Zamfara State Governorship Election",
+      "election_date": "2027-02-06",
+      "candidates": [
+        {
+          "candidate_id": 73285,
+          "full_name": "Yusuf Musa Garba",
+          "running_mate": "Shinkafi Ya'u Jelani",
+          "party": "A",
+          "party_color": "#008080",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://accordnigeria.com/wp-content/uploads/2026/04/cropped-accordnewlogo.jpeg"
+        },
+        {
+          "candidate_id": 73286,
+          "full_name": "Tambari S. Kaya",
+          "running_mate": "Abdullahi Saratu",
+          "party": "AA",
+          "party_color": "#4682B4",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTrRkNqopAO8XMw27zEAItAN_SoguDIsU-C0ntl-f_3Fg&s=10"
+        },
+        {
+          "candidate_id": 63208,
+          "full_name": "Ahmad Shehu Isah",
+          "running_mate": "Abubakar Bilyaminu",
+          "party": "AAC",
+          "party_color": "#FF4500",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://aacparty.com/images/logo.svg"
+        },
+        {
+          "candidate_id": 63209,
+          "full_name": "Shinkafi Bilyaminu Yusuf",
+          "running_mate": "Muhammad Abdulmuddalib Auwal",
+          "party": "ADC",
+          "party_color": "#66bb6a",
+          "is_incumbent": false,
+          "photo_url": "https://media.neis.ng/candidate-photos/14/c63209/653c944a8f060ffbbec3.jpg",
+          "party_logo_url": "https://adcregistration.ng/assets/adc-logo-nZLw9IFj.png"
+        },
+        {
+          "candidate_id": 63210,
+          "full_name": "Usman Isah",
+          "running_mate": "Abdullahi Samira",
+          "party": "ADP",
+          "party_color": "#8d6e63",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://www.adp.ng/logo.png"
+        },
+        {
+          "candidate_id": 63211,
+          "full_name": "Lawal Dauda",
+          "running_mate": "Mummuni Malam Mani",
+          "party": "APC",
+          "party_color": "#00A3E0",
+          "is_incumbent": false,
+          "photo_url": "https://media.neis.ng/candidate-photos/14/c63211/cd598a696f66d6c927db.jpg",
+          "party_logo_url": "https://upload.wikimedia.org/wikipedia/en/2/23/All_Progressives_Congress_logo.png?utm_source=en.wikipedia.org&utm_campaign=index&utm_content=original"
+        },
+        {
+          "candidate_id": 63212,
+          "full_name": "Aliyu Bashir",
+          "running_mate": "Musa Abubakar Lawal",
+          "party": "APGA",
+          "party_color": "#ffc107",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://officialapga.ng/apga-logo-new.png"
+        },
+        {
+          "candidate_id": 63213,
+          "full_name": "Salisu Sulaiman Bungudu",
+          "running_mate": "Umar Sani",
+          "party": "APM",
+          "party_color": "#800080",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTDwN8VgwwAf0pDRo0S2qU6kY6Dgbm-U4a1mMf7IU-tKQ&s=10"
+        },
+        {
+          "candidate_id": 63214,
+          "full_name": "Muazu Aminu Ab",
+          "running_mate": "Muhammed Bello Kucheri",
+          "party": "APP",
+          "party_color": "#FF1493",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRTr8eDpWsNtg0hCHSlfhYAQIsfC0-Mpj9BtXW6SkE1&s=10"
+        },
+        {
+          "candidate_id": 63215,
+          "full_name": "Yusuf Sani Danmasani",
+          "running_mate": "Sani Mailafiya Asmau",
+          "party": "LP",
+          "party_color": "#ff6f00",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT3G2mLlzwN2Y8gr8_vy2xt8kWB7FhP9CDmzPo-cgoLtw&s"
+        },
+        {
+          "candidate_id": 63216,
+          "full_name": "Marafa Kabiru Garba",
+          "running_mate": "Dan-Isah Lawal Husaini",
+          "party": "NDC",
+          "party_color": "#FF6347",
+          "is_incumbent": false,
+          "photo_url": "https://media.neis.ng/candidate-photos/14/c63216/1ecaba91ee36fb9ffd29.jpg",
+          "party_logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/06/Nigeria_Democratic_Party_Logo.jpg/250px-Nigeria_Democratic_Party_Logo.jpg?utm_source=en.wikipedia.org&utm_campaign=parser&utm_content=thumbnail"
+        },
+        {
+          "candidate_id": 63217,
+          "full_name": "Idris Musa",
+          "running_mate": "Bello Abubakak Usman",
+          "party": "NDP",
+          "party_color": "#888888",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://inecnigeria.org/_nuxt/national-democratic-party_logo.B2wV2anp.jpg"
+        },
+        {
+          "candidate_id": 63218,
+          "full_name": "Abubakar Sani",
+          "running_mate": "Salmanu Lawal",
+          "party": "NNPP",
+          "party_color": "#ab47bc",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRvh1gcbMzKLFtdpxzg8ioLJerOh8VCapAo8oRMOryGzQ&s=10"
+        },
+        {
+          "candidate_id": 63219,
+          "full_name": "Sabitu Chafe Magaji",
+          "running_mate": "Yusuf Hashimu",
+          "party": "NRM",
+          "party_color": "#008000",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSD7vspgkXtMwiYmls1Lk59aPyBJjymNpeDqKQ1zXPrwA&s=10"
+        },
+        {
+          "candidate_id": 63220,
+          "full_name": "Shehu-Gusau Ibrahim",
+          "running_mate": "Falale Isah Tudu",
+          "party": "PDP",
+          "party_color": "#29b6f6",
+          "is_incumbent": false,
+          "photo_url": "https://media.neis.ng/candidate-photos/14/c63220/43bf87fe8fe70d657152.jpg",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR4S4nGwpps50AjdpkRRA-mz4o16SeVVtafU6sOeFBN4g&s=10"
+        },
+        {
+          "candidate_id": 63221,
+          "full_name": "Abdulkarim Abubakar Sadiq",
+          "running_mate": "Halilu Sani Kaura",
+          "party": "PRP",
+          "party_color": "#5c6bc0",
+          "is_incumbent": false,
+          "photo_url": "https://media.neis.ng/candidate-photos/14/c63221/158411b4447da8b5f66f.jpg",
+          "party_logo_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSqjSQvgmFlnnC0lta3VrUhAcswCioNetB6IDO3LARSeQ&s=10"
+        },
+        {
+          "candidate_id": 63222,
+          "full_name": "Musa Hamza",
+          "running_mate": "Bala Suleiman",
+          "party": "SDP",
+          "party_color": "#ef5350",
+          "is_incumbent": false,
+          "photo_url": "",
+          "party_logo_url": "https://sdpnigeria.com/_next/image?url=%2Fimages%2Flogo.png&w=128&q=75"
+        }
+      ]
+    }
+  },
+  "excluded_candidates": [
+    {
+      "state": "Abia",
+      "name": "Ogah Iroetugo Ndubuisi",
+      "party": "NDC",
+      "reason": "not on INEC final list"
+    },
+    {
+      "state": "Adamawa",
+      "name": "Abdulrahman Bashir Haske",
+      "party": "APM",
+      "reason": "not on INEC final list"
+    },
+    {
+      "state": "Borno",
+      "name": "Goni Bulama",
+      "party": "AA",
+      "reason": "not on INEC final list"
+    },
+    {
+      "state": "Sokoto",
+      "name": "Bello Hassan",
+      "party": "A",
+      "reason": "not on INEC final list"
+    }
+  ],
+  "placeholders": [
+    {
+      "state": "Kano",
+      "name": "Pending Court Order",
+      "party": "NDC",
+      "reason": "INEC final list shows 'COURT ORDER' under NDC with no candidate name"
+    }
+  ],
+  "official_candidate_rows": 446,
+  "importable_candidates": 445,
+  "excluded_neis_extras": 4,
+  "placeholders_count": 1
+}
