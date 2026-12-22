@@ -13,10 +13,12 @@ class GeographyCompletionSeeder extends Seeder
         $path = base_path('../data/apm-capture/normalized');
 
         if (! is_dir($path)) {
-            throw new RuntimeException(
-                "APM REITS geography dataset directory not found: {$path}. "
-                'Run the capture scripts first or ensure data/apm-capture/normalized is present.'
-            );
+            // Fresh deployments (Docker/cloud) ship without the 50 MB capture
+            // dataset; GeographySeeder has already created the base geography.
+            // Skip gracefully instead of aborting the whole seed run.
+            $this->command?->warn("Geography dataset not found at {$path}; skipping completion (base geography already seeded).");
+
+            return;
         }
 
         $importer = new ApmGeographyImporter($path);
