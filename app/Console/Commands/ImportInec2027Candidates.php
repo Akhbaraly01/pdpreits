@@ -43,7 +43,9 @@ class ImportInec2027Candidates extends Command
 
     public function handle(): int
     {
-        $path = $this->option('path') ?: base_path('../data/inec-final-lists/candidates-2027-official.json');
+        $path = $this->option('path') ?: (is_file(base_path('data/inec-final-lists/candidates-2027-official.json'))
+            ? base_path('data/inec-final-lists/candidates-2027-official.json')
+            : base_path('../data/inec-final-lists/candidates-2027-official.json'));
         $path = realpath($path) ?: $path;
 
         $this->info("Dataset: {$path}");
