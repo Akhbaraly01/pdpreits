@@ -38,6 +38,7 @@ class ImportInec2027Candidates extends Command
         'NDC' => ['name' => 'Nigeria Democratic Congress', 'color' => '#FF6347'],
         'NDP' => ['name' => 'National Democratic Party', 'color' => '#888888'],
         'NRM' => ['name' => 'National Rescue Movement', 'color' => '#008000'],
+        'PRP' => ['name' => 'Peoples Redemption Party', 'color' => '#dc2626'],
         'ZLP' => ['name' => 'Zenith Labour Party', 'color' => '#9400D3'],
     ];
 
