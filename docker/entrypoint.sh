@@ -66,6 +66,16 @@ if [ "${RUN_BAUCHI_SCENARIO_SEEDER:-false}" = "true" ]; then
     php artisan db:seed --class=BauchiGovernorshipScenarioSeeder --force --no-interaction
 fi
 
+# --- 3c. Optional full demo seed -------------------------------------------
+# Runs the complete DatabaseSeeder (users, geography, elections, APM
+# collation demo chain, content, polls) on a fresh database. All seeders are
+# firstOrCreate/updateOrCreate based, so restarts do not duplicate rows.
+# Demo data stays hidden unless APP_DEMO_MODE=true.
+if [ "${RUN_FULL_SEEDER:-false}" = "true" ]; then
+    echo "[entrypoint] seeding demo data (DatabaseSeeder)"
+    php artisan db:seed --force --no-interaction
+fi
+
 # --- 4. Production caches --------------------------------------------------
 # Cleared first so a stale cache from a previous release cannot survive.
 # route:cache is deliberately skipped: routes/web.php registers closure
