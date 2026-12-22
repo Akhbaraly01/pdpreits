@@ -12,7 +12,7 @@ interface AdminLayoutProps {
  */
 export default function AdminLayout({ children, title }: AdminLayoutProps) {
     return (
-        <ConsoleLayout kind="admin" title={title}>
+        <ConsoleLayout title={title}>
             {children}
         </ConsoleLayout>
     );

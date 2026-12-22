@@ -6,9 +6,11 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Assignment\StoreAgentAssignmentRequest;
 use App\Http\Requests\Assignment\UpdateAgentAssignmentRequest;
 use App\Models\AgentAssignment;
+use App\Models\User;
 use App\Support\AuditLogger;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -19,6 +21,13 @@ class AgentAssignmentController extends Controller
         $query = AgentAssignment::query()
             ->with(['user', 'election', 'state', 'lga', 'ward', 'pollingUnit'])
             ->latest('created_at');
+
+        // Scoped officers only ever see assignments for people under them.
+        $actor = $request->user();
+        if ($actor !== null && ! $actor->hierarchy()->isNational()) {
+            $visibleUserIds = $actor->hierarchy()->scopeUsers(User::query())->select('id');
+            $query->whereIn('user_id', $visibleUserIds);
+        }
 
         if ($request->filled('status')) {
             $query->where('status', $request->query('status'));
@@ -74,6 +83,7 @@ class AgentAssignmentController extends Controller
     public function store(StoreAgentAssignmentRequest $request): RedirectResponse
     {
         $validated = $request->validated();
+        $this->assertAssignmentInScope($request, $validated);
 
         $assignment = AgentAssignment::create([
             'user_id' => $validated['user_id'],
@@ -108,6 +118,8 @@ class AgentAssignmentController extends Controller
 
     public function update(UpdateAgentAssignmentRequest $request, AgentAssignment $assignment): RedirectResponse
     {
+        $this->assertAssignmentUserInScope($request, $assignment);
+
         $validated = $request->validated();
 
         $oldValues = [
@@ -140,7 +152,9 @@ class AgentAssignmentController extends Controller
     public function destroy(AgentAssignment $assignment, Request $request): RedirectResponse
     {
         $user = $request->user();
-        if (! $user?->canManageUsers()) {
+        $mayDelete = $user !== null && ($user->canManageUsers()
+            || ($assignment->user !== null && $user->hierarchy()->canManage($assignment->user)));
+        if (! $mayDelete) {
             return back()->with('error', 'You do not have permission to delete this assignment.');
         }
 
@@ -158,5 +172,61 @@ class AgentAssignmentController extends Controller
         return redirect()
             ->route('admin.agent-assignments')
             ->with('success', "Agent assignment {$assignmentName} deleted successfully.");
+    }
+
+    /**
+     * A scoped officer may only assign people inside their own placement:
+     * the agent must be visible to them and the assignment geography must
+     * sit inside their state/LGA/ward. National officers are unrestricted.
+     *
+     * @param  array<string, mixed>  $validated
+     */
+    private function assertAssignmentInScope(Request $request, array $validated): void
+    {
+        $actor = $request->user();
+        if ($actor === null || $actor->hierarchy()->isNational()) {
+            return;
+        }
+
+        $errors = [];
+
+        $target = isset($validated['user_id']) ? User::query()->find($validated['user_id']) : null;
+        if ($target !== null && ! $actor->hierarchy()->canSee($target)) {
+            $errors['user_id'] = 'This agent is outside your area of responsibility.';
+        }
+
+        if ($actor->state_id !== null && ! empty($validated['state_id']) && (int) $validated['state_id'] !== (int) $actor->state_id) {
+            $errors['state_id'] = 'This assignment is outside your state.';
+        }
+        if ($actor->lga_id !== null && ! empty($validated['lga_id']) && (int) $validated['lga_id'] !== (int) $actor->lga_id) {
+            $errors['lga_id'] = 'This assignment is outside your LGA.';
+        }
+        if ($actor->ward_id !== null && ! empty($validated['ward_id']) && (int) $validated['ward_id'] !== (int) $actor->ward_id) {
+            $errors['ward_id'] = 'This assignment is outside your ward.';
+        }
+        if ($actor->state_id !== null && empty($validated['state_id']) && ! empty($validated['lga_id'])) {
+            $errors['state_id'] = 'Select your state for this assignment.';
+        }
+        if ($actor->lga_id !== null && empty($validated['lga_id']) && ! empty($validated['ward_id'])) {
+            $errors['lga_id'] = 'Select your LGA for this assignment.';
+        }
+
+        if ($errors !== []) {
+            throw ValidationException::withMessages($errors);
+        }
+    }
+
+    private function assertAssignmentUserInScope(Request $request, AgentAssignment $assignment): void
+    {
+        $actor = $request->user();
+        if ($actor === null || $actor->hierarchy()->isNational() || $assignment->user === null) {
+            return;
+        }
+
+        abort_unless(
+            $actor->hierarchy()->canSee($assignment->user),
+            403,
+            'This assignment is outside your area of responsibility.',
+        );
     }
 }

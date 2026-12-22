@@ -1,8 +1,10 @@
 import { Head, router, usePage } from '@inertiajs/react';
 import AdminLayout from '@/layouts/AdminLayout';
+import { Ec8RecentUploads } from '@/components/admin/ec8/Ec8RecentUploads';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { Badge } from '@/components/ui/Badge';
+import SearchSelect from '@/components/ui/SearchSelect';
 import { Ec8AssignmentNotice, type Ec8Assignment } from '@/components/admin/ec8/Ec8AssignmentNotice';
 import { Ec8TallyFields, appendTally, emptyTally, tallyIsValid, type BallotOption } from '@/components/admin/ec8/Ec8TallyFields';
 import { api } from '@/lib/api';
@@ -27,9 +29,6 @@ const EC8_PERMISSION = 'lga_summary.lga_summary.upload_ec8c';
 const MAX_FILE_BYTES = 10 * 1024 * 1024;
 const ALLOWED_TYPES = ['application/pdf', 'image/jpeg', 'image/png', 'image/webp'];
 
-const SELECT_CLASS =
-    'h-11 w-full rounded-full border border-border bg-input/80 px-3 text-sm text-foreground shadow-sm outline-none backdrop-blur-md focus:border-primary focus:ring-2 focus:ring-primary/25 disabled:opacity-60';
-
 export default function AdminEc8c({ elections, states, lgas, assignment, ballotOptions = {} }: Props) {
     const { props } = usePage<SharedProps>();
     const auth = props.auth?.user;
@@ -51,7 +50,7 @@ export default function AdminEc8c({ elections, states, lgas, assignment, ballotO
 
     const locked = assignment.locked && assignment.level !== null;
     const lockState = locked;
-    const lockLga = locked && assignment.level === 'lga';
+    const lockLga = locked && assignment.level !== 'state';
 
     useEffect(() => {
         if (!locked) return;
@@ -182,36 +181,45 @@ export default function AdminEc8c({ elections, states, lgas, assignment, ballotO
                     <div className="space-y-4">
                         <div>
                             <label className="mb-1 block text-sm font-medium" htmlFor="ec8c-election">Election</label>
-                            <select id="ec8c-election" value={electionId} onChange={(e) => setElectionId(e.target.value)} className={SELECT_CLASS} disabled={uploading}>
-                                <option value="">Select election</option>
-                                {elections.map((el) => (
-                                    <option key={el.id} value={String(el.id)}>{el.name}</option>
-                                ))}
-                            </select>
+                            <SearchSelect
+                                id="ec8c-election"
+                                value={electionId || null}
+                                onChange={(value) => setElectionId(value ?? '')}
+                                options={elections.map((el) => ({ value: String(el.id), label: el.name }))}
+                                placeholder="Select election"
+                                searchPlaceholder="Search elections…"
+                                disabled={uploading}
+                            />
                         </div>
 
                         <div>
                             <label className="mb-1 block text-sm font-medium" htmlFor="ec8c-state">
                                 State {lockState && <Badge tone="neutral" size="sm" className="ml-1">Assigned</Badge>}
                             </label>
-                            <select id="ec8c-state" value={stateId} onChange={(e) => { setStateId(e.target.value); setLgaId(''); }} className={SELECT_CLASS} disabled={uploading || lockState}>
-                                <option value="">Select state</option>
-                                {states.map((s) => (
-                                    <option key={s.id} value={String(s.id)}>{s.name} ({s.code})</option>
-                                ))}
-                            </select>
+                            <SearchSelect
+                                id="ec8c-state"
+                                value={stateId || null}
+                                onChange={(value) => { setStateId(value ?? ''); setLgaId(''); }}
+                                options={states.map((s) => ({ value: String(s.id), label: `${s.name} (${s.code})` }))}
+                                placeholder="Select state"
+                                searchPlaceholder="Search states…"
+                                disabled={uploading || lockState}
+                            />
                         </div>
 
                         <div>
                             <label className="mb-1 block text-sm font-medium" htmlFor="ec8c-lga">
                                 LGA {lockLga && <Badge tone="neutral" size="sm" className="ml-1">Assigned</Badge>}
                             </label>
-                            <select id="ec8c-lga" value={lgaId} onChange={(e) => setLgaId(e.target.value)} className={SELECT_CLASS} disabled={uploading || !stateId || lockLga}>
-                                <option value="">{stateId ? 'Select LGA' : 'Select a state first'}</option>
-                                {lgaSelectOptions.map((o) => (
-                                    <option key={o.value} value={o.value}>{o.label}</option>
-                                ))}
-                            </select>
+                            <SearchSelect
+                                id="ec8c-lga"
+                                value={lgaId || null}
+                                onChange={(value) => setLgaId(value ?? '')}
+                                options={lgaSelectOptions.map((o) => ({ value: o.value, label: o.label }))}
+                                placeholder={stateId ? 'Select LGA' : 'Select a state first'}
+                                searchPlaceholder="Search LGAs…"
+                                disabled={uploading || !stateId || lockLga}
+                            />
                         </div>
 
                         <div className="grid gap-3 sm:grid-cols-2">
@@ -266,6 +274,7 @@ export default function AdminEc8c({ elections, states, lgas, assignment, ballotO
                     </div>
                 </form>
             </div>
+            <Ec8RecentUploads type="EC8C" />
         </AdminLayout>
     );
 }

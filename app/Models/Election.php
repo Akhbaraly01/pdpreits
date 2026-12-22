@@ -15,8 +15,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
     'name', 'slug', 'type', 'state_id', 'election_date', 'status', 'data_source_id', 'description', 'is_demo',
     'registered_voters', 'accredited_voters', 'total_votes_cast', 'valid_votes',
     'rejected_votes', 'total_units', 'reporting_units',
-    'neis_race_id', 'district_name', 'neis_senatorial_district_id',
-    'neis_federal_constituency_id', 'neis_state_constituency_id',
+    'apm_race_id', 'district_name', 'apm_senatorial_district_id',
+    'apm_federal_constituency_id', 'apm_state_constituency_id',
 ])]
 class Election extends Model
 {
@@ -37,10 +37,10 @@ class Election extends Model
             'rejected_votes' => 'integer',
             'total_units' => 'integer',
             'reporting_units' => 'integer',
-            'neis_race_id' => 'integer',
-            'neis_senatorial_district_id' => 'integer',
-            'neis_federal_constituency_id' => 'integer',
-            'neis_state_constituency_id' => 'integer',
+            'apm_race_id' => 'integer',
+            'apm_senatorial_district_id' => 'integer',
+            'apm_federal_constituency_id' => 'integer',
+            'apm_state_constituency_id' => 'integer',
         ];
     }
 

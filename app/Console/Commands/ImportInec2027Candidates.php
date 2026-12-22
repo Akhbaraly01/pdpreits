@@ -277,7 +277,7 @@ class ImportInec2027Candidates extends Command
                 'retrieved_at' => now(),
                 'checksum' => hash_file('sha256', $path),
                 'reliability' => SourceReliability::Official,
-                'notes' => 'Verified against the 28 official state PDFs: 446 official rows, 445 importable candidates, 4 NEIS extras excluded, 1 Kano NDC placeholder excluded, 1 Plateau name correction, and 1 Delta YP-to-YPP alias. See data/inec-final-lists/verification-report.json.',
+                'notes' => 'Verified against the 28 official state PDFs: 446 official rows, 445 importable candidates, 4 unverified extras excluded, 1 Kano NDC placeholder excluded, 1 Plateau name correction, and 1 Delta YP-to-YPP alias. See data/inec-final-lists/verification-report.json.',
             ],
         );
     }

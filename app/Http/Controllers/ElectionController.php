@@ -184,6 +184,18 @@ class ElectionController extends Controller
 
         $children = $childLevel ? $aggregator->breakdown($election, $childLevel, $childFilters) : null;
 
+        // Ballot-accounting totals for the whole election scope (national
+        // for presidential, the election's state for governorships), merged
+        // over the legacy election-level metric columns.
+        $totals = $aggregator->scopeTotals(
+            $election,
+            $election->type === ElectionType::Governorship && $election->state_id
+                ? ['state_id' => $election->state_id]
+                : [],
+        );
+        $mergedRegistered = $totals['registered_voters'] > 0 ? $totals['registered_voters'] : $election->registered_voters;
+        $mergedAccredited = $totals['accredited_voters'] ?? $election->accredited_voters;
+
         if ($children) {
             $children['rows'] = collect($children['rows'])->map(function (array $row) use ($election, $childLevel): array {
                 $row['href'] = '/elections/'.$election->slug.'/'.($childLevel === 'state' ? 'states' : 'lgas').'/'.$row['code'];
@@ -203,15 +215,16 @@ class ElectionController extends Controller
                 'description' => $election->description,
                 'is_demo' => $election->is_demo,
                 'metrics' => [
-                    'registered_voters' => $election->registered_voters,
-                    'accredited_voters' => $election->accredited_voters,
-                    'total_votes_cast' => $election->total_votes_cast,
-                    'valid_votes' => $election->valid_votes,
-                    'rejected_votes' => $election->rejected_votes,
+                    'registered_voters' => $mergedRegistered,
+                    'accredited_voters' => $mergedAccredited,
+                    'total_votes_cast' => $totals['cast_votes'] ?? $election->total_votes_cast,
+                    'ballots_issued' => $totals['ballots_issued'] ?? null,
+                    'valid_votes' => $totals['valid_votes'] ?? $election->valid_votes,
+                    'rejected_votes' => $totals['rejected_votes'] ?? $election->rejected_votes,
                     'total_units' => $election->total_units,
                     'reporting_units' => $election->reporting_units,
-                    'turnout' => $election->registered_voters > 0 && $election->accredited_voters !== null
-                        ? round(($election->accredited_voters / $election->registered_voters) * 100, 2)
+                    'turnout' => $mergedRegistered > 0 && $mergedAccredited !== null
+                        ? round(($mergedAccredited / $mergedRegistered) * 100, 2)
                         : null,
                     'reporting' => $election->total_units > 0 && $election->reporting_units !== null
                         ? round(($election->reporting_units / $election->total_units) * 100, 2)
@@ -242,6 +255,7 @@ class ElectionController extends Controller
                 'candidates' => array_slice($standing['candidates'], 0, 10),
             ],
             'children' => $children,
+            'totals' => $totals,
             'candidates' => $candidates,
             'source' => $election->dataSource ? [
                 'name' => $election->dataSource->name,

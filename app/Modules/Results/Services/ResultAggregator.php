@@ -2,6 +2,7 @@
 
 namespace App\Modules\Results\Services;
 
+use App\Enums\SubmissionStatus;
 use App\Enums\VerificationStatus;
 use App\Models\Election;
 use App\Models\ElectionCandidate;
@@ -107,6 +108,63 @@ class ResultAggregator
             $statuses,
             false,
         );
+    }
+
+    /**
+     * Ballot-accounting totals for one geographic scope (national when no
+     * filters): registered voters from the polling-unit register, plus
+     * accredited / issued / valid / rejected / cast votes summed from the
+     * non-rejected field submissions inside the scope. Cast votes are
+     * valid + rejected ballots. Scopes with no submissions report nulls
+     * for the submission-derived figures instead of invented zeros.
+     *
+     * @return array{registered_voters: int, accredited_voters: int|null, ballots_issued: int|null, valid_votes: int|null, rejected_votes: int|null, cast_votes: int|null, turnout_percent: float|null, reporting_submissions: int}
+     */
+    public function scopeTotals(Election $election, array $filters = []): array
+    {
+        $registeredQuery = DB::table('polling_units as pu')
+            ->join('wards as w', 'w.id', '=', 'pu.ward_id')
+            ->join('lgas as l', 'l.id', '=', 'w.lga_id')
+            ->join('states as s', 's.id', '=', 'l.state_id');
+
+        $this->applyFilters($registeredQuery, $filters);
+
+        $registered = (int) $registeredQuery->sum('pu.registered_voters');
+
+        $submissionQuery = DB::table('result_submissions as rs')
+            ->join('polling_units as pu', 'pu.id', '=', 'rs.polling_unit_id')
+            ->join('wards as w', 'w.id', '=', 'pu.ward_id')
+            ->join('lgas as l', 'l.id', '=', 'w.lga_id')
+            ->join('states as s', 's.id', '=', 'l.state_id')
+            ->where('rs.election_id', $election->id)
+            ->whereIn('rs.status', [
+                SubmissionStatus::Pending->value,
+                SubmissionStatus::UnderReview->value,
+                SubmissionStatus::Verified->value,
+            ])
+            ->when(! (bool) config('transparency.demo_mode', false), fn ($query) => $query->where('rs.is_demo', false));
+
+        $this->applyFilters($submissionQuery, $filters);
+
+        $row = $submissionQuery
+            ->selectRaw('COUNT(rs.id) as submissions, COALESCE(SUM(rs.accredited_voters), 0) as accredited, COALESCE(SUM(rs.ballot_papers_issued), 0) as issued, COALESCE(SUM(rs.total_valid_votes), 0) as valid, COALESCE(SUM(rs.rejected_votes), 0) as rejected')
+            ->first();
+
+        $reporting = (int) ($row->submissions ?? 0);
+        $valid = $reporting > 0 ? (int) $row->valid : null;
+        $rejected = $reporting > 0 ? (int) $row->rejected : null;
+        $accredited = $reporting > 0 ? (int) $row->accredited : null;
+
+        return [
+            'registered_voters' => $registered,
+            'accredited_voters' => $accredited,
+            'ballots_issued' => $reporting > 0 ? (int) $row->issued : null,
+            'valid_votes' => $valid,
+            'rejected_votes' => $rejected,
+            'cast_votes' => $valid !== null && $rejected !== null ? $valid + $rejected : null,
+            'turnout_percent' => $registered > 0 && $accredited !== null ? round($accredited / $registered * 100, 1) : null,
+            'reporting_submissions' => $reporting,
+        ];
     }
 
     public function breakdown(Election $election, string $level, array $filters = []): array

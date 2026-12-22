@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Activity, ArrowRight, ArrowUpRight, CalendarDays, Eye, FileCheck, Filter, MapPin, Radio, ShieldCheck, Users, Vote } from 'lucide-react';
 import { Badge } from '@/components/ui/Badge';
 import { buttonStyles } from '@/components/ui/Button';
+import SearchSelect from '@/components/ui/SearchSelect';
 import { PublicLayout } from '@/layouts/PublicLayout';
 import type { SharedProps } from '@/types';
 
@@ -148,23 +149,25 @@ function Standings({ rows, empty, collapsible = false }: { rows: StandingRow[]; 
         <>
             <ol className="mt-5 divide-y divide-border/70">
                 {visibleRows.map((row, index) => (
-                    <li key={`${row.id ?? row.name}-${index}`} className="flex items-center gap-3 py-2.5">
+                    <li key={`${row.id ?? row.name}-${index}`} className="flex items-center gap-2 py-2.5 sm:gap-3">
                         <span className="grid size-6 shrink-0 place-items-center rounded-full bg-foreground/5 text-[11px] font-semibold tabular-nums">
                             {row.position ?? index + 1}
                         </span>
                         <span
                             aria-hidden="true"
-                            className="size-2.5 shrink-0 rounded-full bg-muted"
+                            className="hidden size-2.5 shrink-0 rounded-full bg-muted min-[380px]:block"
                             style={row.party?.color ? { backgroundColor: row.party.color } : undefined}
                         />
-                        <span className="min-w-0 flex-1 truncate text-sm font-semibold">
+                        {/* Wrap instead of truncating: the full candidate name and
+                            party must stay readable on narrow phones. */}
+                        <span className="min-w-0 flex-1 text-sm font-semibold leading-snug">
                             {row.name}
                             {row.party?.acronym && <span className="font-normal text-muted"> · {row.party.acronym}</span>}
                         </span>
-                        <span className="text-sm font-semibold tabular-nums">
+                        <span className="shrink-0 text-sm font-semibold tabular-nums">
                             {row.votes !== null ? numberFormatter.format(row.votes) : '—'}
                         </span>
-                        <span className="w-14 text-right text-xs tabular-nums text-muted">
+                        <span className="hidden w-14 shrink-0 text-right text-xs tabular-nums text-muted min-[380px]:block">
                             {row.share !== null ? `${row.share}%` : '—'}
                         </span>
                     </li>
@@ -174,7 +177,7 @@ function Standings({ rows, empty, collapsible = false }: { rows: StandingRow[]; 
                 <button
                     type="button"
                     onClick={() => setExpanded((value) => !value)}
-                    className="mt-3 text-sm font-semibold text-primary hover:underline"
+                    className="mt-2 -mb-2 min-h-11 text-sm font-semibold text-primary hover:underline"
                 >
                     {expanded ? 'Show less' : `See more (${remaining} remaining)`}
                 </button>
@@ -327,53 +330,36 @@ function FilterBar({
             <div className="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
                 <label className="space-y-2 text-sm">
                     <span className="font-medium">State</span>
-                    <select
-                        value={filters.state ?? ''}
-                        onChange={(event) => onStateChange(event.target.value)}
-                        className="w-full glass-card rounded-3xl px-3 py-2 text-sm text-foreground outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/25"
-                    >
-                        <option value="">All states and the FCT</option>
-                        {options.states.map((state) => (
-                            <option key={state.code} value={state.code}>
-                                {state.name}
-                            </option>
-                        ))}
-                    </select>
+                    <SearchSelect
+                        value={filters.state || null}
+                        onChange={(value) => onStateChange(value ?? '')}
+                        options={options.states.map((state) => ({ value: state.code, label: state.name }))}
+                        placeholder="All states and the FCT"
+                        searchPlaceholder="Search states…"
+                    />
                 </label>
 
                 <label className="space-y-2 text-sm">
                     <span className="font-medium">Election type</span>
-                    <select
-                        value={filters.type ?? ''}
-                        onChange={(event) => onTypeChange(event.target.value)}
-                        className="w-full glass-card rounded-3xl px-3 py-2 text-sm text-foreground outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/25"
-                    >
-                        <option value="">All election types</option>
-                        {options.types.map((type) => (
-                            <option key={type.value} value={type.value}>
-                                {type.label}
-                            </option>
-                        ))}
-                    </select>
+                    <SearchSelect
+                        value={filters.type || null}
+                        onChange={(value) => onTypeChange(value ?? '')}
+                        options={options.types.map((type) => ({ value: type.value, label: type.label }))}
+                        placeholder="All election types"
+                        searchPlaceholder="Search election types…"
+                    />
                 </label>
 
                 <label className="space-y-2 text-sm">
                     <span className="font-medium">Specific election</span>
-                    <select
-                        value={filters.election ?? ''}
-                        onChange={(event) => onElectionChange(event.target.value)}
+                    <SearchSelect
+                        value={filters.election || null}
+                        onChange={(value) => onElectionChange(value ?? '')}
+                        options={options.elections.map((election) => ({ value: election.slug, label: election.name }))}
+                        placeholder={filters.state ? 'All matching elections' : 'Select a state first'}
+                        searchPlaceholder="Search elections by name…"
                         disabled={!filters.state}
-                        className="w-full glass-card rounded-3xl px-3 py-2 text-sm text-foreground outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/25 disabled:cursor-not-allowed disabled:opacity-60"
-                    >
-                        <option value="">
-                            {filters.state ? 'All matching elections' : 'Select a state first'}
-                        </option>
-                        {options.elections.map((election) => (
-                            <option key={election.slug} value={election.slug}>
-                                {election.name}
-                            </option>
-                        ))}
-                    </select>
+                    />
                 </label>
             </div>
         </div>
@@ -478,17 +464,17 @@ export default function Home({ presidency, stateCards, explorer, filters, filter
                     <div className="max-w-3xl">
                         <Badge tone="primary">
                             <Radio className="size-3.5" aria-hidden="true" />
-                            People's Redemption Party · Realtime Election Intelligence
+                                APM Realtime Election Intelligence Tracking System
                         </Badge>
                         <h1 className="mt-6 text-balance text-5xl font-semibold tracking-tight sm:text-6xl">
-                            Nigeria votes.{' '}
+                            Citizens Cast Their Votes.{' '}
                             <span className="bg-gradient-to-r from-primary via-primary to-lime-600 bg-clip-text text-transparent dark:to-accent">
-                                PRP tracks it live.
+                                We Track It Live.
                             </span>
                         </h1>
                         <p className="mt-6 max-w-2xl text-lg leading-relaxed text-muted">
-                            From the first polling unit to the final collation, this is the People's Redemption
-                            Party's realtime window on Nigerian elections — verified field reports, signed result
+                            From the first polling unit to the final collation, this is APM REITS'
+                            realtime window on Nigerian elections — verified field reports, signed result
                             sheets and transparent tallies across all 36 states and the Federal Capital Territory.
                             No rumours. Only evidence.
                         </p>
@@ -496,14 +482,14 @@ export default function Home({ presidency, stateCards, explorer, filters, filter
                         <div className="mt-8 flex flex-wrap items-center gap-3">
                             {user?.can_access_situation_room ? (
                                 <Link href="/situation-room" className={buttonStyles('primary', 'lg')}>
-                                    Open the PRP situation room
+                                    Open the situation room
                                     <ArrowRight className="size-4" aria-hidden="true" />
                                 </Link>
                             ) : user ? (
                                 <span className={buttonStyles('secondary', 'lg')}>Signed in as {user.name}</span>
                             ) : (
                                 <Link href="/login" className={buttonStyles('primary', 'lg')}>
-                                    Enter the PRP situation room
+                                    Enter the APM situation room
                                     <ArrowRight className="size-4" aria-hidden="true" />
                                 </Link>
                             )}
@@ -586,13 +572,13 @@ export default function Home({ presidency, stateCards, explorer, filters, filter
                                 <span className="text-primary">•</span>
                                 <span>{numberFormatter.format(coverage.registered_voters)} registered voters on record</span>
                                 <span className="text-primary">•</span>
-                                <span>Realtime polling-unit reports</span>
+                                <span>{coverage.lgas} local government areas covered</span>
                                 <span className="text-primary">•</span>
-                                <span>Signed evidence before verification</span>
+                                <span>{coverage.wards} wards mapped</span>
                                 <span className="text-primary">•</span>
-                                <span>36 states + FCT covered</span>
+                                <span>{coverage.states} states + FCT covered</span>
                                 <span className="text-primary">•</span>
-                                <span>PRP agent network nationwide</span>
+                                <span>APM agent network nationwide</span>
                                 <span className="text-primary">•</span>
                             </span>
                         ))}
@@ -604,12 +590,12 @@ export default function Home({ presidency, stateCards, explorer, filters, filter
                         {
                             icon: Radio,
                             title: 'Realtime from the polling unit',
-                            body: 'As votes are counted, PRP agents send in polling-unit figures with signed evidence — no waiting for rumours or press summaries.',
+                            body: 'As votes are counted, APM agents send in polling-unit figures with signed evidence — no waiting for rumours or press summaries.',
                         },
                         {
                             icon: Vote,
                             title: 'Every vote, every unit',
-                            body: 'From ward collation to state totals, the platform follows the same chain INEC uses — so PRP always knows where it stands.',
+                            body: 'From ward collation to state totals, the platform follows the same chain INEC uses — so APM always knows where it stands.',
                         },
                         {
                             icon: FileCheck,
@@ -623,7 +609,7 @@ export default function Home({ presidency, stateCards, explorer, filters, filter
                         },
                         {
                             icon: Activity,
-                            title: 'PRP situation room',
+                            title: 'APM situation room',
                             body: 'Campaign teams watch coverage, submissions and evidence in real time — and see exactly which units are still outstanding.',
                         },
                         {
@@ -647,7 +633,7 @@ export default function Home({ presidency, stateCards, explorer, filters, filter
                         <p className="text-sm font-semibold uppercase tracking-[0.2em] text-primary">How it works</p>
                         <div className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
                             {[
-                                { step: '01', icon: Users, title: 'Assign agents', body: 'PRP officers are placed in wards and polling units across Nigeria.' },
+                                { step: '01', icon: Users, title: 'Assign agents', body: 'APM officers are placed in wards and polling units across Nigeria.' },
                                 { step: '02', icon: Radio, title: 'Report live', body: 'Agents submit polling-unit figures with GPS, ballot accounting and evidence.' },
                                 { step: '03', icon: ShieldCheck, title: 'Verify evidence', body: 'Reviewers confirm the signed sheets match the figures before counting them.' },
                                 { step: '04', icon: Eye, title: 'Publish with proof', body: 'Verified tallies appear with full provenance — live, declared, or awaiting record.' },
@@ -713,7 +699,7 @@ export default function Home({ presidency, stateCards, explorer, filters, filter
                         </div>
                         <Link
                             href="/elections"
-                            className="inline-flex items-center gap-2 text-sm font-semibold text-primary hover:underline"
+                            className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-primary hover:underline"
                         >
                             Browse the archive
                             <ArrowUpRight className="size-4" aria-hidden="true" />

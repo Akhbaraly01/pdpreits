@@ -6,6 +6,7 @@ use App\Enums\SubmissionStatus;
 use App\Enums\VerificationStatus;
 use App\Http\Requests\ReviewSubmissionRequest;
 use App\Models\ResultSubmission;
+use App\Services\VerificationCheckService;
 use App\Support\AuditLogger;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\DB;
@@ -31,6 +32,10 @@ class SubmissionReviewController extends Controller
 
             $previous = $locked->status;
 
+            // Computed verification checks (never hand-ticked): derived
+            // from the submission, its tally rows and its signed evidence.
+            $checks = app(VerificationCheckService::class)->forSubmission($locked);
+
             $locked->forceFill(['status' => $decision])->save();
 
             $locked->results()->update([
@@ -42,6 +47,7 @@ class SubmissionReviewController extends Controller
             $review = $locked->reviews()->create([
                 'reviewer_id' => $reviewer->id,
                 'decision' => $decision->value,
+                'checks' => $checks,
                 'notes' => $notes,
                 'reviewed_at' => now(),
             ]);
@@ -54,6 +60,7 @@ class SubmissionReviewController extends Controller
                     'status' => $decision->value,
                     'review_id' => $review->id,
                     'notes' => $notes,
+                    'failed_checks' => array_keys(array_filter($checks, fn (array $check): bool => ! $check['passed'])),
                 ],
                 $reviewer->id,
             );

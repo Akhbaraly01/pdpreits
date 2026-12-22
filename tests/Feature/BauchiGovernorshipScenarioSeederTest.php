@@ -23,7 +23,7 @@ class BauchiGovernorshipScenarioSeederTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_it_seeds_one_demo_submission_per_polling_unit_and_prp_leads_every_level(): void
+    public function test_it_seeds_one_demo_submission_per_polling_unit_and_apm_leads_every_level(): void
     {
         config(['transparency.demo_mode' => true]);
 
@@ -32,11 +32,11 @@ class BauchiGovernorshipScenarioSeederTest extends TestCase
         $this->seed(BauchiGovernorshipScenarioSeeder::class);
 
         $this->assertSame(21, ResultSubmission::query()->where('is_demo', true)->count());
-        $this->assertSame(63, PollingUnitResult::query()->where('is_demo', true)->count());
+        $this->assertSame(42, PollingUnitResult::query()->where('is_demo', true)->count());
         $this->assertSame(1, ResultSubmission::query()->where('polling_unit_id', $firstUnit->id)->count());
         $this->assertSame(1, ResultSubmission::query()->where('polling_unit_id', $secondUnit->id)->count());
-        $this->assertSame(3, PollingUnitResult::query()->where('polling_unit_id', $firstUnit->id)->count());
-        $this->assertSame(3, PollingUnitResult::query()->where('polling_unit_id', $secondUnit->id)->count());
+        $this->assertSame(2, PollingUnitResult::query()->where('polling_unit_id', $firstUnit->id)->count());
+        $this->assertSame(2, PollingUnitResult::query()->where('polling_unit_id', $secondUnit->id)->count());
 
         $statusCounts = ResultSubmission::query()
             ->where('is_demo', true)
@@ -55,9 +55,9 @@ class BauchiGovernorshipScenarioSeederTest extends TestCase
             ->groupBy(fn (PollingUnitResult $result) => $result->verification_status->value)
             ->map->count();
 
-        $this->assertSame(45, $verificationCounts['verified']);
-        $this->assertSame(15, $verificationCounts['pending']);
-        $this->assertSame(3, $verificationCounts['flagged']);
+        $this->assertSame(30, $verificationCounts['verified']);
+        $this->assertSame(10, $verificationCounts['pending']);
+        $this->assertSame(2, $verificationCounts['flagged']);
 
         $fee = ResultSubmission::query()->where('is_demo', true)->firstOrFail();
         $this->assertSame('DEMO-BAUCHI-'.$election->id.'-'.$fee->polling_unit_id, $fee->reference);
@@ -69,7 +69,7 @@ class BauchiGovernorshipScenarioSeederTest extends TestCase
 
         $this->assertSame('live', $standings['basis']);
         $this->assertSame(21, $standings['reported_units']);
-        $this->assertSame('PRP', $standings['leader']['party']);
+        $this->assertSame('APM', $standings['leader']['party']);
         $this->assertGreaterThan(50, $standings['leader']['share']);
 
         $lgaRows = $aggregator->breakdown($election->fresh(), 'lga')['rows'];
@@ -78,7 +78,7 @@ class BauchiGovernorshipScenarioSeederTest extends TestCase
         $reportedByLga = collect($lgaRows)->mapWithKeys(fn (array $row) => [$row['id'] => $row['reported_units']]);
 
         foreach ($lgaRows as $row) {
-            $this->assertSame('PRP', $row['leader']['party']);
+            $this->assertSame('APM', $row['leader']['party']);
         }
 
         $this->assertSame(11, $reportedByLga[$lgaA->id]);
@@ -90,7 +90,7 @@ class BauchiGovernorshipScenarioSeederTest extends TestCase
         $reportedByWard = collect($wardRows)->mapWithKeys(fn (array $row) => [$row['id'] => $row['reported_units']]);
 
         foreach ($wardRows as $row) {
-            $this->assertSame('PRP', $row['leader']['party']);
+            $this->assertSame('APM', $row['leader']['party']);
         }
 
         $this->assertSame(2, $reportedByWard[$firstUnit->ward_id]);
@@ -98,7 +98,7 @@ class BauchiGovernorshipScenarioSeederTest extends TestCase
 
         $detail = $aggregator->pollingUnitDetail($election->fresh(), $firstUnit->fresh());
         $this->assertTrue($detail['has_live']);
-        $this->assertSame('PRP', $detail['candidates'][0]['party']['acronym']);
+        $this->assertSame('APM', $detail['candidates'][0]['party']['acronym']);
     }
 
     public function test_it_is_idempotent_and_preserves_real_results(): void
@@ -129,7 +129,7 @@ class BauchiGovernorshipScenarioSeederTest extends TestCase
         $this->seed(BauchiGovernorshipScenarioSeeder::class);
 
         $this->assertSame(20, ResultSubmission::query()->where('is_demo', true)->count());
-        $this->assertSame(60, PollingUnitResult::query()->where('is_demo', true)->count());
+        $this->assertSame(40, PollingUnitResult::query()->where('is_demo', true)->count());
         $this->assertSame(1, ResultSubmission::query()->where('is_demo', false)->count());
         $this->assertSame(1, PollingUnitResult::query()->where('is_demo', false)->count());
         $this->assertTrue(ResultSubmission::query()->whereKey($realSubmission->id)->exists());
@@ -138,7 +138,7 @@ class BauchiGovernorshipScenarioSeederTest extends TestCase
         $this->seed(BauchiGovernorshipScenarioSeeder::class);
 
         $this->assertSame(20, ResultSubmission::query()->where('is_demo', true)->count());
-        $this->assertSame(60, PollingUnitResult::query()->where('is_demo', true)->count());
+        $this->assertSame(40, PollingUnitResult::query()->where('is_demo', true)->count());
     }
 
     public function test_it_excludes_polling_units_with_no_registered_voters(): void
@@ -174,9 +174,11 @@ class BauchiGovernorshipScenarioSeederTest extends TestCase
         $state = State::factory()->create(['name' => 'Bauchi', 'code' => 'BA']);
         DataSource::factory()->create(['key' => 'platform-demo-seed', 'name' => 'Platform Demo Seed']);
 
-        $prp = Party::factory()->create(['name' => 'Peoples Redemption Party', 'acronym' => 'PRP']);
+        $apm = Party::query()->firstOrCreate(
+            ['acronym' => 'APM'],
+            ['name' => 'Allied Peoples Movement', 'color' => '#b45309', 'founded_year' => 2018, 'is_active' => true],
+        );
         $apc = Party::factory()->create(['name' => 'All Progressives Congress', 'acronym' => 'APC']);
-        $pdp = Party::factory()->create(['name' => 'Peoples Democratic Party', 'acronym' => 'PDP']);
 
         $election = Election::factory()->create([
             'name' => '2027 Bauchi State Governorship Election',
@@ -197,14 +199,8 @@ class BauchiGovernorshipScenarioSeederTest extends TestCase
         ]);
         ElectionCandidate::factory()->create([
             'election_id' => $election->id,
-            'party_id' => $prp->id,
-            'name' => 'PRP Candidate',
-            'is_demo' => false,
-        ]);
-        ElectionCandidate::factory()->create([
-            'election_id' => $election->id,
-            'party_id' => $pdp->id,
-            'name' => 'PDP Candidate',
+            'party_id' => $apm->id,
+            'name' => 'APM Candidate',
             'is_demo' => false,
         ]);
 

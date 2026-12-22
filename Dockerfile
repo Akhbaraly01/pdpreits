@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1
 
 # ---------------------------------------------------------------------------
-# PRPIEIS — production image
+# PDPRETS — production image
 # Laravel 13 (PHP 8.5) + Inertia/React frontend served by Apache.
 # Two stages: Node builds the Vite bundle, PHP serves the application.
 # ---------------------------------------------------------------------------
@@ -80,7 +80,17 @@ RUN chmod +x /usr/local/bin/entrypoint.sh \
     && chown -R www-data:www-data storage bootstrap/cache public/build \
     && chmod -R ug+rwX storage bootstrap/cache
 
-EXPOSE 10000
+# Hugging Face Spaces run containers as UID 1000 and expect the app on 7860.
+# Bake both in so the entrypoint never needs root to rewrite Apache config.
+RUN useradd --create-home -u 1000 user \
+    && sed -ri "s/^Listen .*/Listen 7860/" /etc/apache2/ports.conf \
+    && sed -ri "s/<VirtualHost \*:[0-9]+>/<VirtualHost *:7860>/" /etc/apache2/sites-available/000-default.conf \
+    && echo 'export APACHE_RUN_USER=user' >> /etc/apache2/envvars \
+    && echo 'export APACHE_RUN_GROUP=user' >> /etc/apache2/envvars \
+    && chown -R user:user /var/www/html/storage /var/www/html/bootstrap/cache /var/www/html/public/build \
+    && chmod -R ug+rwX /var/www/html/storage /var/www/html/bootstrap/cache
+
+EXPOSE 7860
 
 ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]
 CMD ["apache2-foreground"]

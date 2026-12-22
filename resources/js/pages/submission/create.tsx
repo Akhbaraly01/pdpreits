@@ -1,7 +1,8 @@
 import { Head, useForm } from '@inertiajs/react';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
+import SearchSelect from '@/components/ui/SearchSelect';
 import { PublicLayout } from '@/layouts/PublicLayout';
 import { Plus, AlertTriangle, Info, FileText } from 'lucide-react';
 import {
@@ -38,6 +39,20 @@ type Candidate = {
 type Props = {
     elections: Election[];
     states: State[];
+    assignment?: Assignment;
+};
+
+type Assignment = {
+    level: string | null;
+    locked: boolean;
+    state_name?: string | null;
+    state_code?: string | null;
+    lga_name?: string | null;
+    ward_name?: string | null;
+    polling_unit_id?: number | null;
+    polling_unit_name?: string | null;
+    polling_unit_code?: string | null;
+    registered_voters?: number | null;
 };
 
 const statusTone: Record<string, 'primary' | 'success' | 'warning' | 'neutral'> = {
@@ -48,7 +63,8 @@ const statusTone: Record<string, 'primary' | 'success' | 'warning' | 'neutral'> 
     archived: 'neutral',
 };
 
-export default function SubmissionCreate({ elections, states }: Props) {
+export default function SubmissionCreate({ elections, states, assignment }: Props) {
+    const lockedPollingUnit = assignment?.locked && assignment.polling_unit_code ? assignment : null;
     const [selectedElection, setSelectedElection] = useState<Election | null>(null);
     const [candidates, setCandidates] = useState<Candidate[]>([]);
     const [candidatesLoading, setCandidatesLoading] = useState(false);
@@ -67,8 +83,10 @@ export default function SubmissionCreate({ elections, states }: Props) {
         rejected_votes: '',
         total_valid_votes: '',
         candidate_votes: {} as Record<number, number>,
-        candidate_agents: {} as Record<number, string>,
+        agent_name: '',
+        agent_phone: '',
         presiding_officer_name: '',
+        presiding_officer_phone: '',
         result_announced_at: '',
         device_id: '',
         notes: '',
@@ -101,7 +119,6 @@ export default function SubmissionCreate({ elections, states }: Props) {
         form.setData((data) => ({
             ...data,
             candidate_votes: {},
-            candidate_agents: {},
             total_valid_votes: '',
             registered_voters: '',
             accredited_voters: '',
@@ -114,20 +131,41 @@ export default function SubmissionCreate({ elections, states }: Props) {
         }));
     };
 
-    const handleElectionChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
-        const slug = e.target.value;
+    const handleElectionChange = (slug: string) => {
         const election = elections.find((e) => e.slug === slug);
         if (! election) return;
 
         setSelectedElection(election);
         form.setData('election_slug', slug);
-        form.setData('polling_unit_code', '');
+        form.setData('polling_unit_code', lockedPollingUnit?.polling_unit_code ?? '');
         setCandidates([]);
         resetBallotState();
         setGeoSelection(null);
 
-        loadCandidates(slug);
+        if (lockedPollingUnit) {
+            form.setData(
+                'registered_voters',
+                lockedPollingUnit.registered_voters ? String(lockedPollingUnit.registered_voters) : '',
+            );
+        }
+
+        loadCandidates(slug, lockedPollingUnit?.state_code ?? undefined);
     };
+
+    useEffect(() => {
+        if (! lockedPollingUnit) return;
+
+        form.setData((data) => ({
+            ...data,
+            polling_unit_code: lockedPollingUnit.polling_unit_code ?? '',
+            registered_voters:
+                data.registered_voters === '' && lockedPollingUnit.registered_voters
+                    ? String(lockedPollingUnit.registered_voters)
+                    : data.registered_voters,
+        }));
+        // The assignment is fixed for the session; only its identity matters here.
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [lockedPollingUnit?.polling_unit_code]);
 
     const handlePollingUnitSelect = (selection: GeoSelection | null) => {
         setGeoSelection(selection);
@@ -181,18 +219,7 @@ export default function SubmissionCreate({ elections, states }: Props) {
         form.setData('total_valid_votes', String(total));
     };
 
-    const updateAgent = (partyId: number, value: string) => {
-        const agents = { ...form.data.candidate_agents };
-        if (value.trim() === '') {
-            delete agents[partyId];
-        } else {
-            agents[partyId] = value;
-        }
-        form.setData('candidate_agents', agents);
-    };
-
     const candidateVotes = form.data.candidate_votes;
-    const candidateAgents = form.data.candidate_agents;
     const totalVotes = Object.values(candidateVotes).reduce((sum, vote) => sum + vote, 0);
     const rejectedVotes = parseInt(form.data.rejected_votes, 10) || 0;
     const spoiledBallotPapers = parseInt(form.data.spoiled_ballot_papers, 10) || 0;
@@ -264,18 +291,18 @@ export default function SubmissionCreate({ elections, states }: Props) {
 
                 <div className="glass rounded-3xl p-6 mb-8">
                     <h2 className="text-lg font-semibold mb-4">1. Select Election</h2>
-                    <select
-                        value={form.data.election_slug}
-                        onChange={handleElectionChange}
-                        className="w-full max-w-md rounded-2xl border border-border bg-card px-4 py-3 text-sm text-foreground outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/25"
-                    >
-                        <option value="">Choose an election</option>
-                        {elections.map((e) => (
-                            <option key={e.slug} value={e.slug}>
-                                {e.name} ({e.type_label} - {e.status_label})
-                            </option>
-                        ))}
-                    </select>
+                    <SearchSelect
+                        className="max-w-md"
+                        value={form.data.election_slug || null}
+                        onChange={(value) => handleElectionChange(value ?? '')}
+                        options={elections.map((e) => ({
+                            value: e.slug,
+                            label: `${e.name} (${e.type_label} - ${e.status_label})`,
+                            keywords: e.state_name ?? undefined,
+                        }))}
+                        placeholder="Choose an election"
+                        searchPlaceholder="Search elections by name or type…"
+                    />
                     {selectedElection && (
                         <div className="mt-3 rounded-xl border border-primary/20 bg-primary/5 px-4 py-3">
                             <div className="flex items-start gap-3">
@@ -299,24 +326,45 @@ export default function SubmissionCreate({ elections, states }: Props) {
                     <>
                         <div className="glass rounded-3xl p-6 mb-8">
                             <h2 className="text-lg font-semibold mb-4">2. Select Polling Unit</h2>
-                            <p className="text-sm text-muted mb-3">
-                                Select the state, LGA, ward, and polling unit where votes were counted.
-                            </p>
-                            <CascadingSelect
-                                key={selectedElection.slug}
-                                states={states}
-                                lockedStateCode={selectedElection.state_code}
-                                onSelect={handlePollingUnitSelect}
-                            />
-                            {geoSelection?.polling_unit && (
-                                <p className="mt-3 rounded-xl border border-primary/20 bg-primary/5 px-4 py-3 text-sm text-muted">
-                                    Selected:{' '}
-                                    <span className="font-medium text-foreground">
-                                        {geoSelection.polling_unit.name}
-                                    </span>{' '}
-                                    ({geoSelection.polling_unit.code}) | {geoSelection.ward?.name} ward,{' '}
-                                    {geoSelection.lga?.name} LGA, {geoSelection.state?.name} State
-                                </p>
+                            {lockedPollingUnit ? (
+                                <div className="rounded-2xl border border-primary/20 bg-primary/5 px-4 py-4">
+                                    <p className="text-xs font-semibold uppercase tracking-wider text-primary">
+                                        Assigned jurisdiction
+                                    </p>
+                                    <p className="mt-1 text-sm font-medium text-foreground">
+                                        {lockedPollingUnit.polling_unit_name} ({lockedPollingUnit.polling_unit_code})
+                                    </p>
+                                    <p className="mt-1 text-sm text-muted">
+                                        {[lockedPollingUnit.ward_name, lockedPollingUnit.lga_name, lockedPollingUnit.state_name]
+                                            .filter(Boolean)
+                                            .join(' · ')}
+                                    </p>
+                                    <p className="mt-2 text-xs text-muted">
+                                        Your polling unit is set by the administrator and cannot be changed here.
+                                    </p>
+                                </div>
+                            ) : (
+                                <>
+                                    <p className="text-sm text-muted mb-3">
+                                        Select the state, LGA, ward, and polling unit where votes were counted.
+                                    </p>
+                                    <CascadingSelect
+                                        key={selectedElection.slug}
+                                        states={states}
+                                        lockedStateCode={assignment?.state_code ?? selectedElection.state_code}
+                                        onSelect={handlePollingUnitSelect}
+                                    />
+                                    {geoSelection?.polling_unit && (
+                                        <p className="mt-3 rounded-xl border border-primary/20 bg-primary/5 px-4 py-3 text-sm text-muted">
+                                            Selected:{' '}
+                                            <span className="font-medium text-foreground">
+                                                {geoSelection.polling_unit.name}
+                                            </span>{' '}
+                                            ({geoSelection.polling_unit.code}) | {geoSelection.ward?.name} ward,{' '}
+                                            {geoSelection.lga?.name} LGA, {geoSelection.state?.name} State
+                                        </p>
+                                    )}
+                                </>
                             )}
                         </div>
 
@@ -528,30 +576,15 @@ export default function SubmissionCreate({ elections, states }: Props) {
                                                 />
                                             </div>
 
-                                            <div className="mt-3 grid gap-3 sm:grid-cols-2">
-                                                <div>
-                                                    <p className="text-xs font-medium text-muted mb-1">
-                                                        Votes in Words
-                                                    </p>
-                                                    <p className="text-sm font-medium">
-                                                        {vote === undefined
-                                                            ? 'Not entered'
-                                                            : numberToWords(vote)}
-                                                    </p>
-                                                </div>
-                                                <div>
-                                                    <label className="block text-xs font-medium text-muted mb-1">
-                                                        Polling Agent Name
-                                                    </label>
-                                                    <Input
-                                                        value={candidateAgents[c.party_id] ?? ''}
-                                                        onChange={(e) =>
-                                                            updateAgent(c.party_id, e.target.value)
-                                                        }
-                                                        placeholder="Optional agent name"
-                                                        className="w-full"
-                                                    />
-                                                </div>
+                                            <div className="mt-3">
+                                                <p className="text-xs font-medium text-muted mb-1">
+                                                    Votes in Words
+                                                </p>
+                                                <p className="text-sm font-medium">
+                                                    {vote === undefined
+                                                        ? 'Not entered'
+                                                        : numberToWords(vote)}
+                                                </p>
                                             </div>
                                         </div>
                                     );
@@ -572,6 +605,29 @@ export default function SubmissionCreate({ elections, states }: Props) {
                             <div className="grid gap-4 md:grid-cols-2">
                                 <div>
                                     <label className="block text-sm font-medium text-muted mb-1">
+                                        Submitting Agent Name
+                                    </label>
+                                    <Input
+                                        value={form.data.agent_name}
+                                        onChange={(e) => form.setData('agent_name', e.target.value)}
+                                        placeholder="Your name as the submitting agent"
+                                        className="w-full"
+                                    />
+                                </div>
+                                <div>
+                                    <label className="block text-sm font-medium text-muted mb-1">
+                                        Submitting Agent Phone
+                                    </label>
+                                    <Input
+                                        type="tel"
+                                        value={form.data.agent_phone}
+                                        onChange={(e) => form.setData('agent_phone', e.target.value)}
+                                        placeholder="e.g. 0803 000 0000"
+                                        className="w-full"
+                                    />
+                                </div>
+                                <div>
+                                    <label className="block text-sm font-medium text-muted mb-1">
                                         Presiding Officer Name
                                     </label>
                                     <Input
@@ -580,6 +636,20 @@ export default function SubmissionCreate({ elections, states }: Props) {
                                             form.setData('presiding_officer_name', e.target.value)
                                         }
                                         placeholder="Full name of the Presiding Officer"
+                                        className="w-full"
+                                    />
+                                </div>
+                                <div>
+                                    <label className="block text-sm font-medium text-muted mb-1">
+                                        Presiding Officer Phone
+                                    </label>
+                                    <Input
+                                        type="tel"
+                                        value={form.data.presiding_officer_phone}
+                                        onChange={(e) =>
+                                            form.setData('presiding_officer_phone', e.target.value)
+                                        }
+                                        placeholder="e.g. 0803 000 0000"
                                         className="w-full"
                                     />
                                 </div>

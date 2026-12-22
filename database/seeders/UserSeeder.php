@@ -81,6 +81,56 @@ class UserSeeder extends Seeder
         );
         $this->placeInBauchi($agent, 'polling_unit');
 
+        // Administrator — national operations alongside the super admin.
+        User::firstOrCreate(
+            ['email' => 'administrator@transparency.local'],
+            [
+                'name' => 'Administrator',
+                'password' => Hash::make('admin123456'),
+                'role' => UserRole::Admin,
+                'status' => UserStatus::Active,
+                'email_verified_at' => now(),
+            ]
+        );
+
+        // Party admin — party/candidates/submissions oversight, placed in
+        // Bauchi state like the other demo tier accounts.
+        $partyAdmin = User::firstOrCreate(
+            ['email' => 'party@transparency.local'],
+            [
+                'name' => 'Party Administrator',
+                'password' => Hash::make('party123456'),
+                'role' => UserRole::PartyAdmin,
+                'status' => UserStatus::Active,
+                'email_verified_at' => now(),
+            ]
+        );
+        $this->placeInBauchi($partyAdmin, 'state');
+
+        // Analyst admin — national read/verify oversight.
+        User::firstOrCreate(
+            ['email' => 'analyst@transparency.local'],
+            [
+                'name' => 'Analyst Administrator',
+                'password' => Hash::make('analyst123456'),
+                'role' => UserRole::AnalystAdmin,
+                'status' => UserStatus::Active,
+                'email_verified_at' => now(),
+            ]
+        );
+
+        // Situation room admin — national collation oversight and review.
+        User::firstOrCreate(
+            ['email' => 'situation@transparency.local'],
+            [
+                'name' => 'Situation Room Administrator',
+                'password' => Hash::make('situation123456'),
+                'role' => UserRole::SituationRoomAdmin,
+                'status' => UserStatus::Active,
+                'email_verified_at' => now(),
+            ]
+        );
+
         // Viewer — read-only access to results and dashboard.
         User::firstOrCreate(
             ['email' => 'viewer@transparency.local'],

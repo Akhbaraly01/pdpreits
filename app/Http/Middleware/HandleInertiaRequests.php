@@ -68,12 +68,12 @@ class HandleInertiaRequests extends Middleware
             'appName' => $brand['name'] ?? config('app.name'),
             'brand' => [
                 'name' => $brand['name'] ?? config('app.name'),
-                'short_name' => $brand['short_name'] ?? 'PRPIEIS',
-                'acronym' => $brand['acronym'] ?? 'PRPIEIS',
-                'party' => $brand['party'] ?? 'Peoples Redemption Party',
-                'party_acronym' => $brand['party_acronym'] ?? 'PRP',
+                'short_name' => $brand['short_name'] ?? 'APM REITS',
+                'acronym' => $brand['acronym'] ?? 'APM REITS',
+                'party' => $brand['party'] ?? 'Allied Peoples Movement',
+                'party_acronym' => $brand['party_acronym'] ?? 'APM',
                 'tagline' => $brand['tagline'] ?? '',
-                'logo' => $brand['logo'] ?? '/prp-logo.svg',
+                'logo' => $brand['logo'] ?? '/apm-reits.svg',
             ],
             'demoMode' => (bool) config('transparency.demo_mode', false),
             'supportEmail' => \App\Models\Setting::get('support_email', config('transparency.support_email')),
@@ -120,9 +120,26 @@ class HandleInertiaRequests extends Middleware
         }
 
         if ($user->hasPermission(Permission::DiscrepanciesView)) {
-            $reports = \App\Models\DiscrepancyReport::query()
+            $reportsQuery = \App\Models\DiscrepancyReport::query()
                 ->with(['pollingUnit:id,code,name'])
-                ->whereIn('status', ['pending', 'under_review'])
+                ->whereIn('status', ['pending', 'under_review']);
+
+            // The bell only ever shows discrepancies inside the user's own
+            // placement (national roles see everything), matching the
+            // submissions queue scoping above.
+            if (! \App\Support\AgentScope::isNational($user)) {
+                $reportsQuery->whereHas('pollingUnit', function ($q) use ($user) {
+                    match (\App\Support\AgentScope::levelFor($user)) {
+                        'polling_unit' => $q->whereKey($user->polling_unit_id),
+                        'ward' => $q->where('ward_id', $user->ward_id),
+                        'lga' => $q->whereHas('ward', fn ($w) => $w->where('lga_id', $user->lga_id)),
+                        'state' => $q->whereHas('ward.lga', fn ($l) => $l->where('state_id', $user->state_id)),
+                        default => $q->whereRaw('1 = 0'),
+                    };
+                });
+            }
+
+            $reports = $reportsQuery
                 ->latest()
                 ->limit(2)
                 ->get();

@@ -52,7 +52,7 @@ class AgentWorkflowTest extends TestCase
             'registered_voters' => 500,
         ]);
 
-        $this->party = Party::factory()->create(['acronym' => 'PRP']);
+        $this->party = Party::factory()->create(['acronym' => 'PDP']);
         $this->election = Election::factory()->create([
             'type' => ElectionType::Governorship,
             'state_id' => $this->state->id,
@@ -80,7 +80,6 @@ class AgentWorkflowTest extends TestCase
             'spoiled_ballot_papers' => 5,
             'rejected_votes' => 5,
             'candidate_votes' => [(string) $this->party->id => 290],
-            'candidate_agents' => [(string) $this->party->id => 'Polling Agent'],
             'presiding_officer_name' => 'Test Presiding Officer',
             'result_announced_at' => now()->toIso8601String(),
             'evidence_files' => [UploadedFile::fake()->image('ec8a.png')],
@@ -197,7 +196,6 @@ class AgentWorkflowTest extends TestCase
             'rejected_votes' => 5,
             'total_valid_votes' => 400,
             'candidate_votes' => [$this->party->id => 400],
-            'candidate_agents' => [],
             'evidence_file' => UploadedFile::fake()->image('ec8b.png'),
         ];
 

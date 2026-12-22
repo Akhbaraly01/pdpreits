@@ -112,7 +112,7 @@ class CivicPagesTest extends TestCase
     {
         Faq::factory()->create(['category' => 'methodology', 'question' => 'Live question?', 'answer' => 'Answer.', 'is_active' => true]);
         Faq::factory()->create(['category' => 'methodology', 'question' => 'Hidden question?', 'answer' => 'Secret.', 'is_active' => false]);
-        MediaCitation::factory()->create(['outlet' => 'PRP Wire', 'title' => 'Live coverage', 'is_active' => true]);
+        MediaCitation::factory()->create(['outlet' => 'PDP Wire', 'title' => 'Live coverage', 'is_active' => true]);
 
         $this->get('/faq')
             ->assertOk()

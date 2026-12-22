@@ -81,6 +81,8 @@ class RoleAccessMatrixTest extends TestCase
             '/admin/settings',
             '/admin/states',
             '/admin/lgas',
+            '/admin/wards',
+            '/admin/polling-units',
             '/admin/geography',
             '/admin/ec8a',
             '/admin/ec8b',
@@ -277,7 +279,14 @@ class RoleAccessMatrixTest extends TestCase
 
             foreach ($pages as $page) {
                 // Hierarchy is intentionally open to every signed-in officer.
-                $want = $page === '/admin/hierarchy' ? 200 : ($rolePages[$page] ?? 403);
+                // Wards shares the LGAs gate; Polling Units shares Geography.
+                $want = $page === '/admin/hierarchy'
+                    ? 200
+                    : ($page === '/admin/wards'
+                        ? ($rolePages['/admin/lgas'] ?? 403)
+                        : ($page === '/admin/polling-units'
+                            ? ($rolePages['/admin/geography'] ?? 403)
+                            : ($rolePages[$page] ?? 403)));
                 $response = $this->actingAs($user)->get($page);
                 $this->assertSame(
                     $want,

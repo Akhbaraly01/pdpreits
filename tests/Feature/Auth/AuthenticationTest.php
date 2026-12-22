@@ -40,7 +40,9 @@ class AuthenticationTest extends TestCase
             'password' => 'password',
         ]);
 
-        $response->assertRedirect('/situation-room');
+        // Login lands on the role's configured console landing
+        // (config/workspace.php: admin -> /admin/dashboard).
+        $response->assertRedirect('/admin/dashboard');
         $this->assertAuthenticatedAs($user);
 
         $this->assertNotNull($user->fresh()->last_login_at);

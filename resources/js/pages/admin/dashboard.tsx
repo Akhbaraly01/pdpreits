@@ -395,7 +395,7 @@ export default function AdminDashboard({
                                                 disabled={restricted || busy}
                                                 onClick={() => void toggleAdminAccess(entry)}
                                                 title={restricted ? 'Super-admin access is protected here' : entry.enabled ? 'Disable access' : 'Enable access'}
-                                                className={`relative h-7 w-12 shrink-0 rounded-full transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-50 ${
+                                                className={`relative h-7 w-12 shrink-0 rounded-full transition after:absolute after:-inset-y-2 after:inset-x-0 after:content-[''] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-50 ${
                                                     entry.enabled ? 'bg-primary' : 'bg-muted'
                                                 }`}
                                             >

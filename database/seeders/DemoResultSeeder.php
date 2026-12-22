@@ -7,6 +7,8 @@ use App\Enums\SubmissionStatus;
 use App\Enums\VerificationStatus;
 use App\Models\DataSource;
 use App\Models\Election;
+use App\Models\ElectionCandidate;
+use App\Models\Party;
 use App\Models\PollingUnit;
 use App\Models\PollingUnitBox;
 use App\Models\PollingUnitResult;
@@ -32,9 +34,15 @@ class DemoResultSeeder extends Seeder
             throw new RuntimeException('Missing platform-demo-seed data source. Run DataSourceSeeder first.');
         }
 
+        // Optional targeted re-seed: DEMO_SEED_SLUGS=slug1,slug2 limits this
+        // run to those elections (used to repair individual elections
+        // without re-seeding the whole country).
+        $onlySlugs = array_values(array_filter(array_map('trim', explode(',', (string) env('DEMO_SEED_SLUGS', '')))));
+
         $presidential = Election::query()
             ->where('type', ElectionType::Presidential->value)
             ->whereDate('election_date', '2027-01-16')
+            ->when($onlySlugs !== [] && ! in_array('2027-presidential-election', $onlySlugs, true), fn ($q) => $q->whereRaw('1 = 0'))
             ->with(['candidates' => fn ($q) => $q->orderBy('id')])
             ->first();
 
@@ -42,15 +50,18 @@ class DemoResultSeeder extends Seeder
             ->where('type', ElectionType::Governorship->value)
             ->whereYear('election_date', 2027)
             ->whereNotNull('state_id')
+            ->when($onlySlugs !== [], fn ($q) => $q->whereIn('slug', $onlySlugs))
             ->with(['candidates' => fn ($q) => $q->orderBy('id'), 'state'])
             ->orderBy('state_id')
             ->get();
 
-        if ($presidential === null || $presidential->candidates->isEmpty()) {
-            throw new RuntimeException('Missing the 2027 presidential election or its candidates.');
+        if ($onlySlugs === [] || in_array('2027-presidential-election', $onlySlugs, true)) {
+            if ($presidential === null || $presidential->candidates->isEmpty()) {
+                throw new RuntimeException('Missing the 2027 presidential election or its candidates.');
+            }
         }
 
-        if ($governorships->isEmpty()) {
+        if ($governorships->isEmpty() && $presidential === null) {
             throw new RuntimeException('Missing the 2027 governorship elections.');
         }
 
@@ -68,15 +79,17 @@ class DemoResultSeeder extends Seeder
             ]);
         }
 
-        foreach (['LA', 'KN', 'RI', 'EN', 'KD', 'FC'] as $stateCode) {
-            $state = \App\Models\State::query()->where('code', $stateCode)->first();
-            if ($state === null) {
-                continue;
+        if ($presidential !== null) {
+            foreach (\App\Models\State::query()->pluck('code') as $stateCode) {
+                $state = \App\Models\State::query()->where('code', $stateCode)->first();
+                if ($state === null) {
+                    continue;
+                }
+                $targets->push([
+                    'election' => $presidential,
+                    'state_id' => (int) $state->id,
+                ]);
             }
-            $targets->push([
-                'election' => $presidential,
-                'state_id' => (int) $state->id,
-            ]);
         }
 
         $submitted = 0;
@@ -112,7 +125,37 @@ class DemoResultSeeder extends Seeder
             return [0, 0];
         }
 
-        $prpIndex = $candidates->search(fn ($c) => $c->party->acronym === 'PRP');
+        // Boost by stable party_id, never by acronym relation or position:
+        // candidate re-imports can reorder candidates, which previously
+        // handed the 52% majority share to whichever party sat at the
+        // APM candidate's old index (PRP in the first governorship batch).
+        $apmPartyId = Party::query()->where('acronym', 'APM')->value('id');
+        $apmIndex = $apmPartyId !== null
+            ? $candidates->search(fn ($c) => (int) $c->party_id === (int) $apmPartyId)
+            : false;
+
+        // Test-data only (demo_mode + is_demo): a few INEC ballots have no
+        // APM candidate at all (e.g. Kebbi/Ogun governorships). Add a clearly
+        // labelled demo APM contestant so pre-election verification can show
+        // APM leading every seeded election. Remove all is_demo data before
+        // the real election.
+        if ($apmIndex === false && $apmPartyId !== null) {
+            ElectionCandidate::query()->create([
+                'election_id' => $election->id,
+                'party_id' => $apmPartyId,
+                'state_id' => $election->state_id,
+                'name' => 'Allied Peoples Movement Candidate (Demo)',
+                'slug' => 'apm-demo-candidate-'.$election->id,
+                'is_demo' => true,
+            ]);
+            $candidates = $election->candidates()->orderBy('id')->get()->values();
+            $count = $candidates->count();
+            $apmIndex = $candidates->search(fn ($c) => (int) $c->party_id === (int) $apmPartyId);
+        }
+
+        if ($apmIndex === false) {
+            throw new RuntimeException("Election {$election->id} has no APM candidate to seed as the leader.");
+        }
 
         $stateId = $stateIdOverride ?? $election->state_id;
         if ($stateId === null) {
@@ -123,9 +166,20 @@ class DemoResultSeeder extends Seeder
         $results = 0;
         $now = now();
 
-        PollingUnit::query()
-            ->whereHas('ward.lga', fn ($q) => $q->where('state_id', $stateId))
-            ->chunkById(self::CHUNK, function ($pus) use ($election, $candidates, $count, $prpIndex, $sourceId, $now, &$submitted, &$results): void {
+        $puQuery = PollingUnit::query()
+            ->whereHas('ward.lga', fn ($q) => $q->where('state_id', $stateId));
+
+        // Presidential demo results are sampled across every state (30 units
+        // each) so the national chain completes quickly while still showing
+        // APM leading from polling unit to national view in all seeded states.
+        $electionType = $election->type instanceof \BackedEnum ? $election->type->value : $election->type;
+        if ($electionType === ElectionType::Presidential->value) {
+            $sampledIds = (clone $puQuery)->orderBy('id')->limit(30)->pluck('id');
+            $puQuery->whereIn('id', $sampledIds);
+        }
+
+        $puQuery
+                ->chunkById(self::CHUNK, function ($pus) use ($election, $candidates, $count, $apmIndex, $sourceId, $now, &$submitted, &$results): void {
                 $submissionData = [];
                 $submissionRefs = [];
                 $puMeta = [];
@@ -171,7 +225,7 @@ class DemoResultSeeder extends Seeder
                         'reportedAt' => $reportedAt,
                         'candidates' => $candidates,
                         'count' => $count,
-                        'prpIndex' => $prpIndex,
+                        'apmIndex' => $apmIndex,
                     ];
                 }
 
@@ -192,7 +246,7 @@ class DemoResultSeeder extends Seeder
                     }
 
                     $meta = $puMeta[$pu->id];
-                    $votes = $this->splitVotes($meta['valid'], $meta['count'], $meta['prpIndex']);
+                    $votes = $this->splitVotes($meta['valid'], $meta['count'], $meta['apmIndex']);
 
                     foreach ($meta['candidates'] as $candidateIndex => $candidate) {
                         $resultRows[] = [
@@ -245,29 +299,28 @@ class DemoResultSeeder extends Seeder
     /**
      * @return array<int, int>
      */
-    private function splitVotes(int $total, int $count, int|false $prpIndex): array
+    private function splitVotes(int $total, int $count, int|false $apmIndex): array
     {
         if ($count === 0) {
             return [];
         }
 
-        $votes = array_fill(0, $count, 0);
-
-        if ($prpIndex !== false) {
-            $prpShare = (int) floor($total * 0.52);
-            $votes[$prpIndex] = $prpShare;
-            $remaining = $total - $prpShare;
-        } else {
-            $remaining = $total;
+        if ($apmIndex === false) {
+            throw new RuntimeException('Cannot seed demo results without a APM candidate to lead.');
         }
 
-        $others = $count - ($prpIndex !== false ? 1 : 0);
+        $votes = array_fill(0, $count, 0);
+        $apmShare = (int) floor($total * 0.52);
+        $votes[$apmIndex] = $apmShare;
+        $remaining = $total - $apmShare;
+
+        $others = $count - 1;
         if ($others > 0) {
             $base = (int) floor($remaining / $others);
             $extra = $remaining - ($base * $others);
             $j = 0;
             for ($i = 0; $i < $count; $i++) {
-                if ($prpIndex !== false && $i === $prpIndex) {
+                if ($apmIndex !== false && $i === $apmIndex) {
                     continue;
                 }
                 $votes[$i] = $base + ($j < $extra ? 1 : 0);

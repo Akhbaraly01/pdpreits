@@ -32,6 +32,11 @@ type UserRow = {
     party: { id: number; name: string; acronym: string } | null;
     party_id: number | null;
     phone: string | null;
+    state_id: number | null;
+    lga_id: number | null;
+    ward_id: number | null;
+    polling_unit_id: number | null;
+    scope_label: string;
     last_login_at: string | null;
     created_at: string;
 };
@@ -50,6 +55,8 @@ type Props = {
     roles: { value: string; label: string }[];
     statuses: { value: string; label: string }[];
     parties: { id: number; name: string; acronym: string }[];
+    states: { id: number; name: string; code: string }[];
+    lgas: { id: number; name: string; code: string; state_id: number }[];
     filters: { search: string; role: string; status: string };
 };
 
@@ -62,6 +69,16 @@ type UserForm = {
     status: string;
     party_id: string;
     phone: string;
+    state_id: string;
+    lga_id: string;
+    ward_id: string;
+    polling_unit_id: string;
+};
+
+type GeoOption = {
+    id: number;
+    code: string;
+    name: string;
 };
 
 const emptyForm: UserForm = {
@@ -73,6 +90,10 @@ const emptyForm: UserForm = {
     status: 'active',
     party_id: '',
     phone: '',
+    state_id: '',
+    lga_id: '',
+    ward_id: '',
+    polling_unit_id: '',
 };
 
 const ROLE_BADGES: Record<string, 'danger' | 'primary' | 'blue' | 'indigo' | 'cyan' | 'rose' | 'orange' | 'amber' | 'neutral'> = {
@@ -99,7 +120,7 @@ const selectClass =
 const formatDateTime = (value: string | null): string =>
     value ? new Date(value).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' }) : 'Never';
 
-export default function AdminUsers({ users, roles, statuses, parties, filters }: Props) {
+export default function AdminUsers({ users, roles, statuses, parties, states, lgas, filters }: Props) {
     const { props } = usePage<SharedProps>();
     const auth = props.auth.user;
     const flash = props.flash;
@@ -121,6 +142,51 @@ export default function AdminUsers({ users, roles, statuses, parties, filters }:
     const [deleting, setDeleting] = useState<UserRow | null>(null);
     const [busyId, setBusyId] = useState<number | null>(null);
     const [localError, setLocalError] = useState<string | null>(null);
+    const [wardOptions, setWardOptions] = useState<GeoOption[]>([]);
+    const [puOptions, setPuOptions] = useState<GeoOption[]>([]);
+
+    const lgaOptions = lgas.filter((l) => !form.state_id || String(l.state_id) === form.state_id);
+
+    // Cascading geography: wards load for the chosen LGA, polling units for the chosen ward.
+    useEffect(() => {
+        if (!mode || !form.lga_id) {
+            setWardOptions([]);
+            return;
+        }
+        const lga = lgas.find((l) => String(l.id) === form.lga_id);
+        if (!lga?.code) return;
+        let cancelled = false;
+        api.get<GeoOption[]>(`/api/wards?lga=${encodeURIComponent(lga.code)}`)
+            .then((data) => {
+                if (!cancelled) setWardOptions(data);
+            })
+            .catch(() => {
+                if (!cancelled) setWardOptions([]);
+            });
+        return () => {
+            cancelled = true;
+        };
+    }, [mode, form.lga_id, lgas]);
+
+    useEffect(() => {
+        if (!mode || !form.ward_id) {
+            setPuOptions([]);
+            return;
+        }
+        const ward = wardOptions.find((w) => String(w.id) === form.ward_id);
+        if (!ward?.code) return;
+        let cancelled = false;
+        api.get<GeoOption[]>(`/api/polling-units?ward=${encodeURIComponent(ward.code)}`)
+            .then((data) => {
+                if (!cancelled) setPuOptions(data);
+            })
+            .catch(() => {
+                if (!cancelled) setPuOptions([]);
+            });
+        return () => {
+            cancelled = true;
+        };
+    }, [mode, form.ward_id, wardOptions]);
 
     const applyFilters = (overrides: { search?: string; role?: string; status?: string } = {}) => {
         const next = {
@@ -148,6 +214,8 @@ export default function AdminUsers({ users, roles, statuses, parties, filters }:
     const openCreate = () => {
         setEditing(null);
         setForm(emptyForm);
+        setWardOptions([]);
+        setPuOptions([]);
         setFormErrors({});
         setLocalError(null);
         setMode('create');
@@ -164,6 +232,10 @@ export default function AdminUsers({ users, roles, statuses, parties, filters }:
             status: user.status,
             party_id: user.party_id ? String(user.party_id) : '',
             phone: user.phone ?? '',
+            state_id: user.state_id ? String(user.state_id) : '',
+            lga_id: user.lga_id ? String(user.lga_id) : '',
+            ward_id: user.ward_id ? String(user.ward_id) : '',
+            polling_unit_id: user.polling_unit_id ? String(user.polling_unit_id) : '',
         });
         setFormErrors({});
         setLocalError(null);
@@ -184,6 +256,10 @@ export default function AdminUsers({ users, roles, statuses, parties, filters }:
         const payload = {
             ...form,
             party_id: form.party_id ? Number(form.party_id) : null,
+            state_id: form.state_id ? Number(form.state_id) : null,
+            lga_id: form.lga_id ? Number(form.lga_id) : null,
+            ward_id: form.ward_id ? Number(form.ward_id) : null,
+            polling_unit_id: form.polling_unit_id ? Number(form.polling_unit_id) : null,
         };
         const options = {
             preserveScroll: true,
@@ -326,6 +402,7 @@ export default function AdminUsers({ users, roles, statuses, parties, filters }:
                                                     {auth?.id === u.id && <span className="ml-1 text-xs text-muted-foreground">(you)</span>}
                                                 </p>
                                                 <p className="truncate text-xs text-muted-foreground">{u.email}</p>
+                                                <p className="truncate text-[11px] text-muted-foreground">{u.scope_label}</p>
                                             </div>
                                         </div>
                                     </td>
@@ -497,7 +574,82 @@ export default function AdminUsers({ users, roles, statuses, parties, filters }:
                                     <Input id="user-phone" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} disabled={saving} />
                                     {fieldError('phone')}
                                 </div>
+                                <div className="space-y-1">
+                                    <label className="text-xs font-medium text-foreground" htmlFor="user-state">Assigned state</label>
+                                    <select
+                                        id="user-state"
+                                        className={selectClass}
+                                        value={form.state_id}
+                                        onChange={(e) => {
+                                            setForm({ ...form, state_id: e.target.value, lga_id: '', ward_id: '', polling_unit_id: '' });
+                                            setWardOptions([]);
+                                            setPuOptions([]);
+                                        }}
+                                        disabled={saving}
+                                    >
+                                        <option value="">National / unassigned</option>
+                                        {states.map((s) => (
+                                            <option key={s.id} value={s.id}>{s.name}</option>
+                                        ))}
+                                    </select>
+                                    {fieldError('state_id')}
+                                </div>
+                                <div className="space-y-1">
+                                    <label className="text-xs font-medium text-foreground" htmlFor="user-lga">Assigned LGA</label>
+                                    <select
+                                        id="user-lga"
+                                        className={selectClass}
+                                        value={form.lga_id}
+                                        onChange={(e) => {
+                                            setForm({ ...form, lga_id: e.target.value, ward_id: '', polling_unit_id: '' });
+                                            setPuOptions([]);
+                                        }}
+                                        disabled={saving || !form.state_id}
+                                    >
+                                        <option value="">{form.state_id ? 'Select LGA' : 'Select a state first'}</option>
+                                        {lgaOptions.map((l) => (
+                                            <option key={l.id} value={l.id}>{l.name}</option>
+                                        ))}
+                                    </select>
+                                    {fieldError('lga_id')}
+                                </div>
+                                <div className="space-y-1">
+                                    <label className="text-xs font-medium text-foreground" htmlFor="user-ward">Assigned ward</label>
+                                    <select
+                                        id="user-ward"
+                                        className={selectClass}
+                                        value={form.ward_id}
+                                        onChange={(e) => setForm({ ...form, ward_id: e.target.value, polling_unit_id: '' })}
+                                        disabled={saving || !form.lga_id}
+                                    >
+                                        <option value="">{form.lga_id ? 'Select ward' : 'Select an LGA first'}</option>
+                                        {wardOptions.map((w) => (
+                                            <option key={w.id} value={w.id}>{w.name}</option>
+                                        ))}
+                                    </select>
+                                    {fieldError('ward_id')}
+                                </div>
+                                <div className="space-y-1">
+                                    <label className="text-xs font-medium text-foreground" htmlFor="user-pu">Assigned polling unit</label>
+                                    <select
+                                        id="user-pu"
+                                        className={selectClass}
+                                        value={form.polling_unit_id}
+                                        onChange={(e) => setForm({ ...form, polling_unit_id: e.target.value })}
+                                        disabled={saving || !form.ward_id}
+                                    >
+                                        <option value="">{form.ward_id ? 'Select polling unit' : 'Select a ward first'}</option>
+                                        {puOptions.map((p) => (
+                                            <option key={p.id} value={p.id}>{p.name} ({p.code})</option>
+                                        ))}
+                                    </select>
+                                    {fieldError('polling_unit_id')}
+                                </div>
                             </div>
+                            <p className="text-xs text-muted-foreground">
+                                Field officers are locked to this assignment: agents never choose a location, and every
+                                submission or EC8 form is filed under exactly this state → LGA → ward → polling unit.
+                            </p>
                             <div className="flex flex-wrap justify-end gap-2 pt-2">
                                 <Button type="button" variant="secondary" size="sm" onClick={closeModal} disabled={saving}>Cancel</Button>
                                 <Button type="submit" variant="primary" size="sm" disabled={saving}>

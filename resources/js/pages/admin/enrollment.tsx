@@ -5,6 +5,7 @@ import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { Input } from '@/components/ui/Input';
+import SearchSelect from '@/components/ui/SearchSelect';
 import { api, errorMessage } from '@/lib/api';
 import {
     ArrowLeft,
@@ -238,7 +239,7 @@ export default function AdminEnrollment({
         }
         try {
             const res = await api.get<{ data: GeoRow[] }>(
-                `/admin/geography?level=polling_units&parent_id=${wardId}`,
+                `/admin/enrollment/geography?level=polling_units&parent_id=${wardId}`,
             );
             setPollingUnits(res.data ?? []);
         } catch {
@@ -758,7 +759,7 @@ export default function AdminEnrollment({
                                                 <Input
                                                     value={form.staff_id}
                                                     onChange={(e) => setForm({ ...form, staff_id: e.target.value })}
-                                                    placeholder="PRP-AG-0001"
+                                                    placeholder="APM-AG-0001"
                                                     className="w-full font-mono"
                                                 />
                                             </div>
@@ -891,104 +892,84 @@ export default function AdminEnrollment({
                                         <div className="grid gap-4 sm:grid-cols-2">
                                             <div>
                                                 <label className={labelClass}>State</label>
-                                                <select
-                                                    value={form.state_id}
-                                                    onChange={(e) => {
+                                                <SearchSelect
+                                                    value={form.state_id || null}
+                                                    onChange={(value) => {
                                                         setForm({
                                                             ...form,
-                                                            state_id: e.target.value,
+                                                            state_id: value ?? '',
                                                             lga_id: '',
                                                             ward_id: '',
                                                             polling_unit_id: '',
                                                         });
                                                         setPollingUnits([]);
                                                     }}
-                                                    className={selectClass}
-                                                >
-                                                    <option value="">Select state</option>
-                                                    {geography.states.map((s) => (
-                                                        <option key={s.id} value={s.id}>{s.name}</option>
-                                                    ))}
-                                                </select>
+                                                    options={geography.states.map((s) => ({ value: String(s.id), label: s.name }))}
+                                                    placeholder="Select state"
+                                                    searchPlaceholder="Search states…"
+                                                />
                                             </div>
                                             <div>
                                                 <label className={labelClass}>Local government</label>
-                                                <select
-                                                    value={form.lga_id}
-                                                    onChange={(e) => {
+                                                <SearchSelect
+                                                    value={form.lga_id || null}
+                                                    onChange={(value) => {
                                                         setForm({
                                                             ...form,
-                                                            lga_id: e.target.value,
+                                                            lga_id: value ?? '',
                                                             ward_id: '',
                                                             polling_unit_id: '',
                                                         });
                                                         setPollingUnits([]);
                                                     }}
-                                                    className={selectClass}
+                                                    options={lgaOptions.map((l) => ({ value: String(l.id), label: l.name }))}
+                                                    placeholder="Select LGA"
+                                                    searchPlaceholder="Search LGAs…"
                                                     disabled={!form.state_id && geography.lgas.length > 200}
-                                                >
-                                                    <option value="">Select LGA</option>
-                                                    {lgaOptions.map((l) => (
-                                                        <option key={l.id} value={l.id}>{l.name}</option>
-                                                    ))}
-                                                </select>
+                                                />
                                             </div>
                                             <div>
                                                 <label className={labelClass}>Ward</label>
-                                                <select
-                                                    value={form.ward_id}
-                                                    onChange={(e) => {
+                                                <SearchSelect
+                                                    value={form.ward_id || null}
+                                                    onChange={(value) => {
                                                         setForm({
                                                             ...form,
-                                                            ward_id: e.target.value,
+                                                            ward_id: value ?? '',
                                                             polling_unit_id: '',
                                                         });
-                                                        void loadPollingUnits(e.target.value);
+                                                        void loadPollingUnits(value ?? '');
                                                     }}
-                                                    className={selectClass}
-                                                >
-                                                    <option value="">Select ward</option>
-                                                    {wardOptions.map((w) => (
-                                                        <option key={w.id} value={w.id}>{w.name}</option>
-                                                    ))}
-                                                </select>
+                                                    options={wardOptions.map((w) => ({ value: String(w.id), label: w.name }))}
+                                                    placeholder="Select ward"
+                                                    searchPlaceholder="Search wards…"
+                                                />
                                             </div>
                                             <div>
                                                 <label className={labelClass}>Polling unit</label>
-                                                <select
-                                                    value={form.polling_unit_id}
-                                                    onChange={(e) =>
-                                                        setForm({ ...form, polling_unit_id: e.target.value })
+                                                <SearchSelect
+                                                    value={form.polling_unit_id || null}
+                                                    onChange={(value) =>
+                                                        setForm({ ...form, polling_unit_id: value ?? '' })
                                                     }
-                                                    className={selectClass}
-                                                    onFocus={() => {
-                                                        if (pollingUnits.length === 0 && form.ward_id) {
-                                                            void loadPollingUnits(form.ward_id);
-                                                        }
-                                                    }}
-                                                >
-                                                    <option value="">Select polling unit</option>
-                                                    {pollingUnits.map((p) => (
-                                                        <option key={p.id} value={p.id}>{p.name}</option>
-                                                    ))}
-                                                </select>
+                                                    options={pollingUnits.map((p) => ({ value: String(p.id), label: p.name }))}
+                                                    placeholder="Select polling unit"
+                                                    searchPlaceholder="Search polling units…"
+                                                />
                                             </div>
                                         </div>
 
                                         <div>
                                             <label className={labelClass}>Supervisor</label>
-                                            <select
-                                                value={form.supervisor_id}
-                                                onChange={(e) =>
-                                                    setForm({ ...form, supervisor_id: e.target.value })
+                                            <SearchSelect
+                                                value={form.supervisor_id || null}
+                                                onChange={(value) =>
+                                                    setForm({ ...form, supervisor_id: value ?? '' })
                                                 }
-                                                className={selectClass}
-                                            >
-                                                <option value="">Auto-assign from placement</option>
-                                                {geography.supervisors.map((s) => (
-                                                    <option key={s.id} value={s.id}>{s.name}</option>
-                                                ))}
-                                            </select>
+                                                options={geography.supervisors.map((s) => ({ value: String(s.id), label: s.name, group: s.role }))}
+                                                placeholder="Auto-assign from placement"
+                                                searchPlaceholder="Search officers…"
+                                            />
                                             <p className="mt-1 text-xs text-muted">
                                                 Leave blank to auto-link to the head of the level above.
                                             </p>

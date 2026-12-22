@@ -53,8 +53,9 @@ class StoreResultSubmissionRequest extends FormRequest
             'rejected_votes' => ['required', 'integer', 'min:0'],
             'candidate_votes' => ['nullable', 'array'],
             'candidate_votes.*' => ['integer', 'min:0'],
-            'candidate_agents' => ['nullable', 'array'],
-            'candidate_agents.*' => ['nullable', 'string', 'max:160'],
+            'agent_name' => ['nullable', 'string', 'max:160'],
+            'agent_phone' => ['nullable', 'string', 'max:32'],
+            'presiding_officer_phone' => ['nullable', 'string', 'max:32'],
             'presiding_officer_name' => ['required', 'string', 'max:160'],
             'result_announced_at' => ['nullable', 'date'],
             'gps_latitude' => ['nullable', 'numeric', 'between:-90,90'],
@@ -88,7 +89,9 @@ class StoreResultSubmissionRequest extends FormRequest
             'presiding_officer_name.required' => 'Enter the presiding officer name.',
             'candidate_votes.*.integer' => 'Vote counts must be whole numbers.',
             'candidate_votes.*.min' => 'Vote counts cannot be negative.',
-            'candidate_agents.*.max' => 'Polling agent names may not be greater than 160 characters.',
+            'agent_name.max' => 'Agent name may not be greater than 160 characters.',
+            'agent_phone.max' => 'Agent phone may not be greater than 32 characters.',
+            'presiding_officer_phone.max' => 'Presiding officer phone may not be greater than 32 characters.',
             'evidence_files.required' => 'Upload the signed Presiding Officer form as evidence.',
             'evidence_files.min' => 'Upload at least one evidence file (the signed EC8A form).',
             'evidence_files.max' => 'You may upload at most 5 evidence files.',
@@ -108,8 +111,6 @@ class StoreResultSubmissionRequest extends FormRequest
             $puCode = $this->input('polling_unit_code');
             $candidateVotes = $this->input('candidate_votes', []);
             $candidateVotes = is_array($candidateVotes) ? $candidateVotes : [];
-            $candidateAgents = $this->input('candidate_agents', []);
-            $candidateAgents = is_array($candidateAgents) ? $candidateAgents : [];
             $boxNumber = (string) $this->input('box_number', '01');
             $accreditedVoters = (int) $this->input('accredited_voters', 0);
             $ballotPapersIssued = (int) $this->input('ballot_papers_issued', 0);
@@ -173,17 +174,6 @@ class StoreResultSubmissionRequest extends FormRequest
                     $validator->errors()->add(
                         'candidate_votes',
                         'Vote counts include a party that is not on this ballot.'
-                    );
-
-                    break;
-                }
-            }
-
-            foreach (array_keys($candidateAgents) as $partyId) {
-                if (! in_array((string) $partyId, $validPartyIds, true)) {
-                    $validator->errors()->add(
-                        'candidate_agents',
-                        'Polling agent names include a party that is not on this ballot.'
                     );
 
                     break;

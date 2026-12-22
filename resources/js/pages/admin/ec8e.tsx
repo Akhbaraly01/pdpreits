@@ -1,7 +1,9 @@
 import { Head, router, usePage } from '@inertiajs/react';
 import AdminLayout from '@/layouts/AdminLayout';
+import { Ec8RecentUploads } from '@/components/admin/ec8/Ec8RecentUploads';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
+import SearchSelect from '@/components/ui/SearchSelect';
 import { Ec8TallyFields, appendTally, emptyTally, tallyIsValid, type BallotOption } from '@/components/admin/ec8/Ec8TallyFields';
 import { Flag, Upload } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
@@ -17,9 +19,6 @@ type Props = {
 const EC8_LABEL = 'EC8E — National Collation';
 const MAX_FILE_BYTES = 10 * 1024 * 1024;
 const ALLOWED_TYPES = ['application/pdf', 'image/jpeg', 'image/png', 'image/webp'];
-
-const SELECT_CLASS =
-    'h-11 w-full rounded-full border border-border bg-input/80 px-3 text-sm text-foreground shadow-sm outline-none backdrop-blur-md focus:border-primary focus:ring-2 focus:ring-primary/25 disabled:opacity-60';
 
 export default function AdminEc8e({ elections, ballotOptions = {} }: Props) {
     const { props } = usePage<SharedProps>();
@@ -134,12 +133,15 @@ export default function AdminEc8e({ elections, ballotOptions = {} }: Props) {
                     <div className="space-y-4">
                         <div>
                             <label className="mb-1 block text-sm font-medium" htmlFor="ec8e-election">Election</label>
-                            <select id="ec8e-election" value={electionId} onChange={(e) => setElectionId(e.target.value)} className={SELECT_CLASS} disabled={uploading}>
-                                <option value="">Select election</option>
-                                {elections.map((el) => (
-                                    <option key={el.id} value={String(el.id)}>{el.name}</option>
-                                ))}
-                            </select>
+                            <SearchSelect
+                                id="ec8e-election"
+                                value={electionId || null}
+                                onChange={(value) => setElectionId(value ?? '')}
+                                options={elections.map((el) => ({ value: String(el.id), label: el.name }))}
+                                placeholder="Select election"
+                                searchPlaceholder="Search elections…"
+                                disabled={uploading}
+                            />
                         </div>
 
                         <div className="grid gap-3 sm:grid-cols-2">
@@ -195,6 +197,7 @@ export default function AdminEc8e({ elections, ballotOptions = {} }: Props) {
                     </div>
                 </form>
             </div>
+            <Ec8RecentUploads type="EC8E" />
         </AdminLayout>
     );
 }

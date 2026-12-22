@@ -112,6 +112,7 @@ type Election = {
         registered_voters: number | null;
         accredited_voters: number | null;
         total_votes_cast: number | null;
+        ballots_issued: number | null;
         valid_votes: number | null;
         rejected_votes: number | null;
         total_units: number | null;
@@ -469,6 +470,7 @@ export default function ElectionShow({ election, live, children, candidates, sou
                                         { label: 'Registered voters', value: election.metrics.registered_voters },
                                         { label: 'Accredited voters', value: election.metrics.accredited_voters },
                                         { label: 'Total votes cast', value: election.metrics.total_votes_cast },
+                                        { label: 'Ballots issued', value: election.metrics.ballots_issued },
                                         { label: 'Valid votes', value: election.metrics.valid_votes },
                                         { label: 'Rejected votes', value: election.metrics.rejected_votes },
                                         { label: 'Polling units', value: election.metrics.total_units },

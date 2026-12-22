@@ -17,13 +17,13 @@ use Illuminate\Support\Str;
 use RuntimeException;
 use Throwable;
 
-class ImportNeis2027 extends Command
+class ImportApm2027 extends Command
 {
-    protected $signature = 'elections:import-neis-2027
+    protected $signature = 'elections:import-apm-2027
         {--path= : Directory containing candidates-2027.json, races-13.json and races-14.json}
         {--dry-run : Validate and report without writing}';
 
-    protected $description = 'Import the 2027 Senate, House of Representatives and State Assembly races and candidates from the NEIS capture.';
+    protected $description = 'Import the 2027 Senate, House of Representatives and State Assembly races and candidates from the APM REITS capture.';
 
     private const EXPECTED_NEW_ELECTIONS = 1460;
 
@@ -70,10 +70,10 @@ class ImportNeis2027 extends Command
 
     public function handle(): int
     {
-        $directory = $this->option('path') ?: base_path('../data/neis-capture');
+        $directory = $this->option('path') ?: base_path('../data/apm-capture');
         $directory = realpath($directory) ?: $directory;
 
-        $this->info("NEIS capture: {$directory}");
+        $this->info("APM REITS capture: {$directory}");
 
         try {
             $plan = $this->buildPlan($directory);
@@ -400,15 +400,15 @@ class ImportNeis2027 extends Command
         $checksum = hash_file('sha256', $this->path($directory, 'candidates-2027.json'));
 
         return DataSource::query()->updateOrCreate(
-            ['key' => 'neis-2027-candidates'],
+            ['key' => 'apm-2027-candidates'],
             [
-                'name' => 'NEIS 2027 Candidate and Race Dataset',
-                'publisher' => 'Nigeria Election Intelligence System (NEIS)',
-                'url' => 'https://neis.ng/',
+                'name' => 'APM 2027 Candidate and Race Dataset',
+                'publisher' => 'APM Realtime Election Intelligence Tracking System',
+                'url' => null,
                 'retrieved_at' => $capturedAt !== '' ? Carbon::parse($capturedAt) : now(),
                 'checksum' => $checksum,
                 'reliability' => SourceReliability::Unverified,
-                'notes' => 'Candidate and race records captured from the public NEIS API. NEIS is independent of INEC and every party; INEC declares the official result. Senate, House of Representatives and State Assembly records are not verified against INEC final lists.',
+                'notes' => 'Candidate and race records curated by APM REITS. APM REITS is independent of INEC and every party; INEC declares the official result. Senate, House of Representatives and State Assembly records are not verified against INEC final lists.',
             ],
         );
     }
@@ -457,13 +457,13 @@ class ImportNeis2027 extends Command
                 'election_date' => '2027-01-16',
                 'status' => ElectionStatus::Upcoming,
                 'data_source_id' => $source->id,
-                'description' => 'Scheduled for 16 January 2027 by INEC. Candidate records were captured from the public NEIS API and are not verified against INEC final lists.',
+                'description' => 'Scheduled for 16 January 2027 by INEC. Candidate records are curated by APM REITS and are not verified against INEC final lists.',
                 'is_demo' => false,
             ]);
         }
 
         $election->forceFill([
-            'neis_race_id' => 1504,
+            'apm_race_id' => 1504,
             'total_units' => 176846,
         ])->save();
 
@@ -495,7 +495,7 @@ class ImportNeis2027 extends Command
             }
 
             $election->forceFill([
-                'neis_race_id' => $entry['race_id'],
+                'apm_race_id' => $entry['race_id'],
             ])->save();
         }
     }
@@ -504,7 +504,7 @@ class ImportNeis2027 extends Command
     {
         foreach ($plan['new_entries'] as $entry) {
             $election = Election::query()->updateOrCreate(
-                ['neis_race_id' => $entry['race_id']],
+                ['apm_race_id' => $entry['race_id']],
                 [
                     'name' => $entry['label'],
                     'slug' => Str::limit(Str::slug($entry['label'].' '.$entry['state_code'].' '.$entry['race_id']), 120, ''),
@@ -513,12 +513,12 @@ class ImportNeis2027 extends Command
                     'election_date' => $entry['election_date'],
                     'status' => ElectionStatus::Upcoming,
                     'data_source_id' => $source->id,
-                    'description' => 'Scheduled for '.Carbon::parse($entry['election_date'])->format('j F Y').'. Candidate records were captured from the public NEIS API and are not verified against INEC final lists. Results will be published only after official verification.',
+                    'description' => 'Scheduled for '.Carbon::parse($entry['election_date'])->format('j F Y').'. Candidate records are curated by APM REITS and are not verified against INEC final lists. Results will be published only after official verification.',
                     'is_demo' => false,
                     'district_name' => $entry['district_name'],
-                    'neis_senatorial_district_id' => $entry['senatorial_district_id'],
-                    'neis_federal_constituency_id' => $entry['federal_constituency_id'],
-                    'neis_state_constituency_id' => $entry['state_constituency_id'],
+                    'apm_senatorial_district_id' => $entry['senatorial_district_id'],
+                    'apm_federal_constituency_id' => $entry['federal_constituency_id'],
+                    'apm_state_constituency_id' => $entry['state_constituency_id'],
                     'total_units' => $entry['total_units'],
                 ],
             );
@@ -576,10 +576,10 @@ class ImportNeis2027 extends Command
         $raceIds = array_column($plan['new_entries'], 'race_id');
         $governorshipIds = array_column($plan['governorships'], 'race_id');
 
-        $newElections = Election::query()->whereIn('neis_race_id', $raceIds)->get();
+        $newElections = Election::query()->whereIn('apm_race_id', $raceIds)->get();
         $newElectionIds = $newElections->pluck('id')->all();
-        $presidential = Election::query()->where('neis_race_id', 1504)->first();
-        $governorships = Election::query()->whereIn('neis_race_id', $governorshipIds)->count();
+        $presidential = Election::query()->where('apm_race_id', 1504)->first();
+        $governorships = Election::query()->whereIn('apm_race_id', $governorshipIds)->count();
 
         $errors = [];
 

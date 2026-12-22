@@ -14,12 +14,14 @@ export type Ec8TallyState = {
     spoiled_ballot_papers: string;
     rejected_votes: string;
     total_valid_votes: string;
+    agent_name: string;
+    agent_phone: string;
     presiding_officer_name: string;
+    presiding_officer_phone: string;
     result_announced_at: string;
     gps_latitude: string;
     gps_longitude: string;
     candidate_votes: Record<number, string>;
-    candidate_agents: Record<number, string>;
 };
 
 export const emptyTally = (): Ec8TallyState => ({
@@ -29,12 +31,14 @@ export const emptyTally = (): Ec8TallyState => ({
     spoiled_ballot_papers: '',
     rejected_votes: '',
     total_valid_votes: '',
+    agent_name: '',
+    agent_phone: '',
     presiding_officer_name: '',
+    presiding_officer_phone: '',
     result_announced_at: '',
     gps_latitude: '',
     gps_longitude: '',
     candidate_votes: {},
-    candidate_agents: {},
 });
 
 const NUM = (v: string) => (v.trim() === '' || Number.isNaN(Number(v)) ? 0 : Number(v));
@@ -67,16 +71,16 @@ export function appendTally(formData: FormData, tally: Ec8TallyState): void {
     put('spoiled_ballot_papers', tally.spoiled_ballot_papers);
     put('rejected_votes', tally.rejected_votes);
     put('total_valid_votes', tally.total_valid_votes);
+    put('agent_name', tally.agent_name);
+    put('agent_phone', tally.agent_phone);
     put('presiding_officer_name', tally.presiding_officer_name);
+    put('presiding_officer_phone', tally.presiding_officer_phone);
     put('result_announced_at', tally.result_announced_at ? new Date(tally.result_announced_at).toISOString() : '');
     put('gps_latitude', tally.gps_latitude);
     put('gps_longitude', tally.gps_longitude);
 
     Object.entries(tally.candidate_votes).forEach(([partyId, value]) => {
         if (value.trim() !== '') formData.append(`candidate_votes[${partyId}]`, value.trim());
-    });
-    Object.entries(tally.candidate_agents).forEach(([partyId, value]) => {
-        if (value.trim() !== '') formData.append(`candidate_agents[${partyId}]`, value.trim());
     });
 }
 
@@ -96,8 +100,6 @@ export function Ec8TallyFields({ idPrefix, tally, onChange, ballot, disabled = f
     const set = (patch: Partial<Ec8TallyState>) => onChange({ ...tally, ...patch });
     const setVote = (partyId: number, value: string) =>
         set({ candidate_votes: { ...tally.candidate_votes, [partyId]: value } });
-    const setAgent = (partyId: number, value: string) =>
-        set({ candidate_agents: { ...tally.candidate_agents, [partyId]: value } });
 
     const voteSum = ballot.reduce((sum, b) => sum + NUM(tally.candidate_votes[b.party_id] ?? ''), 0);
     const used = NUM(tally.total_valid_votes) + NUM(tally.rejected_votes) + NUM(tally.spoiled_ballot_papers);
@@ -152,7 +154,7 @@ export function Ec8TallyFields({ idPrefix, tally, onChange, ballot, disabled = f
                     <p className="text-sm text-muted-foreground">Select an election first — its ballot parties will appear here.</p>
                 ) : (
                     ballot.map((option) => (
-                        <div key={option.party_id} className="grid gap-2 rounded-2xl border border-border/60 bg-background/60 p-3 sm:grid-cols-2">
+                        <div key={option.party_id} className="rounded-2xl border border-border/60 bg-background/60 p-3">
                             <div className="space-y-1">
                                 <label className="text-xs font-medium text-foreground" htmlFor={`${idPrefix}-votes-${option.party_id}`}>
                                     {option.party_name}{option.acronym ? ` (${option.acronym})` : ''}
@@ -171,17 +173,6 @@ export function Ec8TallyFields({ idPrefix, tally, onChange, ballot, disabled = f
                                     placeholder="0"
                                 />
                             </div>
-                            <div className="space-y-1">
-                                <label className="text-xs font-medium text-foreground" htmlFor={`${idPrefix}-agent-${option.party_id}`}>Polling agent name (optional)</label>
-                                <Input
-                                    id={`${idPrefix}-agent-${option.party_id}`}
-                                    maxLength={160}
-                                    value={tally.candidate_agents[option.party_id] ?? ''}
-                                    onChange={(e) => setAgent(option.party_id, e.target.value)}
-                                    disabled={disabled}
-                                    placeholder="Optional agent name"
-                                />
-                            </div>
                         </div>
                     ))
                 )}
@@ -189,8 +180,20 @@ export function Ec8TallyFields({ idPrefix, tally, onChange, ballot, disabled = f
 
             <div className="grid gap-3 sm:grid-cols-2">
                 <div className="space-y-1">
+                    <label className="text-xs font-medium text-foreground" htmlFor={`${idPrefix}-agent-name`}>Submitting agent name (optional)</label>
+                    <Input id={`${idPrefix}-agent-name`} maxLength={160} value={tally.agent_name} onChange={(e) => set({ agent_name: e.target.value })} disabled={disabled} placeholder="Defaults to your account name" />
+                </div>
+                <div className="space-y-1">
+                    <label className="text-xs font-medium text-foreground" htmlFor={`${idPrefix}-agent-phone`}>Submitting agent phone (optional)</label>
+                    <Input id={`${idPrefix}-agent-phone`} type="tel" maxLength={32} value={tally.agent_phone} onChange={(e) => set({ agent_phone: e.target.value })} disabled={disabled} placeholder="e.g. 0803 000 0000" />
+                </div>
+                <div className="space-y-1">
                     <label className="text-xs font-medium text-foreground" htmlFor={`${idPrefix}-officer`}>{presidingLabel} (optional)</label>
                     <Input id={`${idPrefix}-officer`} maxLength={160} value={tally.presiding_officer_name} onChange={(e) => set({ presiding_officer_name: e.target.value })} disabled={disabled} />
+                </div>
+                <div className="space-y-1">
+                    <label className="text-xs font-medium text-foreground" htmlFor={`${idPrefix}-officer-phone`}>Presiding officer phone (optional)</label>
+                    <Input id={`${idPrefix}-officer-phone`} type="tel" maxLength={32} value={tally.presiding_officer_phone} onChange={(e) => set({ presiding_officer_phone: e.target.value })} disabled={disabled} placeholder="e.g. 0803 000 0000" />
                 </div>
                 <div className="space-y-1">
                     <label className="text-xs font-medium text-foreground" htmlFor={`${idPrefix}-announced`}>Result announced at (optional)</label>

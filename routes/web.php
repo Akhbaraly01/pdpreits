@@ -5,6 +5,7 @@ use App\Http\Controllers\Admin\AdminRbacController;
 use App\Http\Controllers\Admin\CivicAdminController;
 use App\Http\Controllers\Admin\EnrollmentController;
 use App\Http\Controllers\Admin\HierarchyController;
+use App\Http\Controllers\Admin\MessageController;
 use App\Http\Controllers\Assignment\AgentAssignmentController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\ProfileController;
@@ -15,7 +16,12 @@ use App\Http\Controllers\ElectionResultsController;
 use App\Http\Controllers\Evidence\EvidenceUploadController;
 use App\Http\Controllers\HealthController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\AnalyticsController;
+use App\Http\Controllers\DonationController;
+use App\Http\Controllers\ElectionExportController;
 use App\Http\Controllers\LgaController;
+use App\Http\Controllers\MapController;
+use App\Http\Controllers\PollController;
 use App\Http\Controllers\PollingUnitController;
 use App\Http\Controllers\PublicContentController;
 use App\Http\Controllers\SituationRoomController;
@@ -30,7 +36,25 @@ Route::get('up', HealthController::class)->name('health');
 
 Route::get('/', HomeController::class)->name('home');
 
+Route::get('map', MapController::class)->name('map');
+
+Route::get('analytics', AnalyticsController::class)->name('analytics');
+
+Route::get('civicpolls', [PollController::class, 'index'])->name('civicpolls.index');
+Route::post('civicpolls/{poll}/vote', [PollController::class, 'vote'])->middleware('throttle:6,1')->name('civicpolls.vote');
+Route::get('simulate', [PublicContentController::class, 'simulate'])->name('simulate');
+Route::get('for-media', [PublicContentController::class, 'forMedia'])->name('for-media');
+Route::get('candidate-photos', [PublicContentController::class, 'candidatePhotos'])->name('candidate-photos.index');
+Route::get('donate', [DonationController::class, 'create'])->name('donate.create');
+Route::post('donate', [DonationController::class, 'store'])->middleware('throttle:6,1')->name('donate.store');
+
+Route::get('communications', [PublicContentController::class, 'communications'])->name('communications');
+
+Route::get('agents', [PublicContentController::class, 'agents'])->name('agents');
+
 Route::get('elections', [ElectionController::class, 'index'])->name('elections.index');
+Route::get('elections/{election}/export.csv', [ElectionExportController::class, 'csv'])->middleware('throttle:60,1')->name('elections.export.csv');
+Route::get('elections/{election}/export.json', [ElectionExportController::class, 'json'])->middleware('throttle:60,1')->name('elections.export.json');
 Route::get('elections/{election}', [ElectionController::class, 'show'])->name('elections.show');
 Route::get('elections/{election}/states/{state}', [ElectionResultsController::class, 'state'])->name('elections.results.state');
 Route::get('elections/{election}/lgas/{lga}', [ElectionResultsController::class, 'lga'])->name('elections.results.lga');
@@ -149,7 +173,21 @@ Route::middleware(['auth', 'active'])->group(function (): void {
         Route::get('hierarchy', fn () => \Inertia\Inertia::render('admin/hierarchy'))->name('hierarchy');
         Route::get('hierarchy/chain', [HierarchyController::class, 'chain'])->name('hierarchy.chain');
         Route::get('hierarchy/tree', [HierarchyController::class, 'tree'])->name('hierarchy.tree');
+        Route::get('hierarchy/directory', [HierarchyController::class, 'directory'])->name('hierarchy.directory');
         Route::get('hierarchy/oversight', [HierarchyController::class, 'oversight'])->name('hierarchy.oversight');
+
+        // Two-way messaging inside the command chain.
+        Route::get('messages', [MessageController::class, 'index'])->name('messages');
+        Route::post('messages', [MessageController::class, 'store'])->name('messages.store');
+
+        // Recent EC8 uploads in the officer's scope (proof links).
+        Route::get('ec8/forms', [AdminController::class, 'ec8Forms'])->name('ec8.forms');
+
+        // Only super/main admins may remove a collation form (after which
+        // the assigned agent re-uploads it).
+        Route::delete('ec8/forms/{collationForm}', [AdminController::class, 'destroyEc8Form'])
+            ->middleware('permission:submissions.submissions.manage')
+            ->name('ec8.forms.destroy');
 
         // Users — super_admin + admin. Enrollment is also opened to scoped
         // team managers (state/LGA/ward heads) via users.team.* permissions;
@@ -169,7 +207,9 @@ Route::middleware(['auth', 'active'])->group(function (): void {
             Route::post('enrollment/{user}/credentials', [EnrollmentController::class, 'reissueCredentials'])->middleware('role-permission:super_admin,admin|users.users.manage|users.team.manage')->name('enrollment.credentials');
             Route::post('enrollment/{user}/status', [EnrollmentController::class, 'toggleStatus'])->middleware('role-permission:super_admin,admin|users.users.manage|users.team.manage')->name('enrollment.status');
             Route::delete('enrollment/{user}', [EnrollmentController::class, 'destroy'])->middleware('role-permission:super_admin,admin|users.users.manage|users.team.manage')->name('enrollment.destroy');
-            Route::get('geography', [EnrollmentController::class, 'geographyData'])->middleware('role-permission:super_admin,admin|users.users.view|users.team.view|users.team.manage')->name('geography');
+            // Cascading-select feed for the enrollment form. Kept off
+            // /admin/geography, which is the geography console page.
+            Route::get('enrollment/geography', [EnrollmentController::class, 'geographyData'])->middleware('role-permission:super_admin,admin|users.users.view|users.team.view|users.team.manage')->name('enrollment.geography');
         });
 
         // RBAC — permission-gated so temporary grants and custom roles work.
@@ -201,7 +241,7 @@ Route::middleware(['auth', 'active'])->group(function (): void {
 
         // Candidates.
         Route::middleware([])->group(function (): void {
-            Route::get('candidates', [AdminController::class, 'candidates'])->middleware('role-permission:super_admin,admin,party_admin,analyst_admin,state_admin,lga_admin,situation_room_admin,super_agent,agent,viewer|candidates.candidates.view')->name('candidates');
+            Route::get('candidates', [AdminController::class, 'candidates'])->middleware('role-permission:super_admin,admin,party_admin,analyst_admin,state_admin,lga_admin,situation_room_admin,viewer|candidates.candidates.view')->name('candidates');
             Route::post('candidates', [AdminController::class, 'storeCandidate'])->middleware('permission:candidates.candidates.manage')->name('candidates.store');
             Route::put('candidates/{candidate}', [AdminController::class, 'updateCandidate'])->middleware('permission:candidates.candidates.manage')->name('candidates.update');
             Route::delete('candidates/{candidate}', [AdminController::class, 'destroyCandidate'])->middleware('permission:candidates.candidates.manage')->name('candidates.destroy');
@@ -236,14 +276,36 @@ Route::middleware(['auth', 'active'])->group(function (): void {
             Route::put('settings', [AdminController::class, 'updateSettings'])->middleware('permission:settings.settings.manage')->name('settings.update');
         });
 
-        // States (state summary).
-        Route::middleware([])->group(function (): void {
-            Route::get('states', [AdminController::class, 'states'])->middleware('role-permission:super_admin,admin,analyst_admin,state_admin|state_summary.state_summary.view')->name('states');
-        });
-
         // LGAs.
         Route::middleware([])->group(function (): void {
             Route::get('lgas', [AdminController::class, 'lgas'])->middleware('role-permission:super_admin,admin,analyst_admin,state_admin,lga_admin|lga_summary.lga_summary.view')->name('lgas');
+            Route::post('lgas', [AdminController::class, 'storeLga'])->middleware('role:super_admin,admin')->name('lgas.store');
+            Route::put('lgas/{lga}', [AdminController::class, 'updateLga'])->middleware('role:super_admin,admin')->name('lgas.update');
+            Route::delete('lgas/{lga}', [AdminController::class, 'destroyLga'])->middleware('role:super_admin,admin')->name('lgas.destroy');
+        });
+
+        // Wards.
+        Route::middleware([])->group(function (): void {
+            Route::get('wards', [AdminController::class, 'wards'])->middleware('role-permission:super_admin,admin,analyst_admin,state_admin,lga_admin|lga_summary.lga_summary.view')->name('wards');
+            Route::post('wards', [AdminController::class, 'storeWard'])->middleware('role:super_admin,admin')->name('wards.store');
+            Route::put('wards/{ward}', [AdminController::class, 'updateWard'])->middleware('role:super_admin,admin')->name('wards.update');
+            Route::delete('wards/{ward}', [AdminController::class, 'destroyWard'])->middleware('role:super_admin,admin')->name('wards.destroy');
+        });
+
+        // Polling Units.
+        Route::middleware([])->group(function (): void {
+            Route::get('polling-units', [AdminController::class, 'pollingUnits'])->middleware('role-permission:super_admin,admin,analyst_admin,state_admin,lga_admin,situation_room_admin,super_agent,agent|geography.geography.view')->name('polling-units');
+            Route::post('polling-units', [AdminController::class, 'storePollingUnit'])->middleware('role:super_admin,admin')->name('polling-units.store');
+            Route::put('polling-units/{polling_unit}', [AdminController::class, 'updatePollingUnit'])->middleware('role:super_admin,admin')->name('polling-units.update');
+            Route::delete('polling-units/{polling_unit}', [AdminController::class, 'destroyPollingUnit'])->middleware('role:super_admin,admin')->name('polling-units.destroy');
+        });
+
+        // States (full CRUD).
+        Route::middleware([])->group(function (): void {
+            Route::get('states', [AdminController::class, 'states'])->middleware('role-permission:super_admin,admin,analyst_admin,state_admin|state_summary.state_summary.view')->name('states');
+            Route::post('states', [AdminController::class, 'storeState'])->middleware('role:super_admin,admin')->name('states.store');
+            Route::put('states/{state}', [AdminController::class, 'updateState'])->middleware('role:super_admin,admin')->name('states.update');
+            Route::delete('states/{state}', [AdminController::class, 'destroyState'])->middleware('role:super_admin,admin')->name('states.destroy');
         });
 
         // Geography (collation forms EC8A–EC8D).

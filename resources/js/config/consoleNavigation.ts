@@ -46,6 +46,7 @@ import {
     UserPlus,
     Network,
     Map,
+    MapPin,
     Calendar,
     type LucideIcon,
 } from 'lucide-react';
@@ -57,11 +58,11 @@ export { type ConsoleNavItem };
  * Central administration navigation registry for the election system.
  *
  * One entry per real admin web route (routes/web.php admin groups).
- * Visibility is decided by the SERVER-shared workspace.adminHrefs
- * (derived from each route's role: middleware) AND, when set, the
- * auth.permissions list (role matrix ∪ per-user grants): a permission
- * field is a UX refinement whose value every role on the route's role
- * list holds in the seeded matrix.
+ * Visibility is decided solely by the SERVER-shared workspace.adminHrefs,
+ * which mirrors the route middleware (role:/permission:/
+ * role-permission:) exactly — the sidebar shows precisely the pages the
+ * user can open. The optional `permission` field documents the catalog
+ * permission associated with the page; it does not filter visibility.
  * Hiding nav is UX, never authorization: every /admin/* route stays
  * guarded by backend middleware.
  */
@@ -69,6 +70,7 @@ export const adminNavigation: ConsoleNavItem[] = [
     // Command
     { label: 'Dashboard', href: '/admin/dashboard', icon: ShieldCheck, group: 'Command' },
     { label: 'Hierarchy', href: '/admin/hierarchy', icon: Network, group: 'Command' },
+    { label: 'Messages', href: '/admin/messages', icon: MessageSquare, group: 'Command' },
     { label: 'Analytics', href: '/admin/analytics', icon: BarChart3, group: 'Command', permission: 'analytics.analytics.view' },
 
     // People
@@ -89,6 +91,8 @@ export const adminNavigation: ConsoleNavItem[] = [
     // Geography
     { label: 'States', href: '/admin/states', icon: Map, group: 'Geography', permission: 'state_summary.state_summary.view' },
     { label: 'LGAs', href: '/admin/lgas', icon: Building2, group: 'Geography', permission: 'lga_summary.lga_summary.view' },
+    { label: 'Wards', href: '/admin/wards', icon: MapPin, group: 'Geography', permission: 'lga_summary.lga_summary.view' },
+    { label: 'Polling Units', href: '/admin/polling-units', icon: Map, group: 'Geography', permission: 'geography.geography.view' },
     { label: 'Geography', href: '/admin/geography', icon: LayoutGrid, group: 'Geography', permission: 'geography.geography.view' },
 
     // Collation forms (EC8A–EC8D)

@@ -2,29 +2,29 @@
 
 namespace App\Console\Commands;
 
-use App\Support\NeisGeographyImporter;
+use App\Support\ApmGeographyImporter;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 use Throwable;
 
-class ImportNeisGeography extends Command
+class ImportApmGeography extends Command
 {
-    protected $signature = 'neis:import-geography
+    protected $signature = 'apm:import-geography
         {--path= : Directory containing state-map.json, lgas.json, wards.json and polling-units.ndjson}
         {--fresh : Replace existing geography and dependent result rows}
         {--dry-run : Validate and report without writing}';
 
-    protected $description = 'Import the captured NEIS ward and polling-unit geography (774 LGAs, 8,809 wards, 176,846 polling units).';
+    protected $description = 'Import the captured APM REITS ward and polling-unit geography (774 LGAs, 8,809 wards, 176,846 polling units).';
 
     public function handle(): int
     {
-        $path = $this->option('path') ?: base_path('../data/neis-capture/normalized');
+        $path = $this->option('path') ?: base_path('../data/apm-capture/normalized');
         $path = realpath($path) ?: $path;
 
         $this->info("Dataset: {$path}");
 
         try {
-            $importer = new NeisGeographyImporter($path);
+            $importer = new ApmGeographyImporter($path);
             $result = $importer->import(
                 fresh: (bool) $this->option('fresh'),
                 dryRun: (bool) $this->option('dry-run'),

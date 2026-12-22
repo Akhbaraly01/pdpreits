@@ -2,14 +2,12 @@
 
 namespace App\Http\Requests\Assignment;
 
+use App\Http\Requests\Assignment\Concerns\AuthorizesAgentAssignments;
 use Illuminate\Foundation\Http\FormRequest;
 
 class StoreAgentAssignmentRequest extends FormRequest
 {
-    public function authorize(): bool
-    {
-        return $this->user()?->canManageUsers() ?? false;
-    }
+    use AuthorizesAgentAssignments;
 
     /**
      * @return array<string, mixed>

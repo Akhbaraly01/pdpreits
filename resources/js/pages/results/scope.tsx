@@ -33,6 +33,17 @@ type StandingCandidate = {
     position: number | null;
 };
 
+type ScopeTotals = {
+    registered_voters: number;
+    accredited_voters: number | null;
+    ballots_issued: number | null;
+    valid_votes: number | null;
+    rejected_votes: number | null;
+    cast_votes: number | null;
+    turnout_percent: number | null;
+    reporting_submissions: number;
+};
+
 type Standing = {
     basis: 'live' | 'declared' | 'none';
     has_live: boolean;
@@ -168,6 +179,7 @@ type Props = {
     standing: Standing;
     children: Children | null;
     detail: Detail | null;
+    totals: ScopeTotals;
 };
 
 const statusTone: Record<string, 'primary' | 'success' | 'warning' | 'danger' | 'neutral'> = {
@@ -371,6 +383,14 @@ function ChildrenTable({ children }: { children: Children }) {
                                             <span className="mt-0.5 block text-xs tabular-nums text-muted">
                                                 {formatNumber(row.leader.votes)} field votes
                                             </span>
+                                            {row.top_candidates.length > 1 && (
+                                                <span className="mt-1 block text-xs tabular-nums text-muted">
+                                                    {row.top_candidates
+                                                        .slice(1, 4)
+                                                        .map((candidate) => `${candidate.name} ${formatNumber(candidate.votes)}`)
+                                                        .join(' · ')}
+                                                </span>
+                                            )}
                                         </>
                                     ) : (
                                         <span className="text-xs text-muted">Awaiting report</span>
@@ -382,6 +402,43 @@ function ChildrenTable({ children }: { children: Children }) {
                     ))}
                 </ul>
             </div>
+        </section>
+    );
+}
+
+function TotalsStrip({ totals, label }: { totals: ScopeTotals; label: string }) {
+    const items = [
+        { label: 'Registered voters', value: formatNumber(totals.registered_voters) },
+        { label: 'Accredited voters', value: formatNumber(totals.accredited_voters) },
+        {
+            label: 'Turnout',
+            value: totals.turnout_percent !== null ? `${totals.turnout_percent}%` : '—',
+        },
+        { label: 'Ballots issued', value: formatNumber(totals.ballots_issued) },
+        { label: 'Valid votes', value: formatNumber(totals.valid_votes) },
+        { label: 'Rejected votes', value: formatNumber(totals.rejected_votes) },
+        { label: 'Cast votes (valid + rejected)', value: formatNumber(totals.cast_votes) },
+        { label: 'Reporting submissions', value: formatNumber(totals.reporting_submissions) },
+    ];
+
+    return (
+        <section aria-labelledby="scope-totals-heading" className="mt-8">
+            <h2 id="scope-totals-heading" className="text-xl font-semibold tracking-tight">
+                Ballot totals — {label}
+            </h2>
+            <dl className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
+                {items.map((item) => (
+                    <div key={item.label} className="rounded-2xl border border-border bg-card/50 px-5 py-4">
+                        <dt className="text-xs font-semibold uppercase tracking-[0.12em] text-muted">{item.label}</dt>
+                        <dd className="mt-1.5 text-lg font-semibold tabular-nums">{item.value}</dd>
+                    </div>
+                ))}
+            </dl>
+            <p className="mt-2 text-xs text-muted">
+                Registered voters come from the polling-unit register for this scope; accredited,
+                issued, valid and rejected figures sum the field submissions received here
+                (rejected submissions excluded).
+            </p>
         </section>
     );
 }
@@ -488,7 +545,7 @@ function SubmissionEvidence({ detail }: { detail: Detail }) {
     );
 }
 
-export default function ResultsScope({ election, scope, breadcrumbs, standing, children, detail }: Props) {
+export default function ResultsScope({ election, scope, breadcrumbs, standing, children, detail, totals }: Props) {
     const currentStanding = detail
         ? {
               basis: detail.basis,
@@ -594,6 +651,8 @@ export default function ResultsScope({ election, scope, breadcrumbs, standing, c
                         </div>
                     </div>
                 ) : null}
+
+                <TotalsStrip totals={totals} label={scope.label} />
 
                 <div className="mt-10 grid gap-8 lg:grid-cols-[minmax(0,1fr)_20rem]">
                     <div className="min-w-0 space-y-10">

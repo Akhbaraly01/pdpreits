@@ -3,7 +3,9 @@
 namespace Tests\Feature;
 
 use App\Enums\ElectionStatus;
+use App\Enums\Permission;
 use App\Enums\UserRole;
+use App\Models\CollationForm;
 use App\Models\Election;
 use App\Models\ElectionCandidate;
 use App\Models\Lga;
@@ -11,9 +13,11 @@ use App\Models\Party;
 use App\Models\PollingUnit;
 use App\Models\State;
 use App\Models\User;
+use App\Models\UserPermission;
 use App\Models\Ward;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
@@ -48,7 +52,7 @@ class Ec8TallyTest extends TestCase
             'status' => ElectionStatus::Live,
             'state_id' => $this->state->id,
         ]);
-        $this->party = Party::factory()->create(['name' => 'Peoples Redemption Party', 'acronym' => 'PRP']);
+        $this->party = Party::factory()->create(['name' => 'Peoples Democratic Party', 'acronym' => 'PDP']);
         ElectionCandidate::factory()->create([
             'election_id' => $this->election->id,
             'party_id' => $this->party->id,
@@ -83,7 +87,6 @@ class Ec8TallyTest extends TestCase
             'rejected_votes' => 5,
             'total_valid_votes' => 410,
             'candidate_votes' => [$this->party->id => 410],
-            'candidate_agents' => [$this->party->id => 'PU Agent Name'],
             'presiding_officer_name' => 'Test Presiding Officer',
             'gps_latitude' => 10.31,
             'gps_longitude' => 9.84,
@@ -227,5 +230,44 @@ class Ec8TallyTest extends TestCase
     public function test_ec8e_forbidden_for_field_agents(): void
     {
         $this->actingAs($this->puAgent())->get('/admin/ec8e')->assertForbidden();
+    }
+
+    public function test_ec8_form_delete_is_permission_gated_and_a_grant_enables_it(): void
+    {
+        Storage::fake('public');
+
+        $agent = $this->puAgent();
+        $this->actingAs($agent)->post('/admin/ec8a', $this->ec8aPayload())
+            ->assertSessionHasNoErrors()
+            ->assertRedirect();
+
+        $form = CollationForm::query()->latest('id')->firstOrFail();
+        $formId = $form->id;
+        $disk = $form->disk;
+        $path = $form->file_path;
+
+        // The uploader cannot remove her own form without submissions.manage.
+        $this->actingAs($agent)
+            ->delete("/admin/ec8/forms/{$formId}")
+            ->assertForbidden();
+        $this->assertDatabaseHas('collation_forms', ['id' => $formId]);
+        $this->assertTrue(Storage::disk($disk)->exists($path));
+
+        // A super-admin grant of submissions.manage unlocks removal for the
+        // same agent (permission-gated, not role-gated).
+        UserPermission::create([
+            'user_id' => $agent->id,
+            'permission' => Permission::SubmissionsManage->value,
+            'granted' => true,
+        ]);
+        $agent->forgetPermissionCache();
+
+        $this->actingAs($agent)
+            ->delete("/admin/ec8/forms/{$formId}")
+            ->assertRedirect();
+
+        $this->assertDatabaseMissing('collation_forms', ['id' => $formId]);
+        $this->assertFalse(Storage::disk($disk)->exists($path));
+        $this->assertDatabaseHas('audit_logs', ['action' => 'ec8_form.deleted']);
     }
 }

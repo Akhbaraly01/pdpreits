@@ -3,7 +3,7 @@ import { Link, usePage } from '@inertiajs/react';
 import { Bell, CheckCircle2, AlertTriangle, Clock } from 'lucide-react';
 import type { NotificationItem, SharedProps } from '@/types';
 
-const storageKey = 'prpieis-dismissed-notifications';
+const storageKey = 'apm-reits-dismissed-notifications';
 
 function loadDismissed(): string[] {
     try {

@@ -167,8 +167,8 @@ export function ChainPanel({ compact = false }: { compact?: boolean }) {
                         ) : (
                             <ul className="mt-2 max-h-80 divide-y divide-border/50 overflow-y-auto">
                                 {data.reports.map((person) => (
-                                    <li key={person.id} className="flex items-center justify-between gap-3 py-2.5">
-                                        <div className="flex min-w-0 items-center gap-2.5">
+                                    <li key={person.id} className="flex min-w-0 items-center justify-between gap-3 py-2.5">
+                                        <div className="flex min-w-0 flex-1 items-center gap-2.5">
                                             <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs font-bold text-primary">
                                                 {person.initials}
                                             </span>

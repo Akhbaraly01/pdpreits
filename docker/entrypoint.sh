@@ -1,5 +1,5 @@
 #!/bin/sh
-# Container entrypoint for PRPIEIS.
+# Container entrypoint for PDPRETS.
 #
 # 1. Binds Apache to the port the platform hands us ($PORT, Render uses 10000).
 # 2. Prepares writable storage directories.
@@ -11,15 +11,19 @@
 
 set -eu
 
-PORT="${PORT:-10000}"
+PORT="${PORT:-2027}"
 export PORT
 
-echo "[entrypoint] starting PRPIEIS on port ${PORT}"
+echo "[entrypoint] starting PDPRETS on port ${PORT}"
 
 # --- 1. Apache listens on $PORT -------------------------------------------
-sed -ri "s/^Listen .*/Listen ${PORT}/" /etc/apache2/ports.conf
-sed -ri "s/<VirtualHost \*:[0-9]+>/<VirtualHost *:${PORT}>/" /etc/apache2/sites-available/000-default.conf
-echo "ServerName localhost" > /etc/apache2/conf-available/servername.conf
+# Writes are best-effort: on Hugging Face Spaces the container runs as
+# UID 1000 and cannot edit Apache's own config files. In that case Apache is
+# started on the port baked into the image (sed at build time) and
+# Apache's APACHE_RUN_USER/APACHE_RUN_GROUP carry the unprivileged user.
+sed -ri "s/^Listen .*/Listen ${PORT}/" /etc/apache2/ports.conf 2>/dev/null || true
+sed -ri "s/<VirtualHost \*:[0-9]+>/<VirtualHost *:${PORT}>/" /etc/apache2/sites-available/000-default.conf 2>/dev/null || true
+echo "ServerName localhost" > /etc/apache2/conf-available/servername.conf 2>/dev/null || true
 a2enconf servername >/dev/null 2>&1 || true
 
 # --- 2. Writable storage ---------------------------------------------------
@@ -31,7 +35,9 @@ mkdir -p \
     storage/framework/views \
     storage/logs \
     bootstrap/cache
-chown -R www-data:www-data storage bootstrap/cache
+# Best-effort: as UID 1000 the chown fails but the directories already
+# belong to the app user, and the chmod keeps them writable by the web user.
+chown -R www-data:www-data storage bootstrap/cache 2>/dev/null || true
 chmod -R ug+rwX storage bootstrap/cache
 
 # Public symlink for candidate photos / party logos (safe to re-run).
@@ -62,9 +68,10 @@ fi
 
 # --- 4. Production caches --------------------------------------------------
 # Cleared first so a stale cache from a previous release cannot survive.
+# route:cache is deliberately skipped: routes/web.php registers closure
+# routes, which cannot be serialized and would crash the container.
 php artisan config:clear >/dev/null 2>&1 || true
 php artisan config:cache
-php artisan route:cache
 php artisan view:cache
 php artisan event:cache
 

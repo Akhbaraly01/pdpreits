@@ -19,7 +19,6 @@ class PartySeeder extends Seeder
             ['name' => 'Young Progressives Party', 'acronym' => 'YPP', 'color' => '#2563eb', 'founded_year' => 2017],
             ['name' => 'All Progressives Grand Alliance', 'acronym' => 'APGA', 'color' => '#15803d', 'founded_year' => 2002],
             ['name' => 'Accord', 'acronym' => 'A', 'color' => '#9333ea', 'founded_year' => 2006],
-            ['name' => 'Peoples Redemption Party', 'acronym' => 'PRP', 'color' => '#dc2626', 'founded_year' => 1978],
             ['name' => 'Action Alliance', 'acronym' => 'AA', 'color' => '#475569', 'founded_year' => 2005],
             ['name' => 'African Action Congress', 'acronym' => 'AAC', 'color' => '#0f766e', 'founded_year' => 2018],
             ['name' => 'Action Democratic Party', 'acronym' => 'ADP', 'color' => '#64748b', 'founded_year' => 2017],

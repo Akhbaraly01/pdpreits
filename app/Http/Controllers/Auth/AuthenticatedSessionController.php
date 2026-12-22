@@ -51,9 +51,10 @@ class AuthenticatedSessionController extends Controller
 
         AuditLogger::record('auth.login', $user);
 
-        $destination = $user->canAccessSituationRoom()
-            ? route('situation-room')
-            : route('home');
+        // One landing source of truth per role (WorkspaceResolver):
+        // state heads land on States, agents on the submission form,
+        // everyone else in the console on the dashboard.
+        $destination = app(\App\Support\WorkspaceResolver::class)->landingPathForUser($user);
 
         return redirect()
             ->intended($destination)

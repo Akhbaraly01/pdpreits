@@ -9,19 +9,21 @@ return [
     | System identity
     |--------------------------------------------------------------------------
     |
-    | The platform is deployed by the Peoples Redemption Party (PRP) as an
-    | independent election intelligence system. Branding is centralised here
-    | so every surface (public site, console, mail) stays consistent.
+    | The platform is the APM Realtime Election Intelligence Tracking
+    | System. Party fields below identify the deploying party (Allied
+    | Peoples Movement, APM) for legal and disclosure surfaces. Branding
+    | is centralised here so every surface (public site, console, mail)
+    | stays consistent.
     |
     */
     'brand' => [
-        'name' => 'PRP Independent Election Intelligence System',
-        'short_name' => 'PRPIEIS',
-        'acronym' => 'PRPIEIS',
-        'party' => 'Peoples Redemption Party',
-        'party_acronym' => 'PRP',
-        'tagline' => 'Independent election intelligence for Nigeria',
-        'logo' => '/prp-logo.svg',
+        'name' => 'APM Realtime Election Intelligence Tracking System',
+        'short_name' => 'APM REITS',
+        'acronym' => 'APM REITS',
+        'party' => 'Allied Peoples Movement',
+        'party_acronym' => 'APM',
+        'tagline' => 'Realtime election intelligence tracking for Nigeria',
+        'logo' => '/apm-reits.svg',
     ],
 
     /*

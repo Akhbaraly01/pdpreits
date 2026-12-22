@@ -12,6 +12,21 @@ class AuditLog extends Model
 {
     public const UPDATED_AT = null;
 
+    /**
+     * Audit rows are append-only: once written they can never be edited
+     * or deleted through the application.
+     */
+    protected static function booted(): void
+    {
+        static::updating(function (): void {
+            throw new \RuntimeException('Audit logs are immutable and cannot be updated.');
+        });
+
+        static::deleting(function (): void {
+            throw new \RuntimeException('Audit logs are immutable and cannot be deleted.');
+        });
+    }
+
     protected function casts(): array
     {
         return [

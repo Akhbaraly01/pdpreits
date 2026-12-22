@@ -17,7 +17,8 @@ use Illuminate\Support\Str;
     'gps_latitude', 'gps_longitude', 'device_id', 'registered_voters',
     'accredited_voters', 'ballot_papers_issued', 'unused_ballot_papers',
     'spoiled_ballot_papers', 'total_used_ballot_papers', 'total_valid_votes',
-    'rejected_votes', 'presiding_officer_name', 'result_announced_at',
+    'rejected_votes', 'presiding_officer_name', 'presiding_officer_phone', 'agent_phone',
+    'result_announced_at',
     'notes', 'reported_at', 'data_source_id', 'is_demo',
 ])]
 class ResultSubmission extends Model

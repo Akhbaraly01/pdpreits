@@ -6,12 +6,23 @@ import { Button } from '@/components/ui/Button';
 import { AppLayout } from '@/layouts/AppLayout';
 import type { SharedProps } from '@/types';
 
+type VerificationChecks = Record<string, { passed: boolean; detail: string }> | null;
+
 type Review = {
     decision: string;
     decision_label: string | null;
     notes: string | null;
+    checks: VerificationChecks;
     reviewer: string | null;
     reviewed_at: string | null;
+};
+
+const checkLabels: Record<string, string> = {
+    completeness: 'Completeness',
+    arithmetic: 'Arithmetic',
+    turnout: 'Turnout plausibility',
+    evidence: 'Evidence attached',
+    cross_source: 'Cross-source consistency',
 };
 
 type Submission = {
@@ -24,6 +35,7 @@ type Submission = {
     status_label: string;
     reported_at: string | null;
     can_review: boolean;
+    checks: VerificationChecks;
     review: Review | null;
 };
 
@@ -257,6 +269,32 @@ export default function SituationRoomIndex({ stats, recentSubmissions, capabilit
                                                                     </p>
                                                                 </div>
                                                             </div>
+
+                                                            {submission.checks && (
+                                                                <div className="mt-4">
+                                                                    <p className="text-sm font-medium">
+                                                                        Computed verification checks
+                                                                    </p>
+                                                                    <ul className="mt-2 space-y-1.5">
+                                                                        {Object.entries(submission.checks).map(([key, check]) => (
+                                                                            <li key={key} className="flex items-start gap-2 text-sm">
+                                                                                {check.passed ? (
+                                                                                    <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-success" aria-hidden="true" />
+                                                                                ) : (
+                                                                                    <X className="mt-0.5 size-4 shrink-0 text-danger" aria-hidden="true" />
+                                                                                )}
+                                                                                <span>
+                                                                                    <strong className="font-semibold">{checkLabels[key] ?? key}:</strong>{' '}
+                                                                                    <span className="text-muted">{check.detail}</span>
+                                                                                </span>
+                                                                            </li>
+                                                                        ))}
+                                                                    </ul>
+                                                                    <p className="mt-2 text-xs text-muted">
+                                                                        Checks are computed from this submission — a failed check does not block your decision, but it is recorded with it.
+                                                                    </p>
+                                                                </div>
+                                                            )}
 
                                                             <label
                                                                 htmlFor={`review-note-${submission.id}`}

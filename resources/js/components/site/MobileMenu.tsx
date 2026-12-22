@@ -8,7 +8,8 @@ export function MobileMenu({ user }: { user: AuthUser | null }) {
     const [open, setOpen] = useState(false);
     const panelRef = useRef<HTMLDivElement>(null);
     const triggerRef = useRef<HTMLButtonElement>(null);
-    const { url } = usePage();
+    const { url, props } = usePage<SharedProps>();
+    const landing = props.workspace?.landing;
 
     useEffect(() => {
         setOpen(false);
@@ -163,6 +164,14 @@ export function MobileMenu({ user }: { user: AuthUser | null }) {
                                     className="rounded-xl px-3 py-3 text-base font-medium hover:bg-foreground/5"
                                 >
                                     Situation room
+                                </Link>
+                            )}
+                            {user && landing && landing !== '/' && (
+                                <Link
+                                    href={landing}
+                                    className="rounded-xl px-3 py-3 text-base font-medium hover:bg-foreground/5"
+                                >
+                                    Console
                                 </Link>
                             )}
                         </nav>

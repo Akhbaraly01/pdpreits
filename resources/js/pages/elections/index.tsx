@@ -264,12 +264,12 @@ export default function ElectionsIndex({ elections, filter, type_filter, total, 
                         ))}
                     </nav>
 
-                    <label className="flex items-center gap-2 text-sm">
-                        <span className="text-muted">Level</span>
+                    <label className="flex min-w-0 items-center gap-2 text-sm">
+                        <span className="shrink-0 text-muted">Level</span>
                         <select
                             value={type_filter}
                             onChange={(event) => applyFilters({ status: filter, type: event.target.value })}
-                            className="glass-card rounded-3xl px-3 py-2 text-sm text-foreground outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/25"
+                            className="glass-card min-w-0 max-w-full flex-1 rounded-3xl px-3 py-2 text-sm text-foreground outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/25 sm:flex-none"
                         >
                             <option value="all">All election types</option>
                             {types.map((type) => (

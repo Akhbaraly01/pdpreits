@@ -14,6 +14,7 @@ use App\Models\PollingUnit;
 use App\Models\PollingUnitResult;
 use App\Models\ResultSubmission;
 use App\Models\State;
+use App\Models\User;
 use App\Support\AgentScope;
 use App\Support\AuditLogger;
 use Illuminate\Http\RedirectResponse;
@@ -27,6 +28,35 @@ use Inertia\Response;
 
 class SubmitController extends Controller
 {
+    /**
+     * The signed-in officer's fixed jurisdiction, mirrored by the console
+     * so placed agents never choose a location by hand.
+     *
+     * @return array<string, mixed>
+     */
+    private function assignmentFor(?User $user): array
+    {
+        if ($user === null) {
+            return ['level' => null, 'locked' => false];
+        }
+
+        $level = AgentScope::levelFor($user);
+        $user->loadMissing(['state', 'lga', 'ward', 'pollingUnit']);
+
+        return [
+            'level' => $level,
+            'locked' => $level !== null && ! $user->hierarchy()->isNational(),
+            'state_name' => $user->state?->name,
+            'state_code' => $user->state?->code,
+            'lga_name' => $user->lga?->name,
+            'ward_name' => $user->ward?->name,
+            'polling_unit_id' => $user->pollingUnit?->id,
+            'polling_unit_name' => $user->pollingUnit?->name,
+            'polling_unit_code' => $user->pollingUnit?->code,
+            'registered_voters' => $user->pollingUnit?->registered_voters,
+        ];
+    }
+
     public function create(Request $request): Response
     {
         $elections = Election::query()
@@ -59,12 +89,24 @@ class SubmitController extends Controller
         return Inertia::render('submission/create', [
             'elections' => $elections,
             'states' => $states,
+            'assignment' => $this->assignmentFor($request->user()),
         ]);
     }
 
     public function store(StoreResultSubmissionRequest $request): RedirectResponse
     {
         $validated = $request->validated();
+
+        $user = $request->user();
+
+        // A field agent's jurisdiction is fixed by the administrator. Never
+        // trust a posted polling-unit code for a placed agent: derive it.
+        if (AgentScope::isAgentRole($user) && $user->polling_unit_id !== null) {
+            $assignedCode = PollingUnit::query()->whereKey($user->polling_unit_id)->value('code');
+            if ($assignedCode !== null) {
+                $validated['polling_unit_code'] = $assignedCode;
+            }
+        }
 
         $submission = DB::transaction(function () use ($validated, $request): ResultSubmission {
             $pollingUnit = PollingUnit::query()->where('code', $validated['polling_unit_code'])->firstOrFail();
@@ -126,7 +168,10 @@ class SubmitController extends Controller
             $spoiledBallotPapers = (int) $validated['spoiled_ballot_papers'];
             $rejectedVotes = (int) $validated['rejected_votes'];
             $totalUsedBallotPapers = $totalValid + $rejectedVotes + $spoiledBallotPapers;
-            $candidateAgents = $validated['candidate_agents'] ?? [];
+            $submissionAgentName = trim((string) ($validated['agent_name'] ?? ''));
+            if ($submissionAgentName === '') {
+                $submissionAgentName = $request->user()?->fullName() ?? 'Field agent';
+            }
 
             // An assigned field agent's signed EC8A is trusted end-to-end:
             // the result is auto-verified and counting begins immediately.
@@ -151,15 +196,17 @@ class SubmitController extends Controller
                 'total_valid_votes' => $totalValid,
                 'rejected_votes' => $rejectedVotes,
                 'presiding_officer_name' => trim((string) $validated['presiding_officer_name']),
+                'presiding_officer_phone' => $validated['presiding_officer_phone'] ?? null,
+                'agent_phone' => $validated['agent_phone'] ?? null,
                 'result_announced_at' => $validated['result_announced_at'] ?? null,
                 'notes' => $validated['notes'] ?? null,
                 'reported_at' => now(),
                 'is_demo' => false,
             ]);
 
-            // Create polling unit results for each candidate
+            // Create polling unit results for each candidate, stamped with
+            // the submitting agent's recorded name.
             foreach ($candidateVotes as $partyId => $votes) {
-                $agentName = $candidateAgents[$partyId] ?? null;
                 $candidate = $candidatesByParty->get((int) $partyId);
 
                 PollingUnitResult::query()->create([
@@ -171,7 +218,7 @@ class SubmitController extends Controller
                     'election_candidate_id' => $candidate?->id,
                     'submission_id' => $submission->id,
                     'votes' => (int) $votes,
-                    'agent_name' => is_string($agentName) && trim($agentName) !== '' ? trim($agentName) : null,
+                    'agent_name' => $submissionAgentName,
                     'verification_status' => $autoVerified ? 'verified' : 'pending',
                     'reported_at' => now(),
                     'is_demo' => false,
@@ -305,6 +352,17 @@ class SubmitController extends Controller
 
     public function show(Request $request, ResultSubmission $submission): Response
     {
+        // Only the submitter or an officer whose placement covers this
+        // submission may view it (national roles see everything).
+        $user = $request->user();
+        if ($submission->submitted_by !== $user->id) {
+            $visible = AgentScope::scopeSubmissions(
+                ResultSubmission::query()->whereKey($submission->id),
+                $user
+            )->exists();
+            abort_unless($visible, 403, 'This submission is outside your assigned area.');
+        }
+
         $submission->load(['election', 'pollingUnit.ward.lga.state', 'submitter', 'results.party', 'reviews.reviewer', 'evidenceFiles.uploader']);
 
         $stateId = $submission->pollingUnit?->ward?->lga?->state_id;
@@ -357,6 +415,8 @@ class SubmitController extends Controller
                 'total_valid_votes' => $submission->total_valid_votes,
                 'rejected_votes' => $submission->rejected_votes,
                 'presiding_officer_name' => $submission->presiding_officer_name,
+                'presiding_officer_phone' => $submission->presiding_officer_phone,
+                'agent_phone' => $submission->agent_phone,
                 'result_announced_at' => $submission->result_announced_at?->toIso8601String(),
                 'gps_latitude' => $submission->gps_latitude,
                 'gps_longitude' => $submission->gps_longitude,
@@ -384,7 +444,9 @@ class SubmitController extends Controller
                 'is_public' => $f->is_public,
                 'uploader' => $f->uploader?->name,
             ]),
-            'can_edit' => $submission->status === SubmissionStatus::Pending,
+            'can_edit' => $submission->status === SubmissionStatus::Pending
+                && ($request->user()?->hasPermission(\App\Enums\Permission::SubmissionsManage) ?? false),
+            'can_manage' => $request->user()?->hasPermission(\App\Enums\Permission::SubmissionsManage) ?? false,
             'can_verify' => $request->user()?->canVerify() ?? false,
         ]);
     }
@@ -416,18 +478,45 @@ class SubmitController extends Controller
 
     public function destroy(Request $request, ResultSubmission $submission): RedirectResponse
     {
-        if ($submission->submitted_by !== $request->user()->id) {
-            return back()->with('error', 'You do not have permission to delete this submission.');
-        }
+        // Reports are immutable for their submitters: only super/main
+        // admins may delete one (from the admin dashboard / record page),
+        // after which the assigned agent re-uploads it.
+        $user = $request->user();
+        abort_unless(
+            $user !== null && $user->hasPermission(\App\Enums\Permission::SubmissionsManage),
+            403,
+            'Only super/main administrators can delete reports.',
+        );
 
-        if (! in_array($submission->status->value, ['pending', 'rejected'], true)) {
-            return back()->with('error', 'You cannot delete a submission that is under review or verified.');
-        }
+        $reference = $submission->reference;
 
-        $submission->delete();
+        DB::transaction(function () use ($submission, $user, $reference): void {
+            foreach ($submission->evidenceFiles as $file) {
+                try {
+                    Storage::disk($file->disk)->delete($file->path);
+                } catch (\Throwable) {
+                    // Best effort: rows are removed below regardless.
+                }
+            }
+            $submission->evidenceFiles()->delete();
+            $submission->results()->delete();
+            $submission->delete();
+
+            AuditLogger::record(
+                'submission.deleted',
+                null,
+                ['reference' => $reference],
+                [
+                    'election_id' => $submission->election_id,
+                    'polling_unit_id' => $submission->polling_unit_id,
+                    'submitted_by' => $submission->submitted_by,
+                ],
+                $user->id,
+            );
+        });
 
         return redirect()
             ->route('submission.index')
-            ->with('success', "Submission {$submission->reference} deleted successfully.");
+            ->with('success', "Submission {$reference} deleted. The assigned agent can now re-upload it.");
     }
 }

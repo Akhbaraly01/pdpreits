@@ -9,7 +9,9 @@ use App\Models\DiscrepancyReport;
 use App\Models\Election;
 use App\Models\PollingUnit;
 use App\Models\State;
+use App\Support\AgentScope;
 use App\Support\AuditLogger;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -86,6 +88,8 @@ class DiscrepancyReportController extends Controller
 
     public function show(Request $request, DiscrepancyReport $report): Response
     {
+        $this->assertCanAccessReport($request, $report);
+
         $report->load([
             'election', 'pollingUnit.ward.lga.state', 'reportedBy', 'reviewer',
         ]);
@@ -122,7 +126,7 @@ class DiscrepancyReportController extends Controller
                 'resolution' => $report->resolution,
                 'resolution_label' => $report->resolution?->label(),
                 'created_at' => $report->created_at->toIso8601String(),
-                'can_review' => (bool) ($user?->canVerify() || $user?->isAdmin()),
+                'can_review' => (bool) (($user?->canVerify() || $user?->isAdmin()) && $report->reported_by !== $user?->id),
                 'can_delete' => (bool) $user?->canManageUsers(),
             ],
         ]);
@@ -130,7 +134,7 @@ class DiscrepancyReportController extends Controller
 
     public function index(Request $request): Response
     {
-        $query = DiscrepancyReport::query()
+        $query = $this->scopeReports(DiscrepancyReport::query(), $request)
             ->with(['election', 'pollingUnit', 'reportedBy', 'reviewer'])
             ->latest('created_at');
 
@@ -190,6 +194,9 @@ class DiscrepancyReportController extends Controller
 
     public function update(UpdateDiscrepancyReportRequest $request, DiscrepancyReport $report): RedirectResponse
     {
+        $this->assertCanAccessReport($request, $report);
+        abort_if($report->reported_by === $request->user()?->id, 403, 'You cannot review your own discrepancy report.');
+
         $validated = $request->validated();
 
         $oldValues = [
@@ -242,5 +249,47 @@ class DiscrepancyReportController extends Controller
         );
 
         return back()->with('success', "Discrepancy report {$reportName} deleted successfully.");
+    }
+
+    /**
+     * Reports visible to the signed-in user: their own reports, plus every
+     * report inside their placement. National roles and legacy unplaced
+     * non-agent read-only accounts (e.g. viewers) see everything, matching
+     * AgentScope::scopeSubmissions; placed officers are area-scoped and
+     * unplaced field agents fail closed to their own reports.
+     */
+    private function scopeReports(Builder $query, Request $request): Builder
+    {
+        $user = $request->user();
+        if ($user === null || $user->hierarchy()->isNational()) {
+            return $query;
+        }
+
+        if (AgentScope::levelFor($user) === null && ! AgentScope::isAgentRole($user)) {
+            return $query;
+        }
+
+        return $query->where(function (Builder $q) use ($user): void {
+            $q->where('reported_by', $user->id);
+
+            match (AgentScope::levelFor($user)) {
+                'polling_unit' => $q->orWhere('polling_unit_id', $user->polling_unit_id),
+                'ward' => $q->orWhere('ward_id', $user->ward_id),
+                'lga' => $q->orWhere('lga_id', $user->lga_id),
+                'state' => $q->orWhere('state_id', $user->state_id),
+                default => null,
+            };
+        });
+    }
+
+    private function assertCanAccessReport(Request $request, DiscrepancyReport $report): void
+    {
+        $user = $request->user();
+        abort_unless(
+            $user !== null && ($report->reported_by === $user->id
+                || $this->scopeReports(DiscrepancyReport::query()->whereKey($report->id), $request)->exists()),
+            403,
+            'This discrepancy report is outside your assigned area.',
+        );
     }
 }

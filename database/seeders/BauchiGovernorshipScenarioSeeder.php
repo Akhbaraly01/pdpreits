@@ -8,6 +8,7 @@ use App\Enums\VerificationStatus;
 use App\Models\DataSource;
 use App\Models\Election;
 use App\Models\ElectionCandidate;
+use App\Models\Party;
 use App\Models\PollingUnit;
 use App\Models\PollingUnitResult;
 use App\Models\ResultSubmission;
@@ -27,7 +28,7 @@ class BauchiGovernorshipScenarioSeeder extends Seeder
 
     private const CHUNK = 1000;
 
-    private const PRP_ACRONYM = 'PRP';
+    private const APM_ACRONYM = 'APM';
 
     public function run(): void
     {
@@ -62,12 +63,15 @@ class BauchiGovernorshipScenarioSeeder extends Seeder
             throw new RuntimeException('The Bauchi governorship election needs at least two candidates.');
         }
 
-        $prpIndex = $candidates->search(
-            fn ($candidate) => $candidate->party?->acronym === self::PRP_ACRONYM,
-        );
+        // Boost by stable party_id, not by acronym relation or position,
+        // so candidate re-ordering can never hand the majority to another party.
+        $apmPartyId = Party::query()->where('acronym', self::APM_ACRONYM)->value('id');
+        $apmIndex = $apmPartyId !== null
+            ? $candidates->search(fn ($candidate) => (int) $candidate->party_id === (int) $apmPartyId)
+            : false;
 
-        if ($prpIndex === false) {
-            throw new RuntimeException('The Bauchi governorship election has no PRP candidate.');
+        if ($apmIndex === false) {
+            throw new RuntimeException('The Bauchi governorship election has no APM candidate.');
         }
 
         $units = PollingUnit::query()
@@ -116,14 +120,14 @@ class BauchiGovernorshipScenarioSeeder extends Seeder
             return;
         }
 
-        DB::transaction(function () use ($election, $units, $candidates, $prpIndex, $sourceId): void {
+            DB::transaction(function () use ($election, $units, $candidates, $apmIndex, $sourceId): void {
             $this->clearDemoRows($election->id);
 
             [$submitted, $results] = $this->seedUnits(
                 $election,
                 $units,
                 $candidates->values(),
-                $prpIndex,
+                $apmIndex,
                 $sourceId,
             );
 
@@ -146,7 +150,7 @@ class BauchiGovernorshipScenarioSeeder extends Seeder
         Election $election,
         $units,
         $candidates,
-        int $prpIndex,
+        int $apmIndex,
         int $sourceId,
     ): array {
         $now = now();
@@ -222,7 +226,7 @@ class BauchiGovernorshipScenarioSeeder extends Seeder
             $votes = $this->splitVotes(
                 $meta['valid'],
                 $candidateCount,
-                $prpIndex,
+                $apmIndex,
                 50 + ($meta['index'] % 5),
             );
 
@@ -291,23 +295,23 @@ class BauchiGovernorshipScenarioSeeder extends Seeder
     /**
      * @return array<int, int>
      */
-    private function splitVotes(int $total, int $count, int $prpIndex, int $prpPercent): array
+    private function splitVotes(int $total, int $count, int $apmIndex, int $apmPercent): array
     {
         if ($count === 0) {
             return [];
         }
 
         $votes = array_fill(0, $count, 0);
-        $prpShare = (int) floor($total * $prpPercent / 100);
+        $apmShare = (int) floor($total * $apmPercent / 100);
 
         if ($total > 0) {
-            // Guarantee a strict PRP majority even in very small polling units.
-            $prpShare = max($prpShare, intdiv($total, 2) + 1);
+            // Guarantee a strict APM majority even in very small polling units.
+            $apmShare = max($apmShare, intdiv($total, 2) + 1);
         }
 
-        $prpShare = min($total, $prpShare);
-        $votes[$prpIndex] = $prpShare;
-        $remaining = $total - $prpShare;
+        $apmShare = min($total, $apmShare);
+        $votes[$apmIndex] = $apmShare;
+        $remaining = $total - $apmShare;
 
         $others = $count - 1;
         if ($others > 0) {
@@ -316,7 +320,7 @@ class BauchiGovernorshipScenarioSeeder extends Seeder
             $offset = 0;
 
             for ($i = 0; $i < $count; $i++) {
-                if ($i === $prpIndex) {
+                if ($i === $apmIndex) {
                     continue;
                 }
 

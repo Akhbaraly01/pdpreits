@@ -15,50 +15,50 @@ export function Footer() {
                     </p>
                 </div>
                 <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
-                    <Link href="/" className="text-muted transition hover:text-foreground">
+                    <Link href="/" className="inline-block py-1.5 text-muted transition hover:text-foreground">
                         Home
                     </Link>
-                    <Link href="/elections" className="text-muted transition hover:text-foreground">
+                    <Link href="/elections" className="inline-block py-1.5 text-muted transition hover:text-foreground">
                         Elections
                     </Link>
-                    <Link href="/volunteer" className="text-muted transition hover:text-foreground">
+                    <Link href="/volunteer" className="inline-block py-1.5 text-muted transition hover:text-foreground">
                         Volunteer
                     </Link>
-                    <Link href="/faq" className="text-muted transition hover:text-foreground">
+                    <Link href="/faq" className="inline-block py-1.5 text-muted transition hover:text-foreground">
                         FAQ
                     </Link>
-                    <Link href="/contact" className="text-muted transition hover:text-foreground">
+                    <Link href="/contact" className="inline-block py-1.5 text-muted transition hover:text-foreground">
                         Contact
                     </Link>
-                    <Link href="/coverage" className="text-muted transition hover:text-foreground">
+                    <Link href="/coverage" className="inline-block py-1.5 text-muted transition hover:text-foreground">
                         Coverage
                     </Link>
-                    <Link href="/privacy" className="text-muted transition hover:text-foreground">
+                    <Link href="/privacy" className="inline-block py-1.5 text-muted transition hover:text-foreground">
                         Privacy
                     </Link>
-                    <Link href="/terms" className="text-muted transition hover:text-foreground">
+                    <Link href="/terms" className="inline-block py-1.5 text-muted transition hover:text-foreground">
                         Terms
                     </Link>
                     {user ? (
                         user.can_access_situation_room ? (
-                            <Link href="/situation-room" className="text-muted transition hover:text-foreground">
+                            <Link href="/situation-room" className="inline-block py-1.5 text-muted transition hover:text-foreground">
                                 Situation room
                             </Link>
                         ) : (
                             <button
                                 type="button"
                                 onClick={() => router.post('/logout')}
-                                className="text-muted transition hover:text-foreground"
+                                className="inline-block py-1.5 text-muted transition hover:text-foreground"
                             >
                                 Sign out
                             </button>
                         )
                     ) : (
-                        <Link href="/login" className="text-muted transition hover:text-foreground">
+                        <Link href="/login" className="inline-block py-1.5 text-muted transition hover:text-foreground">
                             Sign in
                         </Link>
                     )}
-                    <a href={`mailto:${supportEmail}`} className="text-muted transition hover:text-foreground">
+                    <a href={`mailto:${supportEmail}`} className="inline-block py-1.5 text-muted transition hover:text-foreground">
                         Contact
                     </a>
                 </div>

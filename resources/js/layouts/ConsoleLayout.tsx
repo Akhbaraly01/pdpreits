@@ -1,8 +1,8 @@
 import { type ReactNode, useEffect, useState } from 'react';
 import { Link, router, usePage } from '@inertiajs/react';
-import { adminNavigation } from '@/config/consoleNavigation';
+import { adminNavigation, canViewAdminPath, matchesNavPath } from '@/config/consoleNavigation';
 import { ThemeToggle } from '@/components/site/ThemeToggle';
-import { PrpMark } from '@/components/site/Logo';
+import { BrandMark } from '@/components/site/Logo';
 import type { SharedProps, WorkspaceProps } from '@/types';
 import { FlashMessages } from '@/components/site/FlashMessages';
 import { WorkspaceSwitcher } from '@/components/workspace/WorkspaceSwitcher';
@@ -22,7 +22,6 @@ import {
 interface ConsoleLayoutProps {
     children: ReactNode;
     title?: string;
-    kind?: 'admin' | 'provider';
 }
 
 interface ConsoleAuth {
@@ -43,24 +42,20 @@ interface ConsoleAuth {
 /**
  * Shared console shell for election administration workspaces.
  *
- * Responsive sidebar, grouped navigation filtered by the user's effective
- * permissions and workspace.adminHrefs, geographic scope chip, profile
- * dropdown, workspace switcher, notification bell, and light/dark theme.
+ * Responsive sidebar whose entries come solely from the server-shared
+ * workspace.adminHrefs (which mirrors the route middleware exactly), so the
+ * sidebar contains precisely the pages the signed-in user can open —
+ * nothing extra, nothing missing. Geographic scope chip, profile dropdown,
+ * workspace switcher, notification bell, and light/dark theme included.
  * Access control is enforced server-side; nav visibility is UX only.
  */
-export default function ConsoleLayout({
-    children,
-    title,
-    kind = 'admin',
-}: ConsoleLayoutProps) {
+export default function ConsoleLayout({ children, title }: ConsoleLayoutProps) {
     const page = usePage<SharedProps>();
     const auth = page.props.auth?.user ?? page.props.auth;
     const workspace = page.props.workspace as WorkspaceProps | null | undefined;
     const user = auth as ConsoleAuth | null;
     const currentPath = page.url.split('?')[0];
-    const isAdminPath = kind === 'admin';
-    const hrefs = isAdminPath ? (workspace?.adminHrefs ?? null) : null;
-    const permissions = isAdminPath ? (user?.permissions ?? null) : null;
+    const hrefs = workspace?.adminHrefs ?? null;
 
     const [sidebarOpen, setSidebarOpen] = useState(false);
     const [profileOpen, setProfileOpen] = useState(false);
@@ -74,21 +69,18 @@ export default function ConsoleLayout({
         return () => document.removeEventListener('keydown', onKey);
     }, [profileOpen]);
 
-    // UX-only visibility: role hrefs AND optional per-entry permission.
-    const visibleNav = adminNavigation.filter((item) => {
-        if (hrefs !== null && !hrefs.includes(item.href)) return false;
-        if (!item.permission || permissions === null) return true;
-        return permissions.includes('*') || permissions.includes(item.permission);
-    });
-    const canViewCurrentPage =
-        !isAdminPath || canViewAdminPath(currentPath, hrefs);
+    // UX-only visibility: exactly the server-shared openable-page hrefs.
+    const visibleNav = adminNavigation.filter(
+        (item) => hrefs === null || hrefs.includes(item.href),
+    );
+    const canViewCurrentPage = canViewAdminPath(currentPath, hrefs);
 
     const groups: string[] = [];
     for (const item of visibleNav) {
         if (!groups.includes(item.group)) groups.push(item.group);
     }
 
-    const brandHref = kind === 'admin' ? '/admin/dashboard' : '/provider';
+    const brandHref = '/admin/dashboard';
     const homeHref = '/';
 
     const navList = (
@@ -143,13 +135,13 @@ export default function ConsoleLayout({
 
     const brandBlock = (
         <Link href={brandHref} className="flex min-w-0 items-center gap-2.5">
-            <PrpMark className="h-9 w-9 rounded-full ring-1 ring-black/5 dark:ring-white/10" />
+            <BrandMark className="h-9 w-9 rounded-full ring-1 ring-black/5 dark:ring-white/10" />
             <div className="min-w-0 leading-tight">
                 <span className="block truncate text-sm font-bold tracking-tight text-foreground">
-                    PRPIEIS
+                    {page.props.brand?.short_name ?? 'APM REITS'}
                 </span>
                 <span className="block truncate text-[10px] uppercase tracking-wider text-muted">
-                    Election Management
+                    Realtime Election Intelligence
                 </span>
             </div>
         </Link>
@@ -288,14 +280,16 @@ export default function ConsoleLayout({
                                         <User className="h-4 w-4" />
                                         Profile
                                     </Link>
-                                    <Link
-                                        href="/admin/settings"
-                                        className="flex items-center gap-2 px-4 py-2 text-sm text-foreground hover:bg-foreground/5"
-                                        onClick={() => setProfileOpen(false)}
-                                    >
-                                        <Settings className="h-4 w-4" />
-                                        Settings
-                                    </Link>
+                                    {(hrefs === null || hrefs.includes('/admin/settings')) && (
+                                        <Link
+                                            href="/admin/settings"
+                                            className="flex items-center gap-2 px-4 py-2 text-sm text-foreground hover:bg-foreground/5"
+                                            onClick={() => setProfileOpen(false)}
+                                        >
+                                            <Settings className="h-4 w-4" />
+                                            Settings
+                                        </Link>
+                                    )}
                                     <button
                                         type="button"
                                         onClick={() => {
@@ -344,24 +338,4 @@ export default function ConsoleLayout({
             <FlashMessages />
         </div>
     );
-}
-
-/**
- * UX-only check for the console's "Access denied" fallback.
- */
-function canViewAdminPath(currentPath: string, hrefs: string[] | null): boolean {
-    // Shared account pages rendered inside the console shell are not
-    // /admin/* routes, so they never appear in workspace.adminHrefs.
-    if (currentPath === '/profile') return true;
-    if (hrefs === null) return true;
-    return hrefs.some((href) => matchesNavPath(href, currentPath));
-}
-
-/**
- * True when currentPath is the nav href itself or a detail page beneath it.
- */
-function matchesNavPath(href: string, currentPath: string): boolean {
-    if (href === currentPath) return true;
-    const base = href.endsWith('/') ? href.slice(0, -1) : href;
-    return currentPath.startsWith(`${base}/`);
 }

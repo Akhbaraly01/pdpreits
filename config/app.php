@@ -13,7 +13,7 @@ return [
     |
     */
 
-    'name' => env('APP_NAME', 'PRP Independent Election Intelligence System'),
+    'name' => env('APP_NAME', 'APM Realtime Election Intelligence Tracking System'),
 
     /*
     |--------------------------------------------------------------------------

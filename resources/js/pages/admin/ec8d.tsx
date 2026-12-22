@@ -1,8 +1,10 @@
 import { Head, router, usePage } from '@inertiajs/react';
 import AdminLayout from '@/layouts/AdminLayout';
+import { Ec8RecentUploads } from '@/components/admin/ec8/Ec8RecentUploads';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { Badge } from '@/components/ui/Badge';
+import SearchSelect from '@/components/ui/SearchSelect';
 import { Ec8AssignmentNotice, type Ec8Assignment } from '@/components/admin/ec8/Ec8AssignmentNotice';
 import { Ec8TallyFields, appendTally, emptyTally, tallyIsValid, type BallotOption } from '@/components/admin/ec8/Ec8TallyFields';
 import { Upload, Map } from 'lucide-react';
@@ -23,9 +25,6 @@ const EC8_LABEL = 'EC8D — State Summary';
 const EC8_PERMISSION = 'state_summary.state_summary.upload_ec8d';
 const MAX_FILE_BYTES = 10 * 1024 * 1024;
 const ALLOWED_TYPES = ['application/pdf', 'image/jpeg', 'image/png', 'image/webp'];
-
-const SELECT_CLASS =
-    'h-11 w-full rounded-full border border-border bg-input/80 px-3 text-sm text-foreground shadow-sm outline-none backdrop-blur-md focus:border-primary focus:ring-2 focus:ring-primary/25 disabled:opacity-60';
 
 export default function AdminEc8d({ elections, states, assignment, ballotOptions = {} }: Props) {
     const { props } = usePage<SharedProps>();
@@ -152,24 +151,30 @@ export default function AdminEc8d({ elections, states, assignment, ballotOptions
                     <div className="space-y-4">
                         <div>
                             <label className="mb-1 block text-sm font-medium" htmlFor="ec8d-election">Election</label>
-                            <select id="ec8d-election" value={electionId} onChange={(e) => setElectionId(e.target.value)} className={SELECT_CLASS} disabled={uploading}>
-                                <option value="">Select election</option>
-                                {elections.map((el) => (
-                                    <option key={el.id} value={String(el.id)}>{el.name}</option>
-                                ))}
-                            </select>
+                            <SearchSelect
+                                id="ec8d-election"
+                                value={electionId || null}
+                                onChange={(value) => setElectionId(value ?? '')}
+                                options={elections.map((el) => ({ value: String(el.id), label: el.name }))}
+                                placeholder="Select election"
+                                searchPlaceholder="Search elections…"
+                                disabled={uploading}
+                            />
                         </div>
 
                         <div>
                             <label className="mb-1 block text-sm font-medium" htmlFor="ec8d-state">
                                 State {lockState && <Badge tone="neutral" size="sm" className="ml-1">Assigned</Badge>}
                             </label>
-                            <select id="ec8d-state" value={stateId} onChange={(e) => setStateId(e.target.value)} className={SELECT_CLASS} disabled={uploading || lockState}>
-                                <option value="">Select state</option>
-                                {states.map((s) => (
-                                    <option key={s.id} value={String(s.id)}>{s.name} ({s.code})</option>
-                                ))}
-                            </select>
+                            <SearchSelect
+                                id="ec8d-state"
+                                value={stateId || null}
+                                onChange={(value) => setStateId(value ?? '')}
+                                options={states.map((s) => ({ value: String(s.id), label: `${s.name} (${s.code})` }))}
+                                placeholder="Select state"
+                                searchPlaceholder="Search states…"
+                                disabled={uploading || lockState}
+                            />
                         </div>
 
                         <div className="grid gap-3 sm:grid-cols-2">
@@ -224,6 +229,7 @@ export default function AdminEc8d({ elections, states, assignment, ballotOptions
                     </div>
                 </form>
             </div>
+            <Ec8RecentUploads type="EC8D" />
         </AdminLayout>
     );
 }

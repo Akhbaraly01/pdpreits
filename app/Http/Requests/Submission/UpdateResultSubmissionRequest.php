@@ -18,7 +18,10 @@ class UpdateResultSubmissionRequest extends FormRequest
             return false;
         }
 
-        return $submission->submitted_by === $user->id;
+        // Reports are immutable for their submitters: only super/main
+        // admins holding submissions.manage may edit a report (agents
+        // re-upload after an admin removes a faulty report).
+        return $user->hasPermission(\App\Enums\Permission::SubmissionsManage);
     }
 
     /**
@@ -35,6 +38,8 @@ class UpdateResultSubmissionRequest extends FormRequest
             'total_valid_votes' => ['sometimes', 'nullable', 'integer', 'min:0'],
             'rejected_votes' => ['sometimes', 'nullable', 'integer', 'min:0'],
             'presiding_officer_name' => ['sometimes', 'nullable', 'string', 'max:160'],
+            'agent_phone' => ['sometimes', 'nullable', 'string', 'max:32'],
+            'presiding_officer_phone' => ['sometimes', 'nullable', 'string', 'max:32'],
             'result_announced_at' => ['sometimes', 'nullable', 'date'],
             'notes' => ['sometimes', 'nullable', 'string', 'max:2000'],
             'gps_latitude' => ['sometimes', 'nullable', 'numeric', 'between:-90,90'],

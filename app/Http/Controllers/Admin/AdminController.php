@@ -27,10 +27,13 @@ use App\Support\AgentScope;
 use App\Support\AuditLogger;
 use App\Support\HierarchyScope;
 use App\Support\RoleAssignmentService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -205,7 +208,7 @@ class AdminController extends Controller
 
     public function users(Request $request): Response
     {
-        $query = User::query()->with('party');
+        $query = User::query()->with(['party', 'state', 'lga', 'ward', 'pollingUnit']);
 
         if ($request->filled('search')) {
             $search = $request->input('search');
@@ -236,6 +239,11 @@ class AdminController extends Controller
             'party' => $u->party?->only(['id', 'name', 'acronym']),
             'party_id' => $u->party_id,
             'phone' => $u->phone,
+            'state_id' => $u->state_id,
+            'lga_id' => $u->lga_id,
+            'ward_id' => $u->ward_id,
+            'polling_unit_id' => $u->polling_unit_id,
+            'scope_label' => $u->scopeLabel(),
             'last_login_at' => $u->last_login_at?->toIso8601String(),
             'created_at' => $u->created_at->toIso8601String(),
         ]);
@@ -259,6 +267,8 @@ class AdminController extends Controller
                 ['value' => 'active', 'label' => 'Active'],
                 ['value' => 'suspended', 'label' => 'Suspended'],
             ],
+            'states' => State::query()->orderBy('name')->get(['id', 'name', 'code'])->all(),
+            'lgas' => Lga::query()->orderBy('name')->get(['id', 'name', 'code', 'state_id'])->all(),
             'filters' => [
                 'search' => $request->input('search', ''),
                 'role' => $request->input('role', ''),
@@ -277,6 +287,10 @@ class AdminController extends Controller
             'status' => ['required', Rule::in(array_column(UserStatus::cases(), 'value'))],
             'party_id' => ['nullable', 'exists:parties,id'],
             'phone' => ['nullable', 'string', 'max:32'],
+            'state_id' => ['nullable', 'exists:states,id'],
+            'lga_id' => ['nullable', 'exists:lgas,id'],
+            'ward_id' => ['nullable', 'exists:wards,id'],
+            'polling_unit_id' => ['nullable', 'exists:polling_units,id'],
         ]);
 
         abort_if(
@@ -291,6 +305,9 @@ class AdminController extends Controller
             'Only a super admin can create a super admin account.',
         );
 
+        $placement = $this->placementFromRequest($request);
+        $this->assertPlacementConsistent($placement, $request->input('role'));
+
         $user = User::create([
             'name' => $request->input('name'),
             'email' => $request->input('email'),
@@ -299,13 +316,14 @@ class AdminController extends Controller
             'status' => $request->input('status'),
             'party_id' => $request->input('party_id'),
             'phone' => $request->input('phone'),
+            ...$placement,
         ]);
 
         AuditLogger::record(
             'admin.user_created',
             $user,
             null,
-            ['name' => $user->name, 'email' => $user->email, 'role' => $user->role->value],
+            ['name' => $user->name, 'email' => $user->email, 'role' => $user->role->value, ...$placement],
             $request->user()->id,
         );
 
@@ -322,6 +340,10 @@ class AdminController extends Controller
             'status' => ['required', Rule::in(array_column(UserStatus::cases(), 'value'))],
             'party_id' => ['nullable', 'exists:parties,id'],
             'phone' => ['nullable', 'string', 'max:32'],
+            'state_id' => ['nullable', 'exists:states,id'],
+            'lga_id' => ['nullable', 'exists:lgas,id'],
+            'ward_id' => ['nullable', 'exists:wards,id'],
+            'polling_unit_id' => ['nullable', 'exists:polling_units,id'],
         ]);
 
         abort_if(
@@ -334,12 +356,19 @@ class AdminController extends Controller
             return back()->with('error', 'You cannot suspend your own account.');
         }
 
+        $placement = $this->placementFromRequest($request, $user);
+        $this->assertPlacementConsistent($placement, $request->input('role'));
+
         $oldValues = [
             'name' => $user->name,
             'email' => $user->email,
             'role' => $user->role->value,
             'status' => $user->status->value,
             'party_id' => $user->party_id,
+            'state_id' => $user->state_id,
+            'lga_id' => $user->lga_id,
+            'ward_id' => $user->ward_id,
+            'polling_unit_id' => $user->polling_unit_id,
         ];
 
         $attributes = [
@@ -348,6 +377,7 @@ class AdminController extends Controller
             'status' => $request->input('status'),
             'party_id' => $request->input('party_id'),
             'phone' => $request->input('phone'),
+            ...$placement,
         ];
 
         $passwordReset = $request->filled('password');
@@ -377,6 +407,7 @@ class AdminController extends Controller
                 'role' => $user->role->value,
                 'status' => $user->status->value,
                 'password_reset' => $passwordReset,
+                ...$placement,
             ],
             $request->user()->id,
         );
@@ -953,8 +984,18 @@ class AdminController extends Controller
 
     public function states(Request $request): Response
     {
+        $user = $request->user();
+
+        $statesQuery = \App\Models\State::query();
+
+        if (! AgentScope::isNational($user) && $user->state_id !== null) {
+            $statesQuery->whereKey($user->state_id);
+        } elseif (! AgentScope::isNational($user) && AgentScope::levelFor($user) === null && AgentScope::isAgentRole($user)) {
+            $statesQuery->whereRaw('1 = 0');
+        }
+
         return Inertia::render('admin/states', [
-            'states' => \App\Models\State::query()
+            'states' => $statesQuery
                 ->withCount(['lgas', 'wards'])
                 ->withSum('wards', 'registered_voters')
                 ->addSelect([
@@ -980,19 +1021,46 @@ class AdminController extends Controller
 
     public function lgas(Request $request): Response
     {
+        $user = $request->user();
+        $this->abortIfStateFilterOutOfScope($user, $request->input('state_id'));
+        $this->abortIfLgaFilterOutOfScope($user, $request->input('lga_id'));
+
+        $query = \App\Models\Lga::query()
+            ->with('state')
+            ->withCount(['wards', 'pollingUnits'])
+            ->orderBy('name');
+
+        if ($request->filled('state_id')) {
+            $query->where('state_id', $request->input('state_id'));
+        }
+
+        if (! AgentScope::isNational($user)) {
+            if ($user->lga_id !== null) {
+                $query->whereKey($user->lga_id);
+            } elseif ($user->state_id !== null) {
+                $query->where('state_id', $user->state_id);
+            } elseif (AgentScope::isAgentRole($user)) {
+                $query->whereRaw('1 = 0');
+            }
+        }
+
+        $stateOptions = State::query()->orderBy('name');
+        if (! AgentScope::isNational($user) && $user->state_id !== null) {
+            $stateOptions->whereKey($user->state_id);
+        }
+
         return Inertia::render('admin/lgas', [
-            'lgas' => \App\Models\Lga::query()
-                ->with('state')
-                ->withCount(['wards', 'pollingUnits'])
-                ->orderBy('name')
+            'lgas' => $query
                 ->paginate(50)
                 ->through(fn ($l) => [
                     'id' => $l->id,
                     'name' => $l->name,
+                    'code' => $l->code ?? null,
                     'state' => $l->state?->only(['id', 'name']),
                     'wards_count' => $l->wards_count,
                     'polling_units_count' => $l->polling_units_count,
                 ]),
+            'states' => $stateOptions->get(['id', 'name'])->all(),
         ]);
     }
 
@@ -1170,10 +1238,34 @@ class AdminController extends Controller
 
     public function geography(Request $request): Response
     {
+        $user = $request->user();
+
+        $statesQuery = \App\Models\State::query()
+            ->withCount('lgas')
+            ->orderBy('name');
+        $lgasQuery = \App\Models\Lga::query()
+            ->with('state')
+            ->withCount(['wards', 'pollingUnits'])
+            ->orderBy('name');
+
+        if (! AgentScope::isNational($user)) {
+            if ($user->state_id !== null) {
+                $statesQuery->whereKey($user->state_id);
+            } else {
+                $statesQuery->whereRaw('1 = 0');
+            }
+
+            if ($user->lga_id !== null) {
+                $lgasQuery->whereKey($user->lga_id);
+            } elseif ($user->state_id !== null) {
+                $lgasQuery->where('state_id', $user->state_id);
+            } else {
+                $lgasQuery->whereRaw('1 = 0');
+            }
+        }
+
         return Inertia::render('admin/geography', [
-            'states' => \App\Models\State::query()
-                ->withCount('lgas')
-                ->orderBy('name')
+            'states' => $statesQuery
                 ->get()
                 ->map(fn ($s) => [
                     'id' => $s->id,
@@ -1181,10 +1273,7 @@ class AdminController extends Controller
                     'code' => $s->code,
                     'lgas_count' => $s->lgas_count,
                 ]),
-            'lgas' => \App\Models\Lga::query()
-                ->with('state')
-                ->withCount(['wards', 'pollingUnits'])
-                ->orderBy('name')
+            'lgas' => $lgasQuery
                 ->paginate(50)
                 ->through(fn ($l) => [
                     'id' => $l->id,
@@ -1199,6 +1288,93 @@ class AdminController extends Controller
     // ========================================================================
     // EC8 Collation Upload Pages
     // ========================================================================
+
+    /**
+     * Recent EC8 uploads visible to the signed-in officer, with proof links.
+     */
+    public function ec8Forms(Request $request): JsonResponse
+    {
+        $user = $request->user();
+        $type = strtoupper((string) $request->query('type', 'EC8A'));
+
+        $query = CollationForm::query()
+            ->with(['election:id,name', 'uploader:id,first_name,middle_name,surname,name'])
+            ->where('ec8_type', $type);
+
+        if (! AgentScope::isNational($user) && $user->state_id === null && $user->lga_id === null
+            && $user->ward_id === null && $user->polling_unit_id === null) {
+            $query->whereRaw('1 = 0');
+        }
+
+        if ($user->state_id !== null) {
+            $query->where('state_id', $user->state_id);
+        }
+        if ($user->lga_id !== null) {
+            $query->where('lga_id', $user->lga_id);
+        }
+        if ($user->ward_id !== null) {
+            $query->where('ward_id', $user->ward_id);
+        }
+        if ($user->polling_unit_id !== null) {
+            $query->where('polling_unit_id', $user->polling_unit_id);
+        }
+
+        $rows = $query->latest('created_at')->limit(10)->get()->map(fn (CollationForm $form) => [
+            'id' => $form->id,
+            'ec8_type' => $form->ec8_type,
+            'election' => $form->election?->name,
+            'scope_name' => $form->scope_name,
+            'level' => $form->level,
+            'original_name' => $form->original_name,
+            'sha256' => $form->sha256,
+            'size_bytes' => $form->size_bytes,
+            'created_at' => $form->created_at?->toIso8601String(),
+            'uploader' => $form->uploader?->fullName(),
+            'proof_url' => $form->disk === 'public' ? Storage::disk('public')->url($form->file_path) : null,
+        ]);
+
+        return response()->json([
+            'data' => $rows,
+            'can_manage' => $user->hasPermission(\App\Enums\Permission::SubmissionsManage),
+        ]);
+    }
+
+    /**
+     * Remove a collation form (super/main admins only, enforced by route
+     * middleware). The assigned agent then re-uploads it.
+     */
+    public function destroyEc8Form(Request $request, CollationForm $collationForm): \Illuminate\Http\RedirectResponse|JsonResponse
+    {
+        $formId = $collationForm->id;
+        $meta = [
+            'ec8_type' => $collationForm->ec8_type,
+            'election_id' => $collationForm->election_id,
+            'scope_name' => $collationForm->scope_name,
+            'uploaded_by' => $collationForm->uploaded_by,
+        ];
+
+        try {
+            Storage::disk($collationForm->disk)->delete($collationForm->file_path);
+        } catch (\Throwable) {
+            // Best effort: the form row is removed regardless.
+        }
+
+        $collationForm->delete();
+
+        \App\Support\AuditLogger::record(
+            'ec8_form.deleted',
+            null,
+            $meta,
+            ['deleted' => true],
+            $request->user()?->id,
+        );
+
+        if ($request->expectsJson()) {
+            return response()->json(['data' => ['id' => $formId, 'deleted' => true]]);
+        }
+
+        return back()->with('success', "EC8 form removed. The assigned agent can now re-upload it.");
+    }
 
     private function ec8Assignment(User $user): array
     {
@@ -1277,9 +1453,10 @@ class AdminController extends Controller
             'total_valid_votes' => 'required|integer|min:0|max:100000000',
             'candidate_votes' => 'required|array|min:1',
             'candidate_votes.*' => 'required|integer|min:0|max:100000000',
-            'candidate_agents' => 'nullable|array',
-            'candidate_agents.*' => 'nullable|string|max:160',
+            'agent_name' => 'nullable|string|max:160',
+            'agent_phone' => 'nullable|string|max:32',
             'presiding_officer_name' => 'nullable|string|max:160',
+            'presiding_officer_phone' => 'nullable|string|max:32',
             'result_announced_at' => 'nullable|date',
             'gps_latitude' => 'nullable|numeric|between:-90,90',
             'gps_longitude' => 'nullable|numeric|between:-180,180',
@@ -1350,8 +1527,11 @@ class AdminController extends Controller
             'rejected_votes' => (int) $request->input('rejected_votes'),
             'total_valid_votes' => $declared,
             'candidate_votes' => $candidateVotes,
-            'candidate_agents' => $request->input('candidate_agents') ?: null,
+            'candidate_agents' => null,
+            'agent_name' => ($request->input('agent_name') ?: null) ?? $request->user()?->fullName(),
+            'agent_phone' => $request->input('agent_phone') ?: null,
             'presiding_officer_name' => $request->input('presiding_officer_name') ?: null,
+            'presiding_officer_phone' => $request->input('presiding_officer_phone') ?: null,
             'result_announced_at' => $request->input('result_announced_at') ?: null,
             'gps_latitude' => $request->input('gps_latitude') !== null ? (float) $request->input('gps_latitude') : null,
             'gps_longitude' => $request->input('gps_longitude') !== null ? (float) $request->input('gps_longitude') : null,
@@ -1759,6 +1939,614 @@ class AdminController extends Controller
         ], $request->user()->id);
 
         return back()->with('success', 'EC8E National Collation uploaded successfully.');
+    }
+
+    public function storeState(Request $request)
+    {
+        $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'code' => ['required', 'string', 'max:10', 'unique:states,code'],
+        ]);
+
+        $state = State::create([
+            'name' => $request->input('name'),
+            'code' => $request->input('code'),
+        ]);
+
+        AuditLogger::record(
+            'admin.state_created',
+            $state,
+            null,
+            ['name' => $state->name, 'code' => $state->code],
+            $request->user()->id,
+        );
+
+        return back()->with('success', "State {$state->name} created successfully.");
+    }
+
+    public function updateState(Request $request, State $state)
+    {
+        $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'code' => ['required', 'string', 'max:10', Rule::unique('states')->ignore($state->id)],
+        ]);
+
+        $old = ['name' => $state->name, 'code' => $state->code];
+
+        $state->update([
+            'name' => $request->input('name'),
+            'code' => $request->input('code'),
+        ]);
+
+        AuditLogger::record(
+            'admin.state_updated',
+            $state,
+            $old,
+            ['name' => $state->name, 'code' => $state->code],
+            $request->user()->id,
+        );
+
+        return back()->with('success', "State {$state->name} updated successfully.");
+    }
+
+    public function destroyState(Request $request, State $state)
+    {
+        if ($state->lgas()->exists()) {
+            return back()->with('error', "Cannot delete {$state->name}: it still has LGAs. Remove them first.");
+        }
+
+        $stateName = $state->name;
+        $state->delete();
+
+        AuditLogger::record(
+            'admin.state_deleted',
+            null,
+            ['name' => $stateName, 'id' => $state->id],
+            null,
+            $request->user()->id,
+        );
+
+        return back()->with('success', "State {$stateName} deleted successfully.");
+    }
+
+    public function storeLga(Request $request)
+    {
+        $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'code' => ['required', 'string', 'max:20', 'unique:lgas,code'],
+            'state_id' => ['required', 'integer', 'exists:states,id'],
+        ]);
+
+        $lga = Lga::create([
+            'name' => $request->input('name'),
+            'code' => $request->input('code'),
+            'state_id' => $request->input('state_id'),
+        ]);
+
+        AuditLogger::record(
+            'admin.lga_created',
+            $lga,
+            null,
+            ['name' => $lga->name, 'code' => $lga->code, 'state_id' => $lga->state_id],
+            $request->user()->id,
+        );
+
+        return back()->with('success', "LGA {$lga->name} created successfully.");
+    }
+
+    public function updateLga(Request $request, Lga $lga)
+    {
+        $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'code' => ['required', 'string', 'max:20', Rule::unique('lgas')->ignore($lga->id)],
+            'state_id' => ['required', 'integer', 'exists:states,id'],
+        ]);
+
+        $old = ['name' => $lga->name, 'code' => $lga->code, 'state_id' => $lga->state_id];
+
+        $lga->update([
+            'name' => $request->input('name'),
+            'code' => $request->input('code'),
+            'state_id' => $request->input('state_id'),
+        ]);
+
+        AuditLogger::record(
+            'admin.lga_updated',
+            $lga,
+            $old,
+            ['name' => $lga->name, 'code' => $lga->code, 'state_id' => $lga->state_id],
+            $request->user()->id,
+        );
+
+        return back()->with('success', "LGA {$lga->name} updated successfully.");
+    }
+
+    public function destroyLga(Request $request, Lga $lga)
+    {
+        if ($lga->wards()->exists()) {
+            return back()->with('error', "Cannot delete {$lga->name}: it still has wards. Remove them first.");
+        }
+
+        $lgaName = $lga->name;
+        $lga->delete();
+
+        AuditLogger::record(
+            'admin.lga_deleted',
+            null,
+            ['name' => $lgaName, 'id' => $lga->id],
+            null,
+            $request->user()->id,
+        );
+
+        return back()->with('success', "LGA {$lgaName} deleted successfully.");
+    }
+
+    public function wards(Request $request): Response
+    {
+        $user = $request->user();
+        $this->abortIfStateFilterOutOfScope($user, $request->input('state_id'));
+        $this->abortIfLgaFilterOutOfScope($user, $request->input('lga_id'));
+        $this->abortIfWardFilterOutOfScope($user, $request->input('ward_id'));
+
+        $query = Ward::query()
+            ->with(['lga.state'])
+            ->withCount('pollingUnits')
+            ->orderBy('name');
+
+        if ($request->filled('state_id')) {
+            $query->whereHas('lga', fn ($q) => $q->where('state_id', $request->input('state_id')));
+        }
+        if ($request->filled('lga_id')) {
+            $query->where('lga_id', $request->input('lga_id'));
+        }
+
+        if (! AgentScope::isNational($user)) {
+            if ($user->polling_unit_id !== null) {
+                $unit = PollingUnit::query()->find($user->polling_unit_id);
+                $unit?->ward_id ? $query->whereKey($unit->ward_id) : $query->whereRaw('1 = 0');
+            } elseif ($user->ward_id !== null) {
+                $query->whereKey($user->ward_id);
+            } elseif ($user->lga_id !== null) {
+                $query->where('lga_id', $user->lga_id);
+            } elseif ($user->state_id !== null) {
+                $query->whereHas('lga', fn ($q) => $q->where('state_id', $user->state_id));
+            } elseif (AgentScope::isAgentRole($user)) {
+                $query->whereRaw('1 = 0');
+            }
+        }
+
+        $wards = $query->paginate(50)->through(fn ($w) => [
+            'id' => $w->id,
+            'name' => $w->name,
+            'code' => $w->code,
+            'lga' => $w->lga?->only(['id', 'name', 'code']),
+            'state' => $w->lga?->state?->only(['id', 'name', 'code']),
+            'polling_units_count' => $w->polling_units_count,
+        ]);
+
+        $stateOptions = State::query()->orderBy('name');
+        if (! AgentScope::isNational($user) && $user->state_id !== null) {
+            $stateOptions->whereKey($user->state_id);
+        }
+        $lgaOptions = Lga::query()->with('state')->orderBy('name');
+        if (! AgentScope::isNational($user)) {
+            if ($user->lga_id !== null) {
+                $lgaOptions->whereKey($user->lga_id);
+            } elseif ($user->state_id !== null) {
+                $lgaOptions->where('state_id', $user->state_id);
+            }
+        }
+
+        return Inertia::render('admin/wards', [
+            'wards' => $wards,
+            'states' => $stateOptions->get(['id', 'name'])->all(),
+            'lgas' => $lgaOptions->get(['id', 'name', 'state_id'])->all(),
+            'filters' => [
+                'state_id' => $request->input('state_id', ''),
+                'lga_id' => $request->input('lga_id', ''),
+            ],
+        ]);
+    }
+
+    public function storeWard(Request $request)
+    {
+        $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'code' => ['required', 'string', 'max:20', 'unique:wards,code'],
+            'lga_id' => ['required', 'integer', 'exists:lgas,id'],
+        ]);
+
+        $ward = Ward::create([
+            'name' => $request->input('name'),
+            'code' => $request->input('code'),
+            'lga_id' => $request->input('lga_id'),
+        ]);
+
+        AuditLogger::record(
+            'admin.ward_created',
+            $ward,
+            null,
+            ['name' => $ward->name, 'code' => $ward->code, 'lga_id' => $ward->lga_id],
+            $request->user()->id,
+        );
+
+        return back()->with('success', "Ward {$ward->name} created successfully.");
+    }
+
+    public function updateWard(Request $request, Ward $ward)
+    {
+        $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'code' => ['required', 'string', 'max:20', Rule::unique('wards')->ignore($ward->id)],
+            'lga_id' => ['required', 'integer', 'exists:lgas,id'],
+        ]);
+
+        $old = ['name' => $ward->name, 'code' => $ward->code, 'lga_id' => $ward->lga_id];
+
+        $ward->update([
+            'name' => $request->input('name'),
+            'code' => $request->input('code'),
+            'lga_id' => $request->input('lga_id'),
+        ]);
+
+        AuditLogger::record(
+            'admin.ward_updated',
+            $ward,
+            $old,
+            ['name' => $ward->name, 'code' => $ward->code, 'lga_id' => $ward->lga_id],
+            $request->user()->id,
+        );
+
+        return back()->with('success', "Ward {$ward->name} updated successfully.");
+    }
+
+    public function destroyWard(Request $request, Ward $ward)
+    {
+        if ($ward->pollingUnits()->exists()) {
+            return back()->with('error', "Cannot delete {$ward->name}: it still has polling units. Remove them first.");
+        }
+
+        $wardName = $ward->name;
+        $ward->delete();
+
+        AuditLogger::record(
+            'admin.ward_deleted',
+            null,
+            ['name' => $wardName, 'id' => $ward->id],
+            null,
+            $request->user()->id,
+        );
+
+        return back()->with('success', "Ward {$wardName} deleted successfully.");
+    }
+
+    public function pollingUnits(Request $request): Response
+    {
+        $user = $request->user();
+        $this->abortIfStateFilterOutOfScope($user, $request->input('state_id'));
+        $this->abortIfLgaFilterOutOfScope($user, $request->input('lga_id'));
+        $this->abortIfWardFilterOutOfScope($user, $request->input('ward_id'));
+
+        $query = PollingUnit::query()->with(['ward.lga.state'])->orderBy('name');
+
+        if ($request->filled('state_id')) {
+            $query->whereHas('ward.lga', fn ($q) => $q->where('state_id', $request->input('state_id')));
+        }
+        if ($request->filled('lga_id')) {
+            $query->whereHas('ward', fn ($q) => $q->where('lga_id', $request->input('lga_id')));
+        }
+        if ($request->filled('ward_id')) {
+            $query->where('ward_id', $request->input('ward_id'));
+        }
+
+        if (! AgentScope::isNational($user)) {
+            if ($user->polling_unit_id !== null) {
+                $query->whereKey($user->polling_unit_id);
+            } elseif ($user->ward_id !== null) {
+                $query->where('ward_id', $user->ward_id);
+            } elseif ($user->lga_id !== null) {
+                $query->whereHas('ward', fn ($q) => $q->where('lga_id', $user->lga_id));
+            } elseif ($user->state_id !== null) {
+                $query->whereHas('ward.lga', fn ($q) => $q->where('state_id', $user->state_id));
+            } elseif (AgentScope::isAgentRole($user)) {
+                $query->whereRaw('1 = 0');
+            }
+        }
+
+        $units = $query->paginate(50)->through(fn ($pu) => [
+            'id' => $pu->id,
+            'name' => $pu->name,
+            'code' => $pu->code,
+            'registered_voters' => $pu->registered_voters,
+            'ward' => $pu->ward?->only(['id', 'name', 'code']),
+            'lga' => $pu->ward?->lga?->only(['id', 'name', 'code']),
+            'state' => $pu->ward?->lga?->state?->only(['id', 'name', 'code']),
+        ]);
+
+        $stateOptions = State::query()->orderBy('name');
+        $lgaOptions = Lga::query()->with('state')->orderBy('name');
+        $wardOptions = Ward::query()->with('lga.state')->orderBy('name')->limit(500);
+        if (! AgentScope::isNational($user)) {
+            if ($user->state_id !== null) {
+                $stateOptions->whereKey($user->state_id);
+                $lgaOptions->where('state_id', $user->state_id);
+                $wardOptions->whereHas('lga', fn ($q) => $q->where('state_id', $user->state_id));
+            }
+            if ($user->lga_id !== null) {
+                $lgaOptions->whereKey($user->lga_id);
+                $wardOptions->where('lga_id', $user->lga_id);
+            }
+            if ($user->ward_id !== null) {
+                $wardOptions->whereKey($user->ward_id);
+            }
+        }
+
+        return Inertia::render('admin/polling-units', [
+            'pollingUnits' => $units,
+            'states' => $stateOptions->get(['id', 'name'])->all(),
+            'lgas' => $lgaOptions->get(['id', 'name', 'state_id'])->all(),
+            'wards' => $wardOptions->get(['id', 'name', 'lga_id'])->all(),
+            'filters' => [
+                'state_id' => $request->input('state_id', ''),
+                'lga_id' => $request->input('lga_id', ''),
+                'ward_id' => $request->input('ward_id', ''),
+            ],
+        ]);
+    }
+
+    public function storePollingUnit(Request $request)
+    {
+        $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'code' => ['required', 'string', 'max:30', 'unique:polling_units,code'],
+            'ward_id' => ['required', 'integer', 'exists:wards,id'],
+            'registered_voters' => ['nullable', 'integer', 'min:0'],
+        ]);
+
+        $unit = PollingUnit::create([
+            'name' => $request->input('name'),
+            'code' => $request->input('code'),
+            'ward_id' => $request->input('ward_id'),
+            'registered_voters' => $request->integer('registered_voters', 0),
+        ]);
+
+        AuditLogger::record(
+            'admin.polling_unit_created',
+            $unit,
+            null,
+            ['name' => $unit->name, 'code' => $unit->code, 'ward_id' => $unit->ward_id],
+            $request->user()->id,
+        );
+
+        return back()->with('success', "Polling unit {$unit->name} created successfully.");
+    }
+
+    public function updatePollingUnit(Request $request, PollingUnit $pollingUnit)
+    {
+        $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'code' => ['required', 'string', 'max:30', Rule::unique('polling_units')->ignore($pollingUnit->id)],
+            'ward_id' => ['required', 'integer', 'exists:wards,id'],
+            'registered_voters' => ['nullable', 'integer', 'min:0'],
+        ]);
+
+        $old = ['name' => $pollingUnit->name, 'code' => $pollingUnit->code, 'ward_id' => $pollingUnit->ward_id];
+
+        $pollingUnit->update([
+            'name' => $request->input('name'),
+            'code' => $request->input('code'),
+            'ward_id' => $request->input('ward_id'),
+            'registered_voters' => $request->integer('registered_voters', 0),
+        ]);
+
+        AuditLogger::record(
+            'admin.polling_unit_updated',
+            $pollingUnit,
+            $old,
+            ['name' => $pollingUnit->name, 'code' => $pollingUnit->code, 'ward_id' => $pollingUnit->ward_id],
+            $request->user()->id,
+        );
+
+        return back()->with('success', "Polling unit {$pollingUnit->name} updated successfully.");
+    }
+
+    public function destroyPollingUnit(Request $request, PollingUnit $pollingUnit)
+    {
+        if ($pollingUnit->submissions()->exists() || PollingUnitResult::query()->where('polling_unit_id', $pollingUnit->id)->exists()) {
+            return back()->with('error', "Cannot delete {$pollingUnit->name}: it has submissions or results. Archive instead.");
+        }
+
+        $unitName = $pollingUnit->name;
+        $pollingUnit->delete();
+
+        AuditLogger::record(
+            'admin.polling_unit_deleted',
+            null,
+            ['name' => $unitName, 'id' => $pollingUnit->id],
+            null,
+            $request->user()->id,
+        );
+
+        return back()->with('success', "Polling unit {$unitName} deleted successfully.");
+    }
+
+    private function abortIfStateFilterOutOfScope(User $user, mixed $stateId): void
+    {
+        if (AgentScope::isNational($user) || $stateId === null || $stateId === '') {
+            return;
+        }
+
+        if ($user->state_id !== null) {
+            if ((int) $stateId !== (int) $user->state_id) {
+                abort(403, 'That state is outside your assigned area.');
+            }
+
+            return;
+        }
+
+        if (AgentScope::levelFor($user) !== null || AgentScope::isAgentRole($user)) {
+            abort(403, 'That state is outside your assigned area.');
+        }
+    }
+
+    private function abortIfLgaFilterOutOfScope(User $user, mixed $lgaId): void
+    {
+        if (AgentScope::isNational($user) || $lgaId === null || $lgaId === '') {
+            return;
+        }
+
+        $lgaId = (int) $lgaId;
+
+        if ($user->lga_id !== null) {
+            if ($lgaId !== (int) $user->lga_id) {
+                abort(403, 'That LGA is outside your assigned area.');
+            }
+
+            return;
+        }
+
+        if ($user->ward_id !== null) {
+            $ward = Ward::query()->find($user->ward_id);
+            if ($ward === null || (int) $ward->lga_id !== $lgaId) {
+                abort(403, 'That LGA is outside your assigned area.');
+            }
+
+            return;
+        }
+
+        if ($user->polling_unit_id !== null) {
+            $unit = PollingUnit::query()->with('ward')->find($user->polling_unit_id);
+            if ($unit === null || (int) ($unit->ward?->lga_id ?? 0) !== $lgaId) {
+                abort(403, 'That LGA is outside your assigned area.');
+            }
+
+            return;
+        }
+
+        if ($user->state_id !== null) {
+            $lga = Lga::query()->find($lgaId);
+            if ($lga === null || (int) $lga->state_id !== (int) $user->state_id) {
+                abort(403, 'That LGA is outside your assigned area.');
+            }
+
+            return;
+        }
+
+        if (AgentScope::isAgentRole($user)) {
+            abort(403, 'That LGA is outside your assigned area.');
+        }
+    }
+
+    private function abortIfWardFilterOutOfScope(User $user, mixed $wardId): void
+    {
+        if (AgentScope::isNational($user) || $wardId === null || $wardId === '') {
+            return;
+        }
+
+        $wardId = (int) $wardId;
+
+        if ($user->ward_id !== null) {
+            if ($wardId !== (int) $user->ward_id) {
+                abort(403, 'That ward is outside your assigned area.');
+            }
+
+            return;
+        }
+
+        if ($user->polling_unit_id !== null) {
+            $unit = PollingUnit::query()->find($user->polling_unit_id);
+            if ($unit === null || (int) $unit->ward_id !== $wardId) {
+                abort(403, 'That ward is outside your assigned area.');
+            }
+
+            return;
+        }
+
+        $ward = Ward::query()->with('lga')->find($wardId);
+
+        if ($user->lga_id !== null) {
+            if ($ward === null || (int) $ward->lga_id !== (int) $user->lga_id) {
+                abort(403, 'That ward is outside your assigned area.');
+            }
+
+            return;
+        }
+
+        if ($user->state_id !== null) {
+            if ($ward === null || (int) ($ward->lga?->state_id ?? 0) !== (int) $user->state_id) {
+                abort(403, 'That ward is outside your assigned area.');
+            }
+
+            return;
+        }
+
+        if (AgentScope::isAgentRole($user)) {
+            abort(403, 'That ward is outside your assigned area.');
+        }
+    }
+
+    /**
+     * @return array{state_id: int|null, lga_id: int|null, ward_id: int|null, polling_unit_id: int|null}
+     */
+    private function placementFromRequest(Request $request, ?User $existing = null): array
+    {
+        $placement = [];
+
+        foreach (['state_id', 'lga_id', 'ward_id', 'polling_unit_id'] as $key) {
+            if ($request->exists($key)) {
+                $value = $request->input($key);
+                $placement[$key] = ($value === null || $value === '') ? null : (int) $value;
+            } else {
+                $placement[$key] = $existing?->{$key} !== null ? (int) $existing->{$key} : null;
+            }
+        }
+
+        return $placement;
+    }
+
+    /**
+     * @param  array{state_id: int|null, lga_id: int|null, ward_id: int|null, polling_unit_id: int|null}  $placement
+     */
+    private function assertPlacementConsistent(array $placement, ?string $role): void
+    {
+        $errors = [];
+
+        if (! empty($placement['state_id']) && ! empty($placement['lga_id'])) {
+            $lga = Lga::query()->find($placement['lga_id']);
+            if ($lga !== null && (int) $lga->state_id !== (int) $placement['state_id']) {
+                $errors['lga_id'] = 'The selected LGA does not belong to the selected state.';
+            }
+        }
+
+        if (! empty($placement['lga_id']) && ! empty($placement['ward_id'])) {
+            $ward = Ward::query()->find($placement['ward_id']);
+            if ($ward !== null && (int) $ward->lga_id !== (int) $placement['lga_id']) {
+                $errors['ward_id'] = 'The selected ward does not belong to the selected LGA.';
+            }
+        }
+
+        if (! empty($placement['ward_id']) && ! empty($placement['polling_unit_id'])) {
+            $unit = PollingUnit::query()->find($placement['polling_unit_id']);
+            if ($unit !== null && (int) $unit->ward_id !== (int) $placement['ward_id']) {
+                $errors['polling_unit_id'] = 'The selected polling unit does not belong to the selected ward.';
+            }
+        }
+
+        $required = match ($role) {
+            UserRole::Agent->value => ['polling_unit_id', 'a polling unit'],
+            UserRole::SuperAgent->value => ['ward_id', 'a ward'],
+            UserRole::LgaAdmin->value => ['lga_id', 'an LGA'],
+            UserRole::StateAdmin->value => ['state_id', 'a state'],
+            default => null,
+        };
+
+        if ($required !== null && empty($placement[$required[0]])) {
+            $errors[$required[0]] = "A {$required[1]} assignment is required for this role so the officer can only work in their assigned area.";
+        }
+
+        if ($errors !== []) {
+            throw ValidationException::withMessages($errors);
+        }
     }
 
     private function roleExists(string $slug): bool

@@ -47,7 +47,7 @@ export default function FaqPage({ faqs, categories, activeCategory, media }: Pro
                         <HelpCircle className="h-8 w-8 text-primary" aria-hidden="true" /> Frequently asked questions
                     </h1>
                     <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-                        How PRPIEIS collects, verifies, and publishes election data — and what it does not do. Official declarations remain the sole responsibility of INEC.
+                        How APM REITS collects, verifies, and publishes election data — and what it does not do. Official declarations remain the sole responsibility of INEC.
                     </p>
 
                     <div className="mt-5 flex flex-wrap gap-1.5" role="group" aria-label="Filter by category">

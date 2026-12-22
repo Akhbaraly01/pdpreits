@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import SearchSelect from '@/components/ui/SearchSelect';
 
 export type GeoOption = {
     code: string;
@@ -146,30 +147,19 @@ export function CascadingSelect({
         if (field === 'polling_unit') setPollingUnit(option);
     };
 
-    const selectClass =
-        'w-full rounded-2xl border border-border bg-card px-4 py-3 text-sm text-foreground outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/25 disabled:cursor-not-allowed disabled:opacity-50';
-
     return (
         <div className={className}>
             <div className="grid gap-4 md:grid-cols-4">
                 <div>
                     <label className="block text-sm font-medium text-muted mb-1">State</label>
-                    <select
-                        value={state?.code ?? ''}
-                        onChange={(e) => {
-                            const val = e.target.value;
-                            handleSelect(states.find((s) => s.code === val) ?? null, 'state');
-                        }}
+                    <SearchSelect
+                        value={state?.code ?? null}
+                        onChange={(code) => handleSelect(states.find((s) => s.code === code) ?? null, 'state')}
+                        options={states.map((s) => ({ value: s.code, label: s.name }))}
+                        placeholder="Select State"
+                        searchPlaceholder="Search states…"
                         disabled={Boolean(lockedStateCode)}
-                        className={selectClass}
-                    >
-                        <option value="">Select State</option>
-                        {states.map((s) => (
-                            <option key={s.code} value={s.code}>
-                                {s.name}
-                            </option>
-                        ))}
-                    </select>
+                    />
                     {lockedStateCode && (
                         <p className="mt-1 text-xs text-muted">
                             Locked to {lockedState?.name ?? lockedStateCode} for this election.
@@ -179,65 +169,42 @@ export function CascadingSelect({
 
                 <div>
                     <label className="block text-sm font-medium text-muted mb-1">LGA</label>
-                    <select
-                        value={lga?.code ?? ''}
-                        onChange={(e) => {
-                            const val = e.target.value;
-                            handleSelect(lgas.find((l) => l.code === val) ?? null, 'lga');
-                        }}
+                    <SearchSelect
+                        value={lga?.code ?? null}
+                        onChange={(code) => handleSelect(lgas.find((l) => l.code === code) ?? null, 'lga')}
+                        options={lgas.map((l) => ({ value: l.code, label: l.name }))}
+                        placeholder="Select LGA"
+                        searchPlaceholder="Search LGAs…"
                         disabled={! state}
-                        className={selectClass}
-                    >
-                        <option value="">Select LGA</option>
-                        {lgas.map((l) => (
-                            <option key={l.code} value={l.code}>
-                                {l.name}
-                            </option>
-                        ))}
-                    </select>
+                    />
                 </div>
 
                 <div>
                     <label className="block text-sm font-medium text-muted mb-1">Ward</label>
-                    <select
-                        value={ward?.code ?? ''}
-                        onChange={(e) => {
-                            const val = e.target.value;
-                            handleSelect(wards.find((w) => w.code === val) ?? null, 'ward');
-                        }}
+                    <SearchSelect
+                        value={ward?.code ?? null}
+                        onChange={(code) => handleSelect(wards.find((w) => w.code === code) ?? null, 'ward')}
+                        options={wards.map((w) => ({ value: w.code, label: w.name }))}
+                        placeholder="Select Ward"
+                        searchPlaceholder="Search wards…"
                         disabled={! lga}
-                        className={selectClass}
-                    >
-                        <option value="">Select Ward</option>
-                        {wards.map((w) => (
-                            <option key={w.code} value={w.code}>
-                                {w.name}
-                            </option>
-                        ))}
-                    </select>
+                    />
                 </div>
 
                 <div>
                     <label className="block text-sm font-medium text-muted mb-1">Polling Unit</label>
-                    <select
-                        value={pollingUnit?.code ?? ''}
-                        onChange={(e) => {
-                            const val = e.target.value;
-                            handleSelect(
-                                pollingUnits.find((p) => p.code === val) ?? null,
-                                'polling_unit',
-                            );
-                        }}
+                    <SearchSelect
+                        value={pollingUnit?.code ?? null}
+                        onChange={(code) => handleSelect(pollingUnits.find((p) => p.code === code) ?? null, 'polling_unit')}
+                        options={pollingUnits.map((p) => ({
+                            value: p.code,
+                            label: `${p.name} · ${p.code} (${Number(p.registered_voters) || 0} voters)`,
+                            keywords: p.code,
+                        }))}
+                        placeholder="Select Polling Unit"
+                        searchPlaceholder="Search by name, code or voters…"
                         disabled={! ward}
-                        className={selectClass}
-                    >
-                        <option value="">Select Polling Unit</option>
-                        {pollingUnits.map((p) => (
-                            <option key={p.code} value={p.code}>
-                                {p.name} · {p.code} ({Number(p.registered_voters) || 0} voters)
-                            </option>
-                        ))}
-                    </select>
+                    />
                 </div>
             </div>
 

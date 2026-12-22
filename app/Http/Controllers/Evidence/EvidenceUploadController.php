@@ -134,10 +134,14 @@ class EvidenceUploadController extends Controller
     {
         $evidenceFile->load('submission');
 
-        // Only the submitter or a verifier can download
+        // Only the submitter or a verifier whose placement covers the
+        // submission can download (national verifiers see everything).
         $user = auth()->user();
         $canAccess = $evidenceFile->submission->submitted_by === $user->id
-            || $user->canVerify();
+            || ($user->canVerify() && AgentScope::scopeSubmissions(
+                ResultSubmission::query()->whereKey($evidenceFile->submission_id),
+                $user
+            )->exists());
 
         if (! $canAccess) {
             abort(403);

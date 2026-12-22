@@ -185,6 +185,7 @@ class ElectionResultsController extends Controller
             ],
             'children' => $children,
             'detail' => $detail,
+            'totals' => $aggregator->scopeTotals($election, $scopeFilters),
         ]);
     }
 

@@ -124,7 +124,7 @@ export default function Volunteer({ states, lgas: allLgas, wards: allWards, pref
                 <div className="mx-auto max-w-2xl">
                     <p className="text-sm font-medium uppercase tracking-[0.2em] text-muted-foreground">Get involved</p>
                     <h1 className="mt-2 flex items-center gap-2 text-3xl font-semibold tracking-tight sm:text-4xl">
-                        <HeartHandshake className="h-8 w-8 text-primary" aria-hidden="true" /> Volunteer with PRPIEIS
+                        <HeartHandshake className="h-8 w-8 text-primary" aria-hidden="true" /> Volunteer with APM REITS
                     </h1>
                     <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
                         Apply to support verified election reporting in your area. Volunteers are placed at polling-unit, ward, LGA, or state level and trained before deployment. Accounts are provisioned by administrators after review — applying does not create an account.
@@ -265,7 +265,7 @@ export default function Volunteer({ states, lgas: allLgas, wards: allWards, pref
                                 disabled={form.processing}
                                 className="mt-0.5"
                             />
-                            <span>I consent to PRPIEIS processing my details to review this application and contact me about placement.</span>
+                            <span>I consent to APM REITS processing my details to review this application and contact me about placement.</span>
                         </label>
                         {form.errors.consent && <p className="text-xs text-danger">{form.errors.consent}</p>}
 

@@ -30,6 +30,8 @@ class GeoApiController extends Controller
             ->map(fn ($s) => [
                 'code' => $s->code,
                 'name' => $s->name,
+                'latitude' => $s->latitude,
+                'longitude' => $s->longitude,
                 'lga_count' => (int) $s->lgas_count,
                 'ward_count' => (int) $s->wards_count,
                 'polling_unit_count' => (int) ($s->polling_unit_count ?? 0),
@@ -55,8 +57,11 @@ class GeoApiController extends Controller
             ->orderBy('name')
             ->get()
             ->map(fn ($l) => [
+                'id' => $l->id,
                 'code' => $l->code,
                 'name' => $l->name,
+                'latitude' => $l->latitude,
+                'longitude' => $l->longitude,
                 'ward_count' => (int) $l->wards_count,
                 'polling_unit_count' => (int) ($l->polling_unit_count ?? 0),
                 'registered_voters' => (int) ($l->wards_sum_registered_voters ?? 0),
@@ -74,6 +79,7 @@ class GeoApiController extends Controller
             ->orderBy('name')
             ->get()
             ->map(fn ($w) => [
+                'id' => $w->id,
                 'code' => $w->code,
                 'name' => $w->name,
                 'polling_unit_count' => (int) $w->polling_units_count,
@@ -96,6 +102,8 @@ class GeoApiController extends Controller
                 'name' => $pu->name,
                 'registered_voters' => $pu->registered_voters ?? 0,
                 'status' => $pu->status,
+                'latitude' => $pu->latitude,
+                'longitude' => $pu->longitude,
             ])
             ->toArray();
     }

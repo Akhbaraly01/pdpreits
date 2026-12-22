@@ -5,11 +5,11 @@ namespace App\Support;
 use Illuminate\Support\Facades\DB;
 use RuntimeException;
 
-final class NeisGeographyImporter
+final class ApmGeographyImporter
 {
     private const CHUNK = 500;
 
-    private const SOURCE_KEY = 'neis-geography-capture';
+    private const SOURCE_KEY = 'apm-geography-capture';
 
     public function __construct(private readonly string $path) {}
 
@@ -31,25 +31,25 @@ final class NeisGeographyImporter
         }
 
         $dbStates = DB::table('states')->get(['id', 'name', 'code']);
-        $stateIdByNeis = $this->mapStates($stateMap, $dbStates);
+        $stateIdBySource = $this->mapStates($stateMap, $dbStates);
 
         $lgaIds = [];
         $lgaRows = [];
         $now = now()->toDateTimeString();
 
         foreach ($lgas as $lga) {
-            $neisStateId = (int) $lga['state_id'];
-            if (! isset($stateIdByNeis[$neisStateId])) {
-                throw new RuntimeException("Unmapped NEIS state id {$neisStateId} for LGA {$lga['lga_id']}");
+            $sourceStateId = (int) $lga['state_id'];
+            if (! isset($stateIdBySource[$sourceStateId])) {
+                throw new RuntimeException("Unmapped APM REITS state id {$sourceStateId} for LGA {$lga['lga_id']}");
             }
             $lgaId = (int) $lga['lga_id'];
             if (isset($lgaIds[$lgaId])) {
-                throw new RuntimeException("Duplicate NEIS LGA id {$lgaId}");
+                throw new RuntimeException("Duplicate APM REITS LGA id {$lgaId}");
             }
             $lgaIds[$lgaId] = true;
             $lgaRows[] = [
                 'id' => $lgaId,
-                'state_id' => $stateIdByNeis[$neisStateId],
+                'state_id' => $stateIdBySource[$sourceStateId],
                 'name' => $lga['lga_name'],
                 'code' => 'LGA-'.$lgaId,
                 'data_source_id' => $sourceId,
@@ -70,7 +70,7 @@ final class NeisGeographyImporter
             }
             $wardId = (int) $ward['ward_id'];
             if (isset($wardIds[$wardId])) {
-                throw new RuntimeException("Duplicate NEIS ward id {$wardId}");
+                throw new RuntimeException("Duplicate APM REITS ward id {$wardId}");
             }
             $wardIds[$wardId] = true;
             $wardsByLga[$lgaId] = ($wardsByLga[$lgaId] ?? 0) + 1;
@@ -120,7 +120,7 @@ final class NeisGeographyImporter
         $wardRows = array_values($wardRows);
 
         $result = [
-            'states' => count($stateIdByNeis),
+            'states' => count($stateIdBySource),
             'lgas' => count($lgaRows),
             'wards' => count($wardRows),
             'polling_units' => $puCount,
@@ -137,7 +137,7 @@ final class NeisGeographyImporter
 
         if (! $fresh && $existingWardCount > 0 && ! $hasImportedWards) {
             throw new RuntimeException(
-                'Existing geography is not from the NEIS import. Re-run with --fresh to replace it.'
+                'Existing geography is not from the APM REITS import. Re-run with --fresh to replace it.'
             );
         }
 
@@ -234,7 +234,7 @@ final class NeisGeographyImporter
     }
 
     /**
-     * @param  array<int, array{neis_state_id:int,state_name:string,state_code:string}>  $stateMap
+     * @param  array<int, array{apm_state_id:int,state_name:string,state_code:string}>  $stateMap
      * @param  \Illuminate\Support\Collection<int, object{id:int,name:string,code:string}>  $dbStates
      * @return array<int, int>
      */
@@ -249,7 +249,7 @@ final class NeisGeographyImporter
 
         $map = [];
         foreach ($stateMap as $state) {
-            $neisId = (int) $state['neis_state_id'];
+            $sourceId = (int) $state['apm_state_id'];
             $normalized = $this->normalize($state['state_name']);
 
             if ($normalized === 'fctabuja' || $normalized === 'fct') {
@@ -258,14 +258,14 @@ final class NeisGeographyImporter
 
             $dbId = $byName[$normalized] ?? $byCode[strtoupper($state['state_code'])] ?? null;
             if ($dbId === null) {
-                throw new RuntimeException("Unable to map NEIS state {$state['state_name']} ({$state['state_code']})");
+                throw new RuntimeException("Unable to map APM REITS state {$state['state_name']} ({$state['state_code']})");
             }
-            $map[$neisId] = $dbId;
+            $map[$sourceId] = $dbId;
         }
 
         if (count($map) !== count($dbStates)) {
             throw new RuntimeException(sprintf(
-                'State map covers %d NEIS states but the database has %d states.',
+                'State map covers %d APM REITS states but the database has %d states.',
                 count($map),
                 count($dbStates),
             ));
@@ -303,14 +303,14 @@ final class NeisGeographyImporter
 
         return (int) DB::table('data_sources')->insertGetId([
             'key' => self::SOURCE_KEY,
-            'name' => 'NEIS Ward and Polling Unit Geography Capture',
-            'publisher' => 'Nigeria Election Intelligence System (NEIS)',
-            'url' => 'https://neis.ng/',
+            'name' => 'APM Ward and Polling Unit Geography Capture',
+            'publisher' => 'APM Realtime Election Intelligence Tracking System',
+            'url' => null,
             'published_at' => null,
             'retrieved_at' => $now,
             'checksum' => null,
             'reliability' => 'unverified',
-            'notes' => 'Ward and polling-unit geography captured from the public NEIS dataset. The polling-unit count matches the official INEC 2023 IReV inventory (176,846), but NEIS is independent of INEC and these rows are not an official 2027 voter register.',
+            'notes' => 'Ward and polling-unit geography captured from the public APM REITS dataset. The polling-unit count matches the official INEC 2023 IReV inventory (176,846), but APM REITS is independent of INEC and these rows are not an official 2027 voter register.',
             'created_at' => $now,
             'updated_at' => $now,
         ]);

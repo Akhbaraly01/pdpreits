@@ -36,6 +36,8 @@ class SituationRoomController extends Controller
             ->get()
             ->map(function (ResultSubmission $submission) use ($user): array {
                 $review = $submission->latestReview;
+                $canReview = in_array($submission->status, [SubmissionStatus::Pending, SubmissionStatus::UnderReview], true)
+                    && $user->can('review', $submission);
 
                 return [
                     'id' => $submission->id,
@@ -48,12 +50,15 @@ class SituationRoomController extends Controller
                     'status' => $submission->status->value,
                     'status_label' => $submission->status->label(),
                     'reported_at' => $submission->reported_at?->toIso8601String(),
-                    'can_review' => in_array($submission->status, [SubmissionStatus::Pending, SubmissionStatus::UnderReview], true)
-                        && $user->can('review', $submission),
+                    'can_review' => $canReview,
+                    'checks' => $canReview
+                        ? app(\App\Services\VerificationCheckService::class)->forSubmission($submission)
+                        : null,
                     'review' => $review === null ? null : [
                         'decision' => $review->decision,
                         'decision_label' => SubmissionStatus::tryFrom($review->decision)?->label(),
                         'notes' => $review->notes,
+                        'checks' => $review->checks,
                         'reviewer' => $review->reviewer?->name,
                         'reviewed_at' => $review->reviewed_at?->toIso8601String(),
                     ],

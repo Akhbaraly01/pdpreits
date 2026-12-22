@@ -57,10 +57,14 @@ class WorkspaceResolver
 
     /**
      * Admin hrefs visible in the sidebar: every non-parameterized /admin/* URI
-     * the user can actually open — matching their role, a role-permission
-     * role list, a granted permission (permission:/role-permission:
-     * middleware), or super admin. '/situation-room' is appended for users
-     * whose role/defaults grant situation-room access.
+     * the user can actually open. The resolver mirrors the HTTP middleware
+     * exactly: role-permission: passes on role OR any permission, while
+     * separate role:/permission: middleware entries must ALL pass (AND) —
+     * e.g. EC8 pages require both the listed role and the upload permission.
+     * Ungated admin pages (hierarchy, messages, EC8 forms feed) are open to
+     * every signed-in user, exactly as their routes behave.
+     * '/situation-room' is appended for users whose role/defaults grant
+     * situation-room access.
      */
     public function adminHrefs(\App\Models\User $user): array
     {
@@ -79,8 +83,7 @@ class WorkspaceResolver
             }
 
             $middleware = $route->gatherMiddleware();
-            $gated = false;
-            $allowed = false;
+            $allowed = true;
 
             foreach ($middleware as $m) {
                 if (! is_string($m)) {
@@ -88,33 +91,24 @@ class WorkspaceResolver
                 }
 
                 if (Str::startsWith($m, 'role-permission:')) {
-                    $gated = true;
                     [$rolesPart, $permissionsPart] = array_pad(explode('|', substr($m, strlen('role-permission:')), 2), 2, '');
                     $roles = array_map('trim', explode(',', $rolesPart));
                     $permissions = array_values(array_filter(array_map('trim', explode('|', $permissionsPart))));
 
-                    if (in_array($roleValue, $roles, true)
-                        || ($permissions !== [] && $user->hasAnyPermission($permissions))) {
-                        $allowed = true;
-                    }
+                    $allowed = $allowed && (in_array($roleValue, $roles, true)
+                        || ($permissions !== [] && $user->hasAnyPermission($permissions)));
                 } elseif (Str::startsWith($m, 'role:')) {
-                    $gated = true;
-                    $roles = array_map('trim', explode(',', substr($m, 5)));
+                    $roles = array_map('trim', explode(',', str_replace('|', ',', substr($m, 5))));
 
-                    if (in_array($roleValue, $roles, true)) {
-                        $allowed = true;
-                    }
+                    $allowed = $allowed && in_array($roleValue, $roles, true);
                 } elseif (Str::startsWith($m, 'permission:')) {
-                    $gated = true;
                     $permissions = array_values(array_filter(array_map('trim', explode(',', str_replace('|', ',', substr($m, strlen('permission:')))))));
 
-                    if ($permissions !== [] && $user->hasAnyPermission($permissions)) {
-                        $allowed = true;
-                    }
+                    $allowed = $allowed && $permissions !== [] && $user->hasAnyPermission($permissions);
                 }
             }
 
-            if ($allowed || (! $gated && $user->isSuperAdmin())) {
+            if ($allowed) {
                 $hrefs[] = '/'.$uri;
             }
         }

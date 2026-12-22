@@ -4,14 +4,18 @@ namespace Tests\Feature;
 
 use App\Enums\ElectionStatus;
 use App\Enums\ElectionType;
+use App\Enums\Permission;
+use App\Enums\SubmissionStatus;
 use App\Enums\UserRole;
 use App\Models\Election;
 use App\Models\ElectionCandidate;
 use App\Models\Lga;
 use App\Models\Party;
 use App\Models\PollingUnit;
+use App\Models\ResultSubmission;
 use App\Models\State;
 use App\Models\User;
+use App\Models\UserPermission;
 use App\Models\Ward;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -71,8 +75,8 @@ class ResultSubmissionStateScopeTest extends TestCase
             'rejected_votes' => 5,
             'total_valid_votes' => 90,
             'candidate_votes' => [(string) $party->id => 90],
-            'candidate_agents' => [(string) $party->id => 'Polling Agent'],
             'presiding_officer_name' => 'Test Presiding Officer',
+            'presiding_officer_phone' => '0803 000 0000',
             'result_announced_at' => now()->toIso8601String(),
             'evidence_files' => [UploadedFile::fake()->image('ec8a.png')],
         ], $overrides);
@@ -126,13 +130,15 @@ class ResultSubmissionStateScopeTest extends TestCase
             'total_valid_votes' => 90,
             'rejected_votes' => 5,
             'presiding_officer_name' => 'Test Presiding Officer',
+            'presiding_officer_phone' => '0803 000 0000',
         ]);
+        // Result rows are stamped with the submitting agent's account name.
         $this->assertDatabaseHas('polling_unit_results', [
             'election_id' => $election->id,
             'polling_unit_id' => $pu->id,
             'party_id' => $party->id,
             'votes' => 90,
-            'agent_name' => 'Polling Agent',
+            'agent_name' => $analyst->fullName(),
         ]);
     }
 
@@ -232,6 +238,82 @@ class ResultSubmissionStateScopeTest extends TestCase
             'id' => $candidate->id,
             'name' => $candidate->name,
         ]);
+    }
+
+    public function test_submission_edit_and_delete_are_permission_gated_not_role_gated(): void
+    {
+        Storage::fake('local');
+
+        $lagos = $this->state('Lagos', 'LA');
+        $party = Party::factory()->create(['acronym' => 'APC']);
+        [$election] = $this->election($lagos, $party);
+        $pu = $this->pollingUnit($lagos, 'LA-TEST-005');
+        $agent = User::factory()->create(['role' => UserRole::Agent]);
+
+        $submission = ResultSubmission::create([
+            'election_id' => $election->id,
+            'polling_unit_id' => $pu->id,
+            'submitted_by' => $agent->id,
+            'status' => SubmissionStatus::Pending,
+        ]);
+
+        // Without submissions.manage the submitter can neither edit nor
+        // delete her own report, whatever her role.
+        $this->actingAs($agent)
+            ->put(route('submission.update', $submission), ['notes' => 'edited by agent'])
+            ->assertForbidden();
+        $this->actingAs($agent)
+            ->delete(route('submission.destroy', $submission))
+            ->assertForbidden();
+        $this->assertDatabaseHas('result_submissions', ['id' => $submission->id]);
+
+        // Once a super admin grants submissions.manage, the very same agent
+        // can edit and delete: the gate is the permission, not the role.
+        UserPermission::create([
+            'user_id' => $agent->id,
+            'permission' => Permission::SubmissionsManage->value,
+            'granted' => true,
+        ]);
+        $agent->forgetPermissionCache();
+
+        $this->actingAs($agent)
+            ->put(route('submission.update', $submission), ['notes' => 'edited by agent'])
+            ->assertSessionHasNoErrors()
+            ->assertRedirect();
+        $this->assertDatabaseHas('result_submissions', [
+            'id' => $submission->id,
+            'notes' => 'edited by agent',
+        ]);
+
+        $this->actingAs($agent)
+            ->delete(route('submission.destroy', $submission))
+            ->assertRedirect(route('submission.index'));
+        $this->assertDatabaseMissing('result_submissions', ['id' => $submission->id]);
+        $this->assertDatabaseHas('audit_logs', ['action' => 'submission.deleted']);
+    }
+
+    public function test_super_admin_can_delete_a_submission(): void
+    {
+        Storage::fake('local');
+
+        $lagos = $this->state('Lagos', 'LA');
+        $party = Party::factory()->create(['acronym' => 'APC']);
+        [$election] = $this->election($lagos, $party);
+        $pu = $this->pollingUnit($lagos, 'LA-TEST-006');
+        $agent = User::factory()->create(['role' => UserRole::Agent]);
+
+        $submission = ResultSubmission::create([
+            'election_id' => $election->id,
+            'polling_unit_id' => $pu->id,
+            'submitted_by' => $agent->id,
+            'status' => SubmissionStatus::Pending,
+        ]);
+
+        $admin = User::factory()->create(['role' => UserRole::SuperAdmin]);
+        $this->actingAs($admin)
+            ->delete(route('submission.destroy', $submission))
+            ->assertRedirect(route('submission.index'));
+        $this->assertDatabaseMissing('result_submissions', ['id' => $submission->id]);
     }
 }
 

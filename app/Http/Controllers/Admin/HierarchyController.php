@@ -63,6 +63,13 @@ class HierarchyController extends Controller
         $user = $request->user();
         $scope = $user->hierarchy();
 
+        // Fail closed: an unplaced, non-national account (e.g. a viewer with
+        // no assignment) sees no geography heads or their contact details.
+        if (! $scope->isNational() && $user->state_id === null && $user->lga_id === null
+            && $user->ward_id === null && $user->polling_unit_id === null) {
+            return response()->json(['states' => [], 'lgas' => [], 'wards' => []]);
+        }
+
         $states = State::query()
             ->when(! $scope->isNational() && $user->state_id, fn ($q) => $q->where('id', $user->state_id))
             ->withCount('lgas')
@@ -93,6 +100,7 @@ class HierarchyController extends Controller
             ]);
 
         $wards = Ward::query()
+            ->when(! $scope->isNational() && $user->state_id, fn ($q) => $q->whereHas('lga', fn ($l) => $l->where('state_id', $user->state_id)))
             ->when(! $scope->isNational() && $user->lga_id, fn ($q) => $q->where('lga_id', $user->lga_id))
             ->when(! $scope->isNational() && $user->ward_id, fn ($q) => $q->where('id', $user->ward_id))
             ->withCount('pollingUnits')
@@ -167,6 +175,56 @@ class HierarchyController extends Controller
         ]);
 
         return response()->json(['data' => $rows]);
+    }
+
+    /**
+     * Polling-unit drill-down for one ward, with the officer heading each unit.
+     */
+    public function directory(Request $request): JsonResponse
+    {
+        $user = $request->user();
+        $scope = $user->hierarchy();
+
+        $ward = Ward::query()->with('lga')->findOrFail((int) $request->query('ward_id'));
+
+        if (! $scope->isNational()) {
+            if ($user->state_id === null && $user->lga_id === null
+                && $user->ward_id === null && $user->polling_unit_id === null) {
+                abort(403, 'This ward is outside your assigned area.');
+            }
+            if ($user->state_id !== null && $ward->lga?->state_id !== $user->state_id) {
+                abort(403, 'This ward is outside your state.');
+            }
+            if ($user->lga_id !== null && $ward->lga_id !== $user->lga_id) {
+                abort(403, 'This ward is outside your LGA.');
+            }
+            if ($user->ward_id !== null && $ward->id !== $user->ward_id) {
+                abort(403, 'This ward is outside your ward.');
+            }
+        }
+
+        $pollingUnits = PollingUnit::query()
+            ->where('ward_id', $ward->id)
+            ->orderBy('name')
+            ->limit(500)
+            ->get()
+            ->map(fn (PollingUnit $p) => [
+                'id' => $p->id,
+                'name' => $p->name,
+                'code' => $p->code,
+                'head' => $this->headFor('polling_unit', $p->id),
+            ]);
+
+        return response()->json([
+            'ward' => [
+                'id' => $ward->id,
+                'name' => $ward->name,
+                'code' => $ward->code,
+                'lga' => $ward->lga?->name,
+                'state' => $ward->lga?->state?->name,
+            ],
+            'polling_units' => $pollingUnits,
+        ]);
     }
 
     /* ------------------------------------------------------------------ */

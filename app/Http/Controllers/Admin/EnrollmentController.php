@@ -43,7 +43,6 @@ class EnrollmentController extends Controller
         UserRole::SuperAgent,
         UserRole::Agent,
         UserRole::PartyAdmin,
-        UserRole::SituationRoomAdmin,
     ];
 
     public function index(Request $request): Response
@@ -174,6 +173,17 @@ class EnrollmentController extends Controller
             abort_if($outside, 422, 'This placement is outside your area of responsibility.');
         }
 
+        // A scoped manager may only wire supervisors from inside their own
+        // area, so the command chain can never point across states.
+        if (! empty($validated['supervisor_id']) && ! $actor->hierarchy()->isNational()) {
+            $supervisor = User::query()->find($validated['supervisor_id']);
+            if ($supervisor === null || ! $actor->hierarchy()->canSee($supervisor)) {
+                throw ValidationException::withMessages([
+                    'supervisor_id' => 'This supervisor is outside your area of responsibility.',
+                ]);
+            }
+        }
+
         $password = $validated['password'] ?? Str::password(10, symbols: false);
 
         $user = DB::transaction(function () use ($validated, $password, $request) {
@@ -220,7 +230,25 @@ class EnrollmentController extends Controller
 
         $validated = $this->validateEnrollment($request, $user);
 
+        $actor = $request->user();
+        if (! empty($validated['supervisor_id']) && ! $actor->hierarchy()->isNational()) {
+            $supervisor = User::query()->find($validated['supervisor_id']);
+            if ($supervisor === null || ! $actor->hierarchy()->canSee($supervisor)) {
+                throw ValidationException::withMessages([
+                    'supervisor_id' => 'This supervisor is outside your area of responsibility.',
+                ]);
+            }
+        }
+
         $user->update($this->normalise($validated));
+
+        // Keep the command chain wired to the (possibly new) placement when
+        // no explicit supervisor was submitted with the update.
+        if (empty($validated['supervisor_id'])) {
+            $user->forceFill([
+                'supervisor_id' => $this->resolveSupervisor($user->fresh())?->id,
+            ])->save();
+        }
 
         AuditLogger::record(
             'admin.user_enrollment_updated',
@@ -341,13 +369,47 @@ class EnrollmentController extends Controller
             'password' => ['nullable', 'string', 'min:8'],
         ]);
 
+        // Complete the placement chain upward: a chosen polling unit/ward/
+        // LGA always fills its missing parents, so every placed account
+        // carries the full state -> LGA -> ward -> polling unit chain the
+        // scoping helpers rely on (conflicting parents are still rejected
+        // by assertPlacementChain below).
+        if (! empty($validated['polling_unit_id'])) {
+            $unit = PollingUnit::query()->with('ward.lga')->find($validated['polling_unit_id']);
+            if ($unit !== null) {
+                if (empty($validated['ward_id'])) {
+                    $validated['ward_id'] = $unit->ward_id;
+                }
+                if (empty($validated['lga_id'])) {
+                    $validated['lga_id'] = $unit->ward?->lga_id;
+                }
+                if (empty($validated['state_id'])) {
+                    $validated['state_id'] = $unit->ward?->lga?->state_id;
+                }
+            }
+        }
+        if (! empty($validated['ward_id'])) {
+            $ward = Ward::query()->with('lga')->find($validated['ward_id']);
+            if ($ward !== null) {
+                if (empty($validated['lga_id'])) {
+                    $validated['lga_id'] = $ward->lga_id;
+                }
+                if (empty($validated['state_id'])) {
+                    $validated['state_id'] = $ward->lga?->state_id;
+                }
+            }
+        }
+        if (! empty($validated['lga_id']) && empty($validated['state_id'])) {
+            $validated['state_id'] = Lga::query()->whereKey($validated['lga_id'])->value('state_id');
+        }
+
         // Field agents are assigned to exactly one level at profile creation,
         // so nobody can file results or collation forms outside their area.
         $requiredPlacement = match ($validated['role']) {
             UserRole::Agent->value => ['polling_unit_id', 'a polling unit'],
             UserRole::SuperAgent->value => ['ward_id', 'a ward'],
             UserRole::LgaAdmin->value => ['lga_id', 'an LGA'],
-            UserRole::StateAdmin->value => ['state_id', 'a state'],
+            UserRole::StateAdmin->value, UserRole::PartyAdmin->value => ['state_id', 'a state'],
             default => null,
         };
 
@@ -357,7 +419,48 @@ class EnrollmentController extends Controller
             ]);
         }
 
+        // Tamper-proofing: a chosen child geography must actually belong to
+        // the chosen parent. The cascading UI prevents this in the browser,
+        // but a crafted POST must not be able to bind a mismatched chain.
+        $this->assertPlacementChain($validated);
+
         return $validated;
+    }
+
+    /**
+     * Reject placement chains where a child geography does not belong to
+     * the selected parent (e.g. an LGA from a different state).
+     *
+     * @param  array<string, mixed>  $validated
+     */
+    private function assertPlacementChain(array $validated): void
+    {
+        $errors = [];
+
+        if (! empty($validated['state_id']) && ! empty($validated['lga_id'])) {
+            $lga = Lga::query()->find($validated['lga_id']);
+            if ($lga !== null && (int) $lga->state_id !== (int) $validated['state_id']) {
+                $errors['lga_id'] = 'The selected LGA does not belong to the selected state.';
+            }
+        }
+
+        if (! empty($validated['lga_id']) && ! empty($validated['ward_id'])) {
+            $ward = Ward::query()->find($validated['ward_id']);
+            if ($ward !== null && (int) $ward->lga_id !== (int) $validated['lga_id']) {
+                $errors['ward_id'] = 'The selected ward does not belong to the selected LGA.';
+            }
+        }
+
+        if (! empty($validated['ward_id']) && ! empty($validated['polling_unit_id'])) {
+            $unit = PollingUnit::query()->find($validated['polling_unit_id']);
+            if ($unit !== null && (int) $unit->ward_id !== (int) $validated['ward_id']) {
+                $errors['polling_unit_id'] = 'The selected polling unit does not belong to the selected ward.';
+            }
+        }
+
+        if ($errors !== []) {
+            throw ValidationException::withMessages($errors);
+        }
     }
 
     /**
@@ -448,18 +551,20 @@ class EnrollmentController extends Controller
                 ->orderBy('name')
                 ->get(['id', 'name', 'state_id']),
             'wards' => Ward::query()
+                ->when(! $scope->isNational() && $actor->state_id, fn ($q) => $q->whereHas('lga', fn ($l) => $l->where('state_id', $actor->state_id)))
                 ->when(! $scope->isNational() && $actor->lga_id, fn ($q) => $q->where('lga_id', $actor->lga_id))
                 ->when(! $scope->isNational() && $actor->ward_id, fn ($q) => $q->where('id', $actor->ward_id))
                 ->orderBy('name')
                 ->limit(2000)
                 ->get(['id', 'name', 'lga_id']),
-            'supervisors' => User::query()
+            'supervisors' => $scope->scopeUsers(User::query()
                 ->whereIn('role', [
                     UserRole::Admin->value,
                     UserRole::StateAdmin->value,
                     UserRole::LgaAdmin->value,
                     UserRole::SuperAgent->value,
                 ])
+                ->whereKeyNot($actor->id))
                 ->orderBy('name')
                 ->limit(500)
                 ->get(['id', 'name', 'role']),

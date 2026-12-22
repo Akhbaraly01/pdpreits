@@ -3,6 +3,8 @@ import { cn } from '@/lib/cn';
 
 type LogoProps = {
     appName: string;
+    /** Compact wordmark for narrow screens (defaults to appName). */
+    shortName?: string;
     className?: string;
     /** Show the wordmark text next to the mark. */
     showName?: boolean;
@@ -17,25 +19,25 @@ const sizes = {
 };
 
 /**
- * PRP Independent Election Intelligence System mark.
+ * APM REITS mark.
  * Vector-only so it stays crisp in both themes and at any size.
  */
-export function PrpMark({ className }: { className?: string }) {
+export function BrandMark({ className }: { className?: string }) {
     return (
         <svg viewBox="0 0 128 128" className={cn('shrink-0', className)} role="img" aria-hidden="true">
             <defs>
-                <linearGradient id="prpRing" x1="0" y1="0" x2="1" y2="1">
+                <linearGradient id="nvRing" x1="0" y1="0" x2="1" y2="1">
                     <stop offset="0%" stopColor="#12A150" />
                     <stop offset="55%" stopColor="#0B7A3B" />
                     <stop offset="100%" stopColor="#075C2C" />
                 </linearGradient>
-                <linearGradient id="prpFlag" x1="0" y1="0" x2="1" y2="0">
+                <linearGradient id="nvFlag" x1="0" y1="0" x2="1" y2="0">
                     <stop offset="0%" stopColor="#0B7A3B" />
                     <stop offset="50%" stopColor="#12A150" />
                     <stop offset="100%" stopColor="#0B7A3B" />
                 </linearGradient>
             </defs>
-            <circle cx="64" cy="64" r="60" fill="url(#prpRing)" />
+            <circle cx="64" cy="64" r="60" fill="url(#nvRing)" />
             <circle cx="64" cy="64" r="51" fill="#F4FBF6" />
             <circle cx="64" cy="64" r="51" fill="none" stroke="#0B7A3B" strokeOpacity=".22" strokeWidth="1.5" />
             <path
@@ -45,7 +47,7 @@ export function PrpMark({ className }: { className?: string }) {
             />
             <path
                 d="M44 92V40c0-2 1.6-3.4 3.4-2.8 12.4 4.2 22 1.6 31-2.6 2-.94 4.2.5 4.2 2.7V68c0 1.3-.7 2.4-1.9 2.9-9.6 4.2-19.8 6.4-32.2 2.2-1.5-.5-2.5.5-2.5 2v17h-2Z"
-                fill="url(#prpFlag)"
+                fill="url(#nvFlag)"
             />
             <path
                 d="M50 62.5l8.2 8.4L81 47"
@@ -64,7 +66,9 @@ export function PrpMark({ className }: { className?: string }) {
     );
 }
 
-export function Logo({ appName, className, showName = true, size = 'md', href = '/' }: LogoProps) {
+export function Logo({ appName, shortName, className, showName = true, size = 'md', href = '/' }: LogoProps) {
+    const compact = shortName ?? appName;
+
     return (
         <Link
             href={href}
@@ -74,14 +78,19 @@ export function Logo({ appName, className, showName = true, size = 'md', href = 
             )}
             aria-label={`${appName} home`}
         >
-            <PrpMark
+            <BrandMark
                 className={cn(
                     sizes[size],
                     'rounded-full shadow-sm ring-1 ring-black/5 transition-transform group-hover:-rotate-3 dark:ring-white/10',
                 )}
             />
             {showName && (
-                <span className="min-w-0 truncate text-base font-semibold tracking-tight">{appName}</span>
+                <span className="min-w-0 truncate text-base font-semibold tracking-tight">
+                    {/* Full name on wider screens, compact wordmark on phones so
+                        the brand is never cut off mid-word. */}
+                    <span className="sm:hidden">{compact}</span>
+                    <span className="hidden sm:inline">{appName}</span>
+                </span>
             )}
         </Link>
     );

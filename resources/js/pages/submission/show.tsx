@@ -1,4 +1,4 @@
-import { Head, Link } from '@inertiajs/react';
+import { Head, Link, router } from '@inertiajs/react';
 import { Badge } from '@/components/ui/Badge';
 import { PublicLayout } from '@/layouts/PublicLayout';
 import { ArrowRight, Upload } from 'lucide-react';
@@ -35,6 +35,8 @@ type Submission = {
     total_valid_votes: number | null;
     rejected_votes: number | null;
     presiding_officer_name: string | null;
+    presiding_officer_phone: string | null;
+    agent_phone: string | null;
     result_announced_at: string | null;
     gps_latitude: number | null;
     gps_longitude: number | null;
@@ -85,6 +87,7 @@ type Props = {
     reviews: Review[];
     evidence_files: EvidenceFile[];
     can_edit: boolean;
+    can_manage: boolean;
     can_verify: boolean;
 };
 
@@ -108,7 +111,7 @@ function formatNumber(value: number | null) {
     return numberFormatter.format(value ?? 0);
 }
 
-export default function SubmissionShow({ submission, results, reviews, evidence_files, can_verify }: Props) {
+export default function SubmissionShow({ submission, results, reviews, evidence_files, can_manage, can_verify }: Props) {
     const totalCast = (submission.total_valid_votes ?? 0) + (submission.rejected_votes ?? 0);
 
     return (
@@ -128,6 +131,23 @@ export default function SubmissionShow({ submission, results, reviews, evidence_
                     <Badge tone={statusTone[submission.status] ?? 'neutral'}>
                         {submission.status_label}
                     </Badge>
+                    {can_manage && (
+                        <button
+                            type="button"
+                            onClick={() => {
+                                if (
+                                    window.confirm(
+                                        `Delete submission ${submission.reference}? The assigned agent will be able to re-upload it.`,
+                                    )
+                                ) {
+                                    router.delete(`/submission/${submission.id}`);
+                                }
+                            }}
+                            className="text-sm font-medium text-danger hover:underline"
+                        >
+                            Delete
+                        </button>
+                    )}
                     {can_verify && (
                         <Link
                             href="/situation-room"
@@ -171,6 +191,10 @@ export default function SubmissionShow({ submission, results, reviews, evidence_
                     <h2 className="text-lg font-semibold">Voter &amp; Ballot Accounting</h2>
                     <span className="text-xs text-muted">
                         Presiding Officer: {submission.presiding_officer_name ?? '—'}
+                        {submission.presiding_officer_phone
+                            ? ` (${submission.presiding_officer_phone})`
+                            : ''}
+                        {submission.agent_phone ? ` · Agent phone: ${submission.agent_phone}` : ''}
                     </span>
                 </div>
                 <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">

@@ -17,12 +17,14 @@ class DatabaseSeeder extends Seeder
             GeographySeeder::class,
             GeographyCompletionSeeder::class,
             ElectionSeeder::class,
-            Neis2027Seeder::class,
+            Apm2027Seeder::class,
             DemoResultSeeder::class,
             BauchiGovernorshipScenarioSeeder::class,
             ContentSeeder::class,
             PermissionSeeder::class,
             UserSeeder::class,
+            ApmCollationSeeder::class,
+            PollSeeder::class,
         ]);
     }
 }

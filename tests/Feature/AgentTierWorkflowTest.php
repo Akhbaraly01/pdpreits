@@ -51,7 +51,7 @@ class AgentTierWorkflowTest extends TestCase
             'status' => ElectionStatus::Live,
             'state_id' => $this->state->id,
         ]);
-        $party = Party::factory()->create(['name' => 'Peoples Redemption Party', 'acronym' => 'PRP']);
+        $party = Party::factory()->create(['name' => 'Peoples Democratic Party', 'acronym' => 'PDP']);
         ElectionCandidate::factory()->create([
             'election_id' => $this->election->id,
             'party_id' => $party->id,
@@ -103,7 +103,7 @@ class AgentTierWorkflowTest extends TestCase
         return UploadedFile::fake()->image('ec8.jpg');
     }
 
-    /** Balanced EC8 tally for the Bauchi election (PRP ballot). */
+    /** Balanced EC8 tally for the Bauchi election (PDP ballot). */
     private function tally(int $valid = 410): array
     {
         $candidate = ElectionCandidate::query()->where('election_id', $this->election->id)->firstOrFail();
@@ -119,7 +119,6 @@ class AgentTierWorkflowTest extends TestCase
             'rejected_votes' => $rejected,
             'total_valid_votes' => $valid,
             'candidate_votes' => [$candidate->party_id => $valid],
-            'candidate_agents' => [],
             'presiding_officer_name' => 'Test Presiding Officer',
         ];
     }
@@ -320,7 +319,6 @@ class AgentTierWorkflowTest extends TestCase
             'rejected_votes' => 5,
             'presiding_officer_name' => 'Test Presiding Officer',
             'candidate_votes' => [$candidate->party_id => 410],
-            'candidate_agents' => [],
             'evidence_files' => [UploadedFile::fake()->image('signed-ec8a.jpg')],
             ...$overrides,
         ];
