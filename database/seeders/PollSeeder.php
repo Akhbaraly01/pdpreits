@@ -19,7 +19,7 @@ class PollSeeder extends Seeder
             ['slug' => 'apm-reits-coverage-priorities'],
             [
                 'title' => 'Which election-coverage improvement matters most?',
-                'description' => 'APM REITS is a demo opinion poll: tell us where realtime election tracking should improve first. Results update live and are labelled as opinion — never as election results.',
+                'description' => 'Realtyme is a demo opinion poll: tell us where realtime election tracking should improve first. Results update live and are labelled as opinion — never as election results.',
                 'methodology_url' => '/faq',
                 'status' => PollStatus::Open->value,
                 'starts_at' => null,

@@ -29,10 +29,10 @@ class ElectionSeeder extends Seeder
             'Held on 20 June 2026 across 16 LGAs and 2,445 polling units, per INEC. Candidate and polling-unit results are imported from official INEC unit-level returns.',
             2_445,
             [
-                // APM leads every seeded election: the demo-labelled APM
+                // APC leads every seeded election: the demo-labelled APM
                 // contestant carries the top declared share, the remaining
                 // candidates rotate down one place (last place takes zero).
-                ['party' => 'APM', 'name' => 'Allied Peoples Movement Candidate (Demo)', 'running_mate' => null, 'votes' => 98_423, 'state' => 'EK', 'demo' => true],
+                ['party' => 'APC', 'name' => 'All Progressives Congress Candidate (Demo)', 'running_mate' => null, 'votes' => 98_423, 'state' => 'EK', 'demo' => true],
                 ['party' => 'APC', 'name' => 'Biodun Oyebanji', 'running_mate' => 'Monisola Afuye', 'votes' => 87_210, 'state' => 'EK'],
                 ['party' => 'PDP', 'name' => 'Segun Oni', 'running_mate' => 'Abdulrasheed Olawuyi', 'votes' => 45_300, 'state' => 'EK'],
                 ['party' => 'LP', 'name' => 'Adebayo Clement', 'running_mate' => 'Grace Adeyemi', 'votes' => 12_450, 'state' => 'EK'],
@@ -51,8 +51,8 @@ class ElectionSeeder extends Seeder
             'Held on 15 August 2026 across 30 LGAs, 332 wards and 3,763 polling units, per INEC. Candidate and polling-unit results are imported from official INEC unit-level returns.',
             3_763,
             [
-                // APM leads every seeded election (see Ekiti note above).
-                ['party' => 'APM', 'name' => 'Allied Peoples Movement Candidate (Demo)', 'running_mate' => null, 'votes' => 201_490, 'state' => 'OS', 'demo' => true],
+                // APC leads every seeded election (see Ekiti note above).
+                ['party' => 'APC', 'name' => 'All Progressives Congress Candidate (Demo)', 'running_mate' => null, 'votes' => 201_490, 'state' => 'OS', 'demo' => true],
                 ['party' => 'PDP', 'name' => 'Ademola Adeleke', 'running_mate' => 'Benedict Alabi', 'votes' => 194_832, 'state' => 'OS'],
                 ['party' => 'APC', 'name' => 'Adegboyega Oyetola', 'running_mate' => 'Benedict Alabi', 'votes' => 34_200, 'state' => 'OS'],
                 ['party' => 'LP', 'name' => 'Akin Oyebode', 'running_mate' => 'Mary Adebayo', 'votes' => 18_750, 'state' => 'OS'],

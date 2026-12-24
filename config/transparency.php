@@ -9,7 +9,7 @@ return [
     | System identity
     |--------------------------------------------------------------------------
     |
-    | The platform is the APM Realtime Election Intelligence Tracking
+    | The platform is the Realtyme Election Intelligence Tracking
     | System. Party fields below identify the deploying party (Allied
     | Peoples Movement, APM) for legal and disclosure surfaces. Branding
     | is centralised here so every surface (public site, console, mail)
@@ -17,9 +17,9 @@ return [
     |
     */
     'brand' => [
-        'name' => 'APM Realtime Election Intelligence Tracking System',
-        'short_name' => 'APM REITS',
-        'acronym' => 'APM REITS',
+        'name' => 'Realtyme Election Intelligence Tracking System',
+        'short_name' => 'Realtyme',
+        'acronym' => 'Realtyme',
         'party' => 'Allied Peoples Movement',
         'party_acronym' => 'APM',
         'tagline' => 'Realtime election intelligence tracking for Nigeria',

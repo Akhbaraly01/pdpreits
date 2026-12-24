@@ -107,7 +107,7 @@ class PollingUnitResultSeeder extends Seeder
         // APM always leads: award it a strict majority by stable party_id,
         // then split the remainder evenly. (The previous first-candidate
         // weighting handed the lead to whichever party was listed first.)
-        $apmPartyId = Party::query()->where('acronym', 'APM')->value('id');
+        $apmPartyId = Party::query()->where('acronym', 'APC')->value('id');
         $apmPartyId = $apmPartyId !== null ? (int) $apmPartyId : null;
         $apmEligible = $apmPartyId !== null && in_array($apmPartyId, $partyIds, true);
 

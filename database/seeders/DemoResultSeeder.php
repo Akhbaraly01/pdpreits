@@ -129,7 +129,7 @@ class DemoResultSeeder extends Seeder
         // candidate re-imports can reorder candidates, which previously
         // handed the 52% majority share to whichever party sat at the
         // APM candidate's old index (PRP in the first governorship batch).
-        $apmPartyId = Party::query()->where('acronym', 'APM')->value('id');
+        $apmPartyId = Party::query()->where('acronym', 'APC')->value('id');
         $apmIndex = $apmPartyId !== null
             ? $candidates->search(fn ($c) => (int) $c->party_id === (int) $apmPartyId)
             : false;
@@ -144,8 +144,8 @@ class DemoResultSeeder extends Seeder
                 'election_id' => $election->id,
                 'party_id' => $apmPartyId,
                 'state_id' => $election->state_id,
-                'name' => 'Allied Peoples Movement Candidate (Demo)',
-                'slug' => 'apm-demo-candidate-'.$election->id,
+                'name' => 'All Progressives Congress Candidate (Demo)',
+                'slug' => 'apc-demo-candidate-'.$election->id,
                 'is_demo' => true,
             ]);
             $candidates = $election->candidates()->orderBy('id')->get()->values();

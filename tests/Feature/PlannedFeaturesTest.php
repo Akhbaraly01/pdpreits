@@ -105,7 +105,7 @@ class PlannedFeaturesTest extends TestCase
         $json->assertJsonPath('basis', 'declared')
             ->assertJsonPath('leader.name', 'APM Flag Bearer')
             ->assertJsonPath('candidates.0.name', 'APM Flag Bearer')
-            ->assertJsonPath('citation', fn (string $citation) => str_contains($citation, 'APM Realtime Election Intelligence Tracking System'));
+            ->assertJsonPath('citation', fn (string $citation) => str_contains($citation, 'Realtyme Election Intelligence Tracking System'));
     }
 
     public function test_for_media_simulate_and_candidate_photos_pages_render(): void

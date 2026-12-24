@@ -138,7 +138,7 @@ export default function ConsoleLayout({ children, title }: ConsoleLayoutProps) {
             <BrandMark className="h-9 w-9 rounded-full ring-1 ring-black/5 dark:ring-white/10" />
             <div className="min-w-0 leading-tight">
                 <span className="block truncate text-sm font-bold tracking-tight text-foreground">
-                    {page.props.brand?.short_name ?? 'APM REITS'}
+                    {page.props.brand?.short_name ?? 'Realtyme'}
                 </span>
                 <span className="block truncate text-[10px] uppercase tracking-wider text-muted">
                     Realtime Election Intelligence

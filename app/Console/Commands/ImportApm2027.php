@@ -23,7 +23,7 @@ class ImportApm2027 extends Command
         {--path= : Directory containing candidates-2027.json, races-13.json and races-14.json}
         {--dry-run : Validate and report without writing}';
 
-    protected $description = 'Import the 2027 Senate, House of Representatives and State Assembly races and candidates from the APM REITS capture.';
+    protected $description = 'Import the 2027 Senate, House of Representatives and State Assembly races and candidates from the Realtyme capture.';
 
     private const EXPECTED_NEW_ELECTIONS = 1460;
 
@@ -73,7 +73,7 @@ class ImportApm2027 extends Command
         $directory = $this->option('path') ?: base_path('../data/apm-capture');
         $directory = realpath($directory) ?: $directory;
 
-        $this->info("APM REITS capture: {$directory}");
+        $this->info("Realtyme capture: {$directory}");
 
         try {
             $plan = $this->buildPlan($directory);
@@ -403,12 +403,12 @@ class ImportApm2027 extends Command
             ['key' => 'apm-2027-candidates'],
             [
                 'name' => 'APM 2027 Candidate and Race Dataset',
-                'publisher' => 'APM Realtime Election Intelligence Tracking System',
+                'publisher' => 'Realtyme Election Intelligence Tracking System',
                 'url' => null,
                 'retrieved_at' => $capturedAt !== '' ? Carbon::parse($capturedAt) : now(),
                 'checksum' => $checksum,
                 'reliability' => SourceReliability::Unverified,
-                'notes' => 'Candidate and race records curated by APM REITS. APM REITS is independent of INEC and every party; INEC declares the official result. Senate, House of Representatives and State Assembly records are not verified against INEC final lists.',
+                'notes' => 'Candidate and race records curated by Realtyme. Realtyme is independent of INEC and every party; INEC declares the official result. Senate, House of Representatives and State Assembly records are not verified against INEC final lists.',
             ],
         );
     }
@@ -457,7 +457,7 @@ class ImportApm2027 extends Command
                 'election_date' => '2027-01-16',
                 'status' => ElectionStatus::Upcoming,
                 'data_source_id' => $source->id,
-                'description' => 'Scheduled for 16 January 2027 by INEC. Candidate records are curated by APM REITS and are not verified against INEC final lists.',
+                'description' => 'Scheduled for 16 January 2027 by INEC. Candidate records are curated by Realtyme and are not verified against INEC final lists.',
                 'is_demo' => false,
             ]);
         }
@@ -513,7 +513,7 @@ class ImportApm2027 extends Command
                     'election_date' => $entry['election_date'],
                     'status' => ElectionStatus::Upcoming,
                     'data_source_id' => $source->id,
-                    'description' => 'Scheduled for '.Carbon::parse($entry['election_date'])->format('j F Y').'. Candidate records are curated by APM REITS and are not verified against INEC final lists. Results will be published only after official verification.',
+                    'description' => 'Scheduled for '.Carbon::parse($entry['election_date'])->format('j F Y').'. Candidate records are curated by Realtyme and are not verified against INEC final lists. Results will be published only after official verification.',
                     'is_demo' => false,
                     'district_name' => $entry['district_name'],
                     'apm_senatorial_district_id' => $entry['senatorial_district_id'],

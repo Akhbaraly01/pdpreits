@@ -37,7 +37,7 @@ export default function CivicPolls({ polls }: { polls: Poll[] }) {
                 <div className="max-w-3xl">
                     <h1 className="text-3xl font-semibold tracking-tight">Civic polls</h1>
                     <p className="mt-3 leading-relaxed text-muted">
-                        Soundings of public opinion run by APM REITS. One vote per poll per
+                        Soundings of public opinion run by Realtyme. One vote per poll per
                         device; results update as votes arrive.
                     </p>
                 </div>
@@ -46,7 +46,7 @@ export default function CivicPolls({ polls }: { polls: Poll[] }) {
                     <TriangleAlert className="mt-0.5 size-5 shrink-0 text-warning" aria-hidden="true" />
                     <p className="text-sm leading-relaxed">
                         <strong className="font-semibold">Opinion polls are not election results.</strong>{' '}
-                        Poll figures below measure responses to APM REITS polls only and are kept
+                        Poll figures below measure responses to Realtyme polls only and are kept
                         completely separate from collated election results. Official declarations
                         remain the sole responsibility of INEC.
                     </p>

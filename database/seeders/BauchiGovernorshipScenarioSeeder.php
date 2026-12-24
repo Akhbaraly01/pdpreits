@@ -28,7 +28,7 @@ class BauchiGovernorshipScenarioSeeder extends Seeder
 
     private const CHUNK = 1000;
 
-    private const APM_ACRONYM = 'APM';
+    private const APM_ACRONYM = 'APC';
 
     public function run(): void
     {

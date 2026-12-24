@@ -443,7 +443,7 @@ class ApmCollationSeeder extends Seeder
             ->values()
             ->all();
 
-        $apmId = Party::query()->where('acronym', 'APM')->value('id');
+        $apmId = Party::query()->where('acronym', 'APC')->value('id');
 
         if ($apmId === null) {
             throw new RuntimeException('The APM party row is missing.');
