@@ -11,7 +11,7 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
  * Newsroom-ready standings downloads (REQ-MEDIA-01 / Phase 3 export):
  * the same ResultAggregator standings the site displays, exported as
  * CSV/JSON with provenance and citation, so press coverage can cite
- * exactly what Realtyme published.
+ * exactly what REITS published.
  */
 class ElectionExportController extends Controller
 {
@@ -70,7 +70,7 @@ class ElectionExportController extends Controller
                 'share' => $row['share'],
             ], $standings['candidates']),
             'generated_at' => $generatedAt->toIso8601String(),
-            'citation' => "Source: Realtyme Election Intelligence Tracking System collation (basis: {$standings['basis']}), generated {$generatedAt->toIso8601String()}. Official declarations remain the sole responsibility of INEC.",
+            'citation' => "Source: Realtime Election Intelligence Tracking System collation (basis: {$standings['basis']}), generated {$generatedAt->toIso8601String()}. Official declarations remain the sole responsibility of INEC.",
         ]);
     }
 }

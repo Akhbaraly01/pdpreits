@@ -9,7 +9,7 @@ const SECTIONS: Section[] = [
         id: 'scope',
         heading: 'Scope of use',
         paragraphs: [
-            'Realtyme is an election observation and intelligence platform. It publishes source-linked, independently collated information about Nigerian elections for citizens, agents, analysts, and the press. Console accounts are issued by administrators and are not self-service.',
+            'REITS is an election observation and intelligence platform. It publishes source-linked, independently collated information about Nigerian elections for citizens, agents, analysts, and the press. Console accounts are issued by administrators and are not self-service.',
         ],
     },
     {
@@ -42,7 +42,7 @@ const SECTIONS: Section[] = [
         id: 'liability',
         heading: 'Liability',
         paragraphs: [
-            'The platform is provided “as is” for observation purposes without warranties of fitness for any particular use. To the fullest extent permitted by law, Realtyme is not liable for decisions taken in reliance on independently collated figures. Nothing limits rights you have under Nigerian law, including the NDPA.',
+            'The platform is provided “as is” for observation purposes without warranties of fitness for any particular use. To the fullest extent permitted by law, REITS is not liable for decisions taken in reliance on independently collated figures. Nothing limits rights you have under Nigerian law, including the NDPA.',
         ],
     },
     {
@@ -65,7 +65,7 @@ export default function Terms() {
                         <Scale className="h-8 w-8 text-primary" aria-hidden="true" /> Terms of use
                     </h1>
                     <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-                        The rules for using Realtyme. Official results remain the sole responsibility of INEC.
+                        The rules for using REITS. Official results remain the sole responsibility of INEC.
                     </p>
 
                     <div className="mt-8 space-y-8">

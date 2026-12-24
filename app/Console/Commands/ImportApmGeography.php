@@ -14,7 +14,7 @@ class ImportApmGeography extends Command
         {--fresh : Replace existing geography and dependent result rows}
         {--dry-run : Validate and report without writing}';
 
-    protected $description = 'Import the captured Realtyme ward and polling-unit geography (774 LGAs, 8,809 wards, 176,846 polling units).';
+    protected $description = 'Import the captured REITS ward and polling-unit geography (774 LGAs, 8,809 wards, 176,846 polling units).';
 
     public function handle(): int
     {

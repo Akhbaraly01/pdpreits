@@ -47,12 +47,12 @@ export default function Donate({ recentPledges, totals }: Props) {
 
     return (
         <PublicLayout>
-            <Head title="Support Realtyme" />
+            <Head title="Support REITS" />
             <main id="main-content" className="container-page py-10">
                 <div className="max-w-3xl">
                     <h1 className="text-3xl font-semibold tracking-tight">Support realtime election tracking</h1>
                     <p className="mt-3 leading-relaxed text-muted">
-                        Realtyme is sustained by voluntary support. Record a pledge below — our
+                        REITS is sustained by voluntary support. Record a pledge below — our
                         team will contact you to complete it securely.
                     </p>
                 </div>

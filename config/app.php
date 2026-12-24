@@ -13,7 +13,7 @@ return [
     |
     */
 
-    'name' => env('APP_NAME', 'Realtyme Election Intelligence Tracking System'),
+    'name' => env('APP_NAME', 'Realtime Election Intelligence Tracking System'),
 
     /*
     |--------------------------------------------------------------------------

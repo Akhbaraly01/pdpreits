@@ -10,7 +10,7 @@ const SECTIONS: Section[] = [
         id: 'controller',
         heading: 'Who is responsible for your data',
         paragraphs: [
-            'Realtyme (the Realtyme Election Intelligence Tracking System) is the controller for the personal data described here. We process data to support independent, source-linked election observation in Nigeria, in line with the Nigeria Data Protection Act 2023 (NDPA).',
+            'REITS (the Realtime Election Intelligence Tracking System) is the controller for the personal data described here. We process data to support independent, source-linked election observation in Nigeria, in line with the Nigeria Data Protection Act 2023 (NDPA).',
             'Questions, access requests, corrections, or complaints can be sent through the contact page or the support email in the footer.',
         ],
     },
@@ -87,7 +87,7 @@ export default function Privacy() {
                         <ShieldCheck className="h-8 w-8 text-primary" aria-hidden="true" /> Privacy notice
                     </h1>
                     <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-                        How Realtyme handles personal data under the Nigeria Data Protection Act 2023.
+                        How REITS handles personal data under the Nigeria Data Protection Act 2023.
                     </p>
 
                     <nav aria-label="Sections" className="mt-6 flex flex-wrap gap-1.5">

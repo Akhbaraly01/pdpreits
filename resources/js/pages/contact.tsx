@@ -32,7 +32,7 @@ export default function Contact() {
                 <div className="mx-auto max-w-2xl">
                     <p className="text-sm font-medium uppercase tracking-[0.2em] text-muted-foreground">Get in touch</p>
                     <h1 className="mt-2 flex items-center gap-2 text-3xl font-semibold tracking-tight sm:text-4xl">
-                        <Mail className="h-8 w-8 text-primary" aria-hidden="true" /> Contact Realtyme
+                        <Mail className="h-8 w-8 text-primary" aria-hidden="true" /> Contact REITS
                     </h1>
                     <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
                         Questions about results, methodology, volunteering, or a submission? Send us a message and we will reply to your email.

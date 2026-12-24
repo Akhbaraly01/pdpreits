@@ -40,11 +40,11 @@ final class ApmGeographyImporter
         foreach ($lgas as $lga) {
             $sourceStateId = (int) $lga['state_id'];
             if (! isset($stateIdBySource[$sourceStateId])) {
-                throw new RuntimeException("Unmapped Realtyme state id {$sourceStateId} for LGA {$lga['lga_id']}");
+                throw new RuntimeException("Unmapped REITS state id {$sourceStateId} for LGA {$lga['lga_id']}");
             }
             $lgaId = (int) $lga['lga_id'];
             if (isset($lgaIds[$lgaId])) {
-                throw new RuntimeException("Duplicate Realtyme LGA id {$lgaId}");
+                throw new RuntimeException("Duplicate REITS LGA id {$lgaId}");
             }
             $lgaIds[$lgaId] = true;
             $lgaRows[] = [
@@ -70,7 +70,7 @@ final class ApmGeographyImporter
             }
             $wardId = (int) $ward['ward_id'];
             if (isset($wardIds[$wardId])) {
-                throw new RuntimeException("Duplicate Realtyme ward id {$wardId}");
+                throw new RuntimeException("Duplicate REITS ward id {$wardId}");
             }
             $wardIds[$wardId] = true;
             $wardsByLga[$lgaId] = ($wardsByLga[$lgaId] ?? 0) + 1;
@@ -137,7 +137,7 @@ final class ApmGeographyImporter
 
         if (! $fresh && $existingWardCount > 0 && ! $hasImportedWards) {
             throw new RuntimeException(
-                'Existing geography is not from the Realtyme import. Re-run with --fresh to replace it.'
+                'Existing geography is not from the REITS import. Re-run with --fresh to replace it.'
             );
         }
 
@@ -258,14 +258,14 @@ final class ApmGeographyImporter
 
             $dbId = $byName[$normalized] ?? $byCode[strtoupper($state['state_code'])] ?? null;
             if ($dbId === null) {
-                throw new RuntimeException("Unable to map Realtyme state {$state['state_name']} ({$state['state_code']})");
+                throw new RuntimeException("Unable to map REITS state {$state['state_name']} ({$state['state_code']})");
             }
             $map[$sourceId] = $dbId;
         }
 
         if (count($map) !== count($dbStates)) {
             throw new RuntimeException(sprintf(
-                'State map covers %d Realtyme states but the database has %d states.',
+                'State map covers %d REITS states but the database has %d states.',
                 count($map),
                 count($dbStates),
             ));
@@ -304,13 +304,13 @@ final class ApmGeographyImporter
         return (int) DB::table('data_sources')->insertGetId([
             'key' => self::SOURCE_KEY,
             'name' => 'APM Ward and Polling Unit Geography Capture',
-            'publisher' => 'Realtyme Election Intelligence Tracking System',
+            'publisher' => 'Realtime Election Intelligence Tracking System',
             'url' => null,
             'published_at' => null,
             'retrieved_at' => $now,
             'checksum' => null,
             'reliability' => 'unverified',
-            'notes' => 'Ward and polling-unit geography captured from the public Realtyme dataset. The polling-unit count matches the official INEC 2023 IReV inventory (176,846), but Realtyme is independent of INEC and these rows are not an official 2027 voter register.',
+            'notes' => 'Ward and polling-unit geography captured from the public REITS dataset. The polling-unit count matches the official INEC 2023 IReV inventory (176,846), but REITS is independent of INEC and these rows are not an official 2027 voter register.',
             'created_at' => $now,
             'updated_at' => $now,
         ]);

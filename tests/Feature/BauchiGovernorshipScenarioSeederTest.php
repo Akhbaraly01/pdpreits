@@ -23,7 +23,7 @@ class BauchiGovernorshipScenarioSeederTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_it_seeds_one_demo_submission_per_polling_unit_and_apm_leads_every_level(): void
+    public function test_it_seeds_one_demo_submission_per_polling_unit_and_apc_leads_every_level(): void
     {
         config(['transparency.demo_mode' => true]);
 
@@ -69,7 +69,7 @@ class BauchiGovernorshipScenarioSeederTest extends TestCase
 
         $this->assertSame('live', $standings['basis']);
         $this->assertSame(21, $standings['reported_units']);
-        $this->assertSame('APM', $standings['leader']['party']);
+        $this->assertSame('APC', $standings['leader']['party']);
         $this->assertGreaterThan(50, $standings['leader']['share']);
 
         $lgaRows = $aggregator->breakdown($election->fresh(), 'lga')['rows'];
@@ -78,7 +78,7 @@ class BauchiGovernorshipScenarioSeederTest extends TestCase
         $reportedByLga = collect($lgaRows)->mapWithKeys(fn (array $row) => [$row['id'] => $row['reported_units']]);
 
         foreach ($lgaRows as $row) {
-            $this->assertSame('APM', $row['leader']['party']);
+            $this->assertSame('APC', $row['leader']['party']);
         }
 
         $this->assertSame(11, $reportedByLga[$lgaA->id]);
@@ -90,7 +90,7 @@ class BauchiGovernorshipScenarioSeederTest extends TestCase
         $reportedByWard = collect($wardRows)->mapWithKeys(fn (array $row) => [$row['id'] => $row['reported_units']]);
 
         foreach ($wardRows as $row) {
-            $this->assertSame('APM', $row['leader']['party']);
+            $this->assertSame('APC', $row['leader']['party']);
         }
 
         $this->assertSame(2, $reportedByWard[$firstUnit->ward_id]);
@@ -98,7 +98,7 @@ class BauchiGovernorshipScenarioSeederTest extends TestCase
 
         $detail = $aggregator->pollingUnitDetail($election->fresh(), $firstUnit->fresh());
         $this->assertTrue($detail['has_live']);
-        $this->assertSame('APM', $detail['candidates'][0]['party']['acronym']);
+        $this->assertSame('APC', $detail['candidates'][0]['party']['acronym']);
     }
 
     public function test_it_is_idempotent_and_preserves_real_results(): void

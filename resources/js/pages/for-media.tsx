@@ -31,17 +31,17 @@ export default function ForMedia({ elections }: { elections: ElectionRow[] }) {
                     <h1 className="text-3xl font-semibold tracking-tight">For media</h1>
                     <p className="mt-3 leading-relaxed text-muted">
                         Newsroom resources: downloadable standings for every election, how to cite
-                        Realtyme figures, and where our methodology is published.
+                        REITS figures, and where our methodology is published.
                     </p>
                 </div>
 
                 <section className="glass-card mt-8 rounded-3xl p-5 sm:p-7" aria-label="How to cite">
-                    <h2 className="text-lg font-semibold">How to cite Realtyme figures</h2>
+                    <h2 className="text-lg font-semibold">How to cite REITS figures</h2>
                     <p className="mt-2 text-sm leading-relaxed text-muted">
                         Cite the dataset, its basis and its generation time — for example:
                     </p>
                     <blockquote className="mt-3 rounded-2xl bg-foreground/[0.04] px-4 py-3 text-sm italic">
-                        “Source: Realtyme Election Intelligence Tracking System collation
+                        “Source: Realtime Election Intelligence Tracking System collation
                         (basis: live), generated 2026-12-21. Official declarations remain the
                         sole responsibility of INEC.”
                     </blockquote>

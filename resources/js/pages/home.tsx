@@ -464,7 +464,7 @@ export default function Home({ presidency, stateCards, explorer, filters, filter
                     <div className="max-w-3xl">
                         <Badge tone="primary">
                             <Radio className="size-3.5" aria-hidden="true" />
-                                Realtyme Election Intelligence Tracking System
+                                Realtime Election Intelligence Tracking System
                         </Badge>
                         <h1 className="mt-6 text-balance text-5xl font-semibold tracking-tight sm:text-6xl">
                             Citizens Cast Their Votes.{' '}
@@ -473,7 +473,7 @@ export default function Home({ presidency, stateCards, explorer, filters, filter
                             </span>
                         </h1>
                         <p className="mt-6 max-w-2xl text-lg leading-relaxed text-muted">
-                            From the first polling unit to the final collation, this is Realtyme'
+                            From the first polling unit to the final collation, this is REITS'
                             realtime window on Nigerian elections — verified field reports, signed result
                             sheets and transparent tallies across all 36 states and the Federal Capital Territory.
                             No rumours. Only evidence.
