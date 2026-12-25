@@ -31,17 +31,21 @@ class HierarchyController extends Controller
 
         $head = $scope->parentHead();
 
-        $reports = $scope->reports()->map(fn (User $u) => [
-            'id' => $u->id,
-            'name' => $u->fullName(),
-            'initials' => $u->initials(),
-            'role' => $u->role?->value,
-            'role_label' => $u->role?->label(),
-            'phone' => $u->phone,
-            'whatsapp_phone' => $u->whatsapp_phone,
-            'email' => $u->email,
-            'scope' => $u->scopeLabel(),
-        ])->values()->all();
+        $reports = $scope->reports()->map(function (User $u) use ($scope) {
+            $showContact = $scope->canViewContactsOf($u);
+
+            return [
+                'id' => $u->id,
+                'name' => $u->fullName(),
+                'initials' => $u->initials(),
+                'role' => $u->role?->value,
+                'role_label' => $u->role?->label(),
+                'phone' => $showContact ? $u->phone : null,
+                'whatsapp_phone' => $showContact ? $u->whatsapp_phone : null,
+                'email' => $showContact ? $u->email : null,
+                'scope' => $u->scopeLabel(),
+            ];
+        })->values()->all();
 
         return response()->json([
             'scope' => [
@@ -167,7 +171,9 @@ class HierarchyController extends Controller
             'lga' => $s->pollingUnit?->ward?->lga?->name,
             'state' => $s->pollingUnit?->ward?->lga?->state?->name,
             'submitter' => $s->submitter?->fullName(),
-            'submitter_phone' => $s->submitter?->phone,
+            'submitter_phone' => $s->submitter !== null && $scope->canViewContactsOf($s->submitter)
+                ? $s->submitter->phone
+                : null,
             'total_valid_votes' => $s->total_valid_votes,
             'rejected_votes' => $s->rejected_votes,
             'is_demo' => $s->is_demo,
@@ -291,10 +297,18 @@ class HierarchyController extends Controller
             ->where('status', 'active')
             ->first();
 
-        return $head === null ? null : [
+        if ($head === null) {
+            return null;
+        }
+
+        $requestUser = request()->user();
+        $showContact = $requestUser === null
+            || $requestUser->hierarchy()->canViewContactsOf($head);
+
+        return [
             'name' => $head->fullName(),
-            'phone' => $head->phone,
-            'email' => $head->email,
+            'phone' => $showContact ? $head->phone : null,
+            'email' => $showContact ? $head->email : null,
         ];
     }
 }

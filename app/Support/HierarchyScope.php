@@ -4,7 +4,9 @@ namespace App\Support;
 
 use App\Enums\Permission;
 use App\Enums\UserRole;
+use App\Models\Lga;
 use App\Models\User;
+use App\Models\Ward;
 use Illuminate\Database\Eloquent\Builder;
 
 /**
@@ -89,6 +91,46 @@ class HierarchyScope
             'ward' => ($user->ward?->name ?? 'Unassigned').' Ward',
             'polling_unit' => $user->pollingUnit?->name ?? 'Unassigned polling unit',
             default => 'Unassigned',
+        };
+    }
+
+    /**
+     * Whether this user may see another user's contact details
+     * (phone / whatsapp / email) at all.
+     *
+     * Rules (strict downward visibility):
+     * - National roles (super admin, admin, analyst, situation room): everyone.
+     * - Polling-unit agents: nobody (not even peers in the same unit).
+     * - Ward heads: only users placed in their ward or below it.
+     * - LGA heads: only users placed in their LGA or below it.
+     * - State heads: only users placed in their state.
+     * - Placement chain matching: the target must share the viewer's
+     *   assignment at the viewer's level (state_id / lga_id / ward_id).
+     */
+    public function canViewContactsOf(User $target): bool
+    {
+        if ($this->isNational()) {
+            return true;
+        }
+
+        if ($target->id === $this->user->id) {
+            return true;
+        }
+
+        $level = $this->level();
+        if ($level === null || $level === 'polling_unit') {
+            return false;
+        }
+
+        return match ($level) {
+            'ward' => $this->user->ward_id !== null && $target->ward_id === $this->user->ward_id,
+            'lga' => $this->user->lga_id !== null && ($target->lga_id === $this->user->lga_id
+                || ($target->lga_id === null && $target->ward_id !== null
+                    && Ward::query()->whereKey($target->ward_id)->where('lga_id', $this->user->lga_id)->exists())),
+            'state' => $this->user->state_id !== null && ($target->state_id === $this->user->state_id
+                || ($target->state_id === null && $target->lga_id !== null
+                    && Lga::query()->whereKey($target->lga_id)->where('state_id', $this->user->state_id)->exists())),
+            default => false,
         };
     }
 
@@ -262,12 +304,14 @@ class HierarchyScope
             return null;
         }
 
+        $showContact = $this->canViewContactsOf($head);
+
         return [
             'name' => $head->fullName(),
             'role' => $head->role->value,
             'role_label' => $head->role->label(),
-            'phone' => $head->phone,
-            'email' => $head->email,
+            'phone' => $showContact ? $head->phone : null,
+            'email' => $showContact ? $head->email : null,
         ];
     }
 
