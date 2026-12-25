@@ -74,7 +74,7 @@ class DemoResultSeeder extends Seeder
             }
         }
 
-        if ($governorships->isEmpty() && $presidential === null) {
+        if ($governorships->isEmpty() && $legislatives->isEmpty() && $presidential === null) {
             throw new RuntimeException('Missing the 2027 governorship elections.');
         }
 
