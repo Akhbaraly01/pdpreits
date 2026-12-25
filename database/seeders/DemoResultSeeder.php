@@ -55,6 +55,19 @@ class DemoResultSeeder extends Seeder
             ->orderBy('state_id')
             ->get();
 
+        // Legislative races (senate / house / state assembly) are seeded the
+        // same way as the presidential race: a 30-PU sample per state via
+        // seedState(), so APC leads every seeded election type.
+        $legislativeTypes = [ElectionType::Senatorial->value, ElectionType::HouseOfRepresentatives->value, ElectionType::StateAssembly->value];
+        $legislatives = Election::query()
+            ->whereIn('type', $legislativeTypes)
+            ->whereYear('election_date', 2027)
+            ->whereNotNull('state_id')
+            ->when($onlySlugs !== [], fn ($q) => $q->whereIn('slug', $onlySlugs))
+            ->with(['candidates' => fn ($q) => $q->orderBy('id'), 'state'])
+            ->orderBy('state_id')
+            ->get();
+
         if ($onlySlugs === [] || in_array('2027-presidential-election', $onlySlugs, true)) {
             if ($presidential === null || $presidential->candidates->isEmpty()) {
                 throw new RuntimeException('Missing the 2027 presidential election or its candidates.');
@@ -70,6 +83,16 @@ class DemoResultSeeder extends Seeder
         $targets = collect();
 
         foreach ($governorships as $election) {
+            if ($election->state_id === null) {
+                continue;
+            }
+            $targets->push([
+                'election' => $election,
+                'state_id' => (int) $election->state_id,
+            ]);
+        }
+
+        foreach ($legislatives as $election) {
             if ($election->state_id === null) {
                 continue;
             }
@@ -169,11 +192,12 @@ class DemoResultSeeder extends Seeder
         $puQuery = PollingUnit::query()
             ->whereHas('ward.lga', fn ($q) => $q->where('state_id', $stateId));
 
-        // Presidential demo results are sampled across every state (30 units
-        // each) so the national chain completes quickly while still showing
-        // APM leading from polling unit to national view in all seeded states.
+        // Presidential and legislative demo results are sampled across every
+        // state (30 units each) so the national chain completes quickly while
+        // still showing APC leading from polling unit to national view.
         $electionType = $election->type instanceof \BackedEnum ? $election->type->value : $election->type;
-        if ($electionType === ElectionType::Presidential->value) {
+        $sampledTypes = [ElectionType::Presidential->value, ElectionType::Senatorial->value, ElectionType::HouseOfRepresentatives->value, ElectionType::StateAssembly->value];
+        if (in_array($electionType, $sampledTypes, true)) {
             $sampledIds = (clone $puQuery)->orderBy('id')->limit(30)->pluck('id');
             $puQuery->whereIn('id', $sampledIds);
         }
