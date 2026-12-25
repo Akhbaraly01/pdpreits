@@ -275,7 +275,16 @@ class DemoResultSeeder extends Seeder
                     $meta = $puMeta[$pu->id];
                     $votes = $this->splitVotes($meta['valid'], $meta['count'], $meta['apmIndex']);
 
+                    // One row per party: some legislative ballots list the same
+                    // party twice (two candidates), and the unique constraint is
+                    // per (election, polling unit, box, party).
+                    $writtenParties = [];
                     foreach ($meta['candidates'] as $candidateIndex => $candidate) {
+                        if (isset($writtenParties[$candidate->party_id])) {
+                            continue;
+                        }
+                        $writtenParties[$candidate->party_id] = true;
+
                         $resultRows[] = [
                             'election_id' => $meta['election_id'],
                             'polling_unit_id' => $meta['polling_unit_id'],
