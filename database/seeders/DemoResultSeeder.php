@@ -190,7 +190,10 @@ class DemoResultSeeder extends Seeder
         $now = now();
 
         $puQuery = PollingUnit::query()
-            ->whereHas('ward.lga', fn ($q) => $q->where('state_id', $stateId));
+            ->whereHas('ward.lga', fn ($q) => $q->where('state_id', $stateId))
+            // Never overwrite real (non-demo) results: only seed PUs that have
+            // no result rows yet for this election.
+            ->whereDoesntHave('results', fn ($q) => $q->where('election_id', $election->id));
 
         // Presidential and legislative demo results are sampled across every
         // state (30 units each) so the national chain completes quickly while
